@@ -1,5 +1,5 @@
 import { Result } from "neverthrow";
-import { IDeleteRecordingUseCase } from "@/Modules/Features/Recordings/Admin/Application/UseCases/DeleteRecording/IDeleteRecordingUseCase";
+import { IDeleteRecordingUseCase } from "@recordings/Admin/Application/UseCases/DeleteRecording/IDeleteRecordingUseCase";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 import { IRecordingsRepository } from "@recordings/Domain/Repositories/IRecordingsRepository";
 

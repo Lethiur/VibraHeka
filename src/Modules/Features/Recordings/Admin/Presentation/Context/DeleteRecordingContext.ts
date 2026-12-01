@@ -1,6 +1,6 @@
 import { createContext } from "react";
-import { deleteRecordingUseCase } from "@recordings/Domain/Composition/RecordingsComposition";
-import { IDeleteRecordingUseCase } from "@/Modules/Features/Recordings/Admin/Application/UseCases/DeleteRecording/IDeleteRecordingUseCase";
+import { deleteRecordingUseCase } from "@recordings/Admin/Composition/RecordingsComposition";
+import { IDeleteRecordingUseCase } from "@recordings/Admin/Application/UseCases/DeleteRecording/IDeleteRecordingUseCase";
 
 const DeleteRecordingContext = createContext<IDeleteRecordingUseCase>(deleteRecordingUseCase);
 

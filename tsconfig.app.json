@@ -18,6 +18,12 @@
             "@/*": [
                 "src/*"
             ],
+            "@core/*": [
+                "src/Core/*"
+            ],
+            "@assets/*": [
+                "src/Assets/*"
+            ],
             "@auth/*": [
                 "src/Modules/Features/Auth/*"
             ],
@@ -27,35 +33,23 @@
             "@landing/*": [
                 "src/Modules/Features/Landing/*"
             ],
-            "@admin/addTherapist/*": [
-                "src/Modules/Admin/AddTherapist/*"
-            ],
             "@recordings/*": [
                 "src/Modules/Features/Recordings/*"
             ],
-            "@core/*": [
-                "src/Core/*"
+            "@catalog/*": [
+                "src/Modules/Features/Catalog/*"
             ],
-            "@admin/dashboard/*": [
-                "src/Modules/Admin/Dashboard/*"
+            "@dashboard/*": [
+                "src/Modules/Features/Dashboard/*"
             ],
-            "@admin/emailTemplates/*": [
-                "src/Modules/Admin/Emails/*"
+            "@emails/*": [
+                "src/Modules/Features/Emails/*"
             ],
-            "@admin/recordings/*": [
-                "src/Modules/Features/Recordings/Admin/*"
-            ],
-            "@admin/catalog/*": [
-                "src/Modules/Admin/Catalog/*"
-            ],
-            "@admin/events/*": [
-                "src/Modules/Admin/Events/*"
+            "@events/*": [
+                "src/Modules/Features/Events/*"
             ],
             "@users/*": [
                 "src/Modules/Features/User/*"
-            ],
-            "@assets/*": [
-                "src/Assets/*"
             ],
             "@freeclasses/*": [
                 "src/Modules/Features/FreeClasses/*"

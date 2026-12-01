@@ -2,13 +2,13 @@ import { AuthErrorCodes } from "@auth/Domain/Errors/AuthErrorCodes";
 import { AuthApplicationErrors } from "@auth/Application/Errors/AuthApplicationErrors";
 import { ProfileApplicationErrors } from "@users/Application/Errors/ProfileApplicationErrors";
 import { ProfileErrors } from "@users/Domain/Errors/ProfileErrors";
-import { RecordingsApplicationErrors } from "@/Modules/Features/Recordings/Admin/Application/Errors/RecordingsApplicationErrors";
+import { RecordingsApplicationErrors } from "@recordings/Admin/Application/Errors/RecordingsApplicationErrors";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
-import { CurrencyIsoCode } from "@/Modules/Features/Recordings/Domain/Enums/CurrencyIsoCode";
-import { RecordingTier } from "@/Modules/Features/Recordings/Domain/Enums/RecordingTier";
-import { RecordingType } from "@/Modules/Features/Recordings/Domain/Enums/RecordingType";
-import { EventsApplicationErrors } from "@admin/events/Application/Errors/EventsApplicationErrors";
-import { EventsErrors } from "@admin/events/Domain/Errors/EventsErrors";
+import { CurrencyIsoCode } from "@recordings/Domain/Enums/CurrencyIsoCode";
+import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
+import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
+import { EventsApplicationErrors } from "@events/Admin/Application/Errors/EventsApplicationErrors";
+import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
 
 export const es = {
     translation: {

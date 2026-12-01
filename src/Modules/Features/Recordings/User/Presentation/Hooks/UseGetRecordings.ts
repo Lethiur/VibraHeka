@@ -2,9 +2,9 @@ import { useContext } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAtomValue } from "jotai";
 import { isAuthenticatedAtom } from "@core/Presentation/Storage/AuthAtom";
-import GetRecordingsContext from "@/Modules/Features/Recordings/User/Presentation/Context/GetRecordingsContext";
-import { RecordingEntity } from "@/Modules/Features/Recordings/User/Domain/Entities/RecordingEntity";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/User/Domain/Errors/RecordingsErrors";
+import GetRecordingsContext from "@recordings/User/Presentation/Context/GetRecordingsContext";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 
 export const RECORDINGS_QUERY_KEY = ["user_recordings"];
 

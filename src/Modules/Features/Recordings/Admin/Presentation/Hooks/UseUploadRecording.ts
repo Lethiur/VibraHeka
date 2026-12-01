@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 import { ValidationErrors } from "fluentvalidation-ts";
 import InvalidEntityError from "@core/Application/Errors/InvalidEntityError";
 import { Result } from "neverthrow";
-import UploadRecordingContext from "@/Modules/Features/Recordings/Admin/Presentation/Context/UploadRecordingContext";
+import UploadRecordingContext from "@recordings/Admin/Presentation/Context/UploadRecordingContext";
 import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 

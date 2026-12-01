@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { RecordingEntity } from "@/Modules/Features/Recordings/User/Domain/Entities/RecordingEntity";
-import { RecordingType } from "@/Modules/Features/Recordings/User/Domain/Enums/RecordingType";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
 import RecordingCard from "../RecordingCard/RecordingCard";
 import { Row, Col } from "react-bootstrap";
 import { Compass, Film, GraduationCap, Sparkles } from "lucide-react";

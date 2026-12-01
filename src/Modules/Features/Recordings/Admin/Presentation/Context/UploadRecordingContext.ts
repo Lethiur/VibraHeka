@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import uploadRecordingUseCase from "@recordings/Domain/Composition/UploadRecordingComposition";
+import uploadRecordingUseCase from "@recordings/Admin/Composition/UploadRecordingComposition";
 
 const UploadRecordingContext = createContext(uploadRecordingUseCase);
 

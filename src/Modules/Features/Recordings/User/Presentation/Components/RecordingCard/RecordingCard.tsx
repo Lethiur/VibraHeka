@@ -1,6 +1,6 @@
 import React from "react";
-import { RecordingEntity } from "@/Modules/Features/Recordings/User/Domain/Entities/RecordingEntity";
-import { RecordingTier } from "@/Modules/Features/Recordings/User/Domain/Enums/RecordingTier";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import "./RecordingCard.scss";
 import { Lock, Play, Sparkles, Star } from "lucide-react";

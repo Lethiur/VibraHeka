@@ -1,5 +1,5 @@
 import { Result } from "neverthrow";
-import { IToggleRecordingStatusUseCase } from "@/Modules/Features/Recordings/Admin/Application/UseCases/ToggleRecordingStatus/IToggleRecordingStatusUseCase";
+import { IToggleRecordingStatusUseCase } from "@recordings/Admin/Application/UseCases/ToggleRecordingStatus/IToggleRecordingStatusUseCase";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 import { IRecordingsRepository } from "@recordings/Domain/Repositories/IRecordingsRepository";
 

@@ -1,12 +1,13 @@
-import { RecordingType } from "@/Modules/Features/Recordings/User/Domain/Enums/RecordingType";
-import { RecordingTier } from "@/Modules/Features/Recordings/User/Domain/Enums/RecordingTier";
-
-export { RecordingTier };
+import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
+import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
 
 export interface RecordingDto {
     id: string;
     name: string;
     description: string;
-    type: RecordingType;
+    recordingType: RecordingType;
     tier: RecordingTier;
+    created: string;
+    isActive: boolean;
 }
+

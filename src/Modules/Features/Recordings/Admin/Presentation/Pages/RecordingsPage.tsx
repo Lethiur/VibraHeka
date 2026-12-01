@@ -8,12 +8,12 @@ import { NotificationVariant } from "@core/Domain/Notifications/INotificationPro
 import { UseToast } from "@core/Presentation/Hooks/UseToast";
 import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
-import UseUploadRecording from "@/Modules/Features/Recordings/Admin/Presentation/Hooks/UseUploadRecording";
-import UseGetRecordings from "@/Modules/Features/Recordings/Admin/Presentation/Hooks/UseGetRecordings";
-import UseDeleteRecording from "@/Modules/Features/Recordings/Admin/Presentation/Hooks/UseDeleteRecording";
-import UseToggleRecordingStatus from "@/Modules/Features/Recordings/Admin/Presentation/Hooks/UseToggleRecordingStatus";
-import CreateRecordingForm from "@/Modules/Features/Recordings/Admin/Presentation/Components/CreateRecordingForm/CreateRecordingForm";
-import RecordingList from "@/Modules/Features/Recordings/Admin/Presentation/Components/RecordingList/RecordingList";
+import UseUploadRecording from "@recordings/Admin/Presentation/Hooks/UseUploadRecording";
+import UseGetRecordings from "@recordings/Admin/Presentation/Hooks/UseGetRecordings";
+import UseDeleteRecording from "@recordings/Admin/Presentation/Hooks/UseDeleteRecording";
+import UseToggleRecordingStatus from "@recordings/Admin/Presentation/Hooks/UseToggleRecordingStatus";
+import CreateRecordingForm from "@recordings/Admin/Presentation/Components/CreateRecordingForm/CreateRecordingForm";
+import RecordingList from "@recordings/Admin/Presentation/Components/RecordingList/RecordingList";
 import "./RecordingsPage.scss";
 
 export default function RecordingsPage() {

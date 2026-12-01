@@ -1,8 +1,8 @@
-import { IGetRecordingsUseCase } from "@/Modules/Features/Recordings/User/Application/UseCases/GetRecordings/IGetRecordingsUseCase";
+import { IGetRecordingsUseCase } from "@recordings/User/Application/UseCases/GetRecordings/IGetRecordingsUseCase";
 import { Result } from "neverthrow";
-import { RecordingEntity } from "@/Modules/Features/Recordings/User/Domain/Entities/RecordingEntity";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/User/Domain/Errors/RecordingsErrors";
-import IRecordingsRepository from "@/Modules/Features/Recordings/User/Domain/Repositories/IRecordingsRepository";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import IRecordingsRepository from "@recordings/Domain/Repositories/IUserRecordingsRepository";
 
 export class GetRecordingsUseCase implements IGetRecordingsUseCase {
     constructor(private readonly recordingsRepository: IRecordingsRepository) {}

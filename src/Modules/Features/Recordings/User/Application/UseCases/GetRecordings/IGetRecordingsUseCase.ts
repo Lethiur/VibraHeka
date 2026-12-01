@@ -1,6 +1,6 @@
 import { Result } from "neverthrow";
-import { RecordingEntity } from "@/Modules/Features/Recordings/User/Domain/Entities/RecordingEntity";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/User/Domain/Errors/RecordingsErrors";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 
 export interface IGetRecordingsUseCase {
     Execute(): Promise<Result<RecordingEntity[], RecordingsErrors>>;

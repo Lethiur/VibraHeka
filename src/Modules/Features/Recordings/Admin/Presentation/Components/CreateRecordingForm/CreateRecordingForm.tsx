@@ -4,10 +4,10 @@ import { ValidationErrors } from "fluentvalidation-ts";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
-import { CreateRecordingEntity } from "@/Modules/Features/Recordings/Domain/Entities/CreateRecordingEntity";
-import { CurrencyIsoCode } from "@/Modules/Features/Recordings/Domain/Enums/CurrencyIsoCode";
-import { RecordingTier } from "@/Modules/Features/Recordings/Domain/Enums/RecordingTier";
-import { RecordingType } from "@/Modules/Features/Recordings/Domain/Enums/RecordingType";
+import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
+import { CurrencyIsoCode } from "@recordings/Domain/Enums/CurrencyIsoCode";
+import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
+import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 import "./CreateRecordingForm.scss";
 

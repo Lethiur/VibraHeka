@@ -1,6 +1,6 @@
 import { createContext } from "react";
-import { getRecordingUrlUseCase } from "@/Modules/Features/Recordings/User/Domain/Composition/RecordingsComposition";
-import { IGetRecordingUrlUseCase } from "@/Modules/Features/Recordings/User/Application/UseCases/GetRecordingUrl/IGetRecordingUrlUseCase";
+import { getRecordingUrlUseCase } from "@recordings/User/Composition/RecordingsComposition";
+import { IGetRecordingUrlUseCase } from "@recordings/User/Application/UseCases/GetRecordingUrl/IGetRecordingUrlUseCase";
 
 const GetRecordingUrlContext = createContext<IGetRecordingUrlUseCase>(getRecordingUrlUseCase);
 

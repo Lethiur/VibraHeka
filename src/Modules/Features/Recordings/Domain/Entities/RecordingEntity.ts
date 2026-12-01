@@ -7,7 +7,6 @@ export interface RecordingEntity {
     Description: string;
     Type: RecordingType;
     Tier: RecordingTier;
-    Created: string;
-    IsActive: boolean;
+    Created?: string;
+    IsActive?: boolean;
 }
-

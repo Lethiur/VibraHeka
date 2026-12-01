@@ -1,8 +1,8 @@
 import { Validator } from "fluentvalidation-ts";
-import { CreateRecordingEntity } from "@/Modules/Features/Recordings/Domain/Entities/CreateRecordingEntity";
-import { CurrencyIsoCode } from "@/Modules/Features/Recordings/Domain/Enums/CurrencyIsoCode";
-import { RecordingType } from "@/Modules/Features/Recordings/Domain/Enums/RecordingType";
-import { RecordingsApplicationErrors } from "@/Modules/Features/Recordings/Admin/Application/Errors/RecordingsApplicationErrors";
+import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
+import { CurrencyIsoCode } from "@recordings/Domain/Enums/CurrencyIsoCode";
+import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
+import { RecordingsApplicationErrors } from "@recordings/Admin/Application/Errors/RecordingsApplicationErrors";
 
 export default class CreateRecordingValidator extends Validator<CreateRecordingEntity> {
     constructor() {

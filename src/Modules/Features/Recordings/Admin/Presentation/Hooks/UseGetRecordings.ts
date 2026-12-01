@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import GetRecordingsContext from "@/Modules/Features/Recordings/Admin/Presentation/Context/GetRecordingsContext";
+import GetRecordingsContext from "@recordings/Admin/Presentation/Context/GetRecordingsContext";
 import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 

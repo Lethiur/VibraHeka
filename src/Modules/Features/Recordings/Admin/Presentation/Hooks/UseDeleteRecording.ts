@@ -1,8 +1,8 @@
 import { useContext, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import DeleteRecordingContext from "@/Modules/Features/Recordings/Admin/Presentation/Context/DeleteRecordingContext";
+import DeleteRecordingContext from "@recordings/Admin/Presentation/Context/DeleteRecordingContext";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
-import { RECORDINGS_QUERY_KEY } from "@/Modules/Features/Recordings/Admin/Presentation/Hooks/UseGetRecordings";
+import { RECORDINGS_QUERY_KEY } from "@recordings/Admin/Presentation/Hooks/UseGetRecordings";
 
 export default function UseDeleteRecording() {
     const UseCase = useContext(DeleteRecordingContext);

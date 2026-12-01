@@ -1,7 +1,7 @@
-import { IGetRecordingUrlUseCase } from "@/Modules/Features/Recordings/User/Application/UseCases/GetRecordingUrl/IGetRecordingUrlUseCase";
+import { IGetRecordingUrlUseCase } from "@recordings/User/Application/UseCases/GetRecordingUrl/IGetRecordingUrlUseCase";
 import { Result } from "neverthrow";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/User/Domain/Errors/RecordingsErrors";
-import IRecordingsRepository from "@/Modules/Features/Recordings/User/Domain/Repositories/IRecordingsRepository";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import IRecordingsRepository from "@recordings/Domain/Repositories/IUserRecordingsRepository";
 
 export class GetRecordingUrlUseCase implements IGetRecordingUrlUseCase {
     constructor(private readonly recordingsRepository: IRecordingsRepository) {}
