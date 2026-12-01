@@ -1,12 +1,13 @@
-﻿import { Table } from "react-bootstrap";
+import { Table } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
-import { RecordingEntity } from "@/Modules/Features/Recordings/Admin/Domain/Entities/RecordingEntity";
-import { RecordingTier, RecordingType } from "@/Modules/Features/Recordings/Admin/Domain/Entities/CreateRecordingEntity";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { RecordingTier } from "@/Modules/Features/Recordings/Domain/Enums/RecordingTier";
+import { RecordingType } from "@/Modules/Features/Recordings/Domain/Enums/RecordingType";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 import "./RecordingList.scss";
 
 export interface RecordingListProps {

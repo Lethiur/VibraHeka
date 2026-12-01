@@ -1,5 +1,6 @@
 import { Result } from "neverthrow";
-import { SellableItemPriceEntity, CreateSellableItemPriceEntity } from "@admin/catalog/Domain/Entities/CatalogEntities";
+import { SellableItemPriceEntity } from "@admin/catalog/Domain/Entities/SellableItemPriceEntity";
+import { CreateSellableItemPriceEntity } from "@admin/catalog/Domain/Entities/CreateSellableItemPriceEntity";
 import { CatalogErrors } from "@admin/catalog/Domain/Errors/CatalogErrors";
 
 export interface ICreatePriceUseCase {

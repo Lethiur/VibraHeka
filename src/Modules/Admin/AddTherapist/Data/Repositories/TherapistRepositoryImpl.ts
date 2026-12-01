@@ -3,11 +3,10 @@ import { Result } from "neverthrow";
 import Therapist from "../../Domain/Entities/Therapist";
 import { TherapistsErrors } from "../../Domain/Errors/TherapistsErrors";
 import TherapistDatasource from "@admin/addTherapist/Data/Datasources/TherapistDatasource";
-import { TherapistDTO } from "@admin/addTherapist/Data/Models/TherapistDTO";
 import { TherapistAPIErrors } from "@admin/addTherapist/Data/Errors/TherapistAPIErrors";
-import { API_ERROR_MAP } from "@admin/addTherapist/Data/Errors/ErrorMap";
 import { CreateTherapistEntity } from "@admin/addTherapist/Domain/Entities/CreateTherapistEntity";
-import { mapTherapistDTO, mapCreateTherapistToDTO } from "@admin/addTherapist/Data/Mappers/TherapistMapper";
+import TherapistMapper from "@admin/addTherapist/Data/Mappers/TherapistMapper";
+import { AdminGetAllTherapists200ResponseInner, CreateTherapistResponse } from "@/Generated/api/users";
 
 /**
  * TherapistRepositoryImpl is responsible for providing implementations of the ITherapistRepository interface.
@@ -15,7 +14,10 @@ import { mapTherapistDTO, mapCreateTherapistToDTO } from "@admin/addTherapist/Da
  */
 export default class TherapistRepositoryImpl implements ITherapistRepository {
 
-    constructor(private Datasource: TherapistDatasource) {
+    constructor(
+        private readonly Datasource: TherapistDatasource,
+        private readonly Mapper: TherapistMapper = new TherapistMapper()
+    ) {
     }
 
     /**
@@ -23,12 +25,11 @@ export default class TherapistRepositoryImpl implements ITherapistRepository {
      * @return {Promise<Result<Therapist[], TherapistsErrors>>} A promise that resolves with a result containing either an array of therapists or an error indicating the failure reason.
      */
     public async GetAllTherapists(): Promise<Result<Therapist[], TherapistsErrors>> {
-        const getTherapistResult: Result<TherapistDTO[], TherapistAPIErrors> = await this.Datasource.GetAllTherapists();
+        const getTherapistResult: Result<AdminGetAllTherapists200ResponseInner[], TherapistAPIErrors> = await this.Datasource.GetAllTherapists();
 
-        return getTherapistResult.map((dto: TherapistDTO[]) => {
-            return dto.map(mapTherapistDTO);
-        }).mapErr(e => API_ERROR_MAP[e] ?? TherapistsErrors.GENERAL_ERROR);
-
+        return getTherapistResult
+            .map((dto: AdminGetAllTherapists200ResponseInner[]) => dto.map((item) => this.Mapper.ToDomain(item)))
+            .mapErr((e) => this.Mapper.ToError(e, TherapistsErrors.GENERAL_ERROR));
     }
 
     /**
@@ -38,13 +39,12 @@ export default class TherapistRepositoryImpl implements ITherapistRepository {
      * @return A Promise that resolves to a Result object containing either the ID of the created therapist (string) on success or an error (TherapistsErrors) on failure.
      */
     public async CreateTherapist(therapist: CreateTherapistEntity): Promise<Result<string, TherapistsErrors>> {
+        const dto = this.Mapper.ToCreateRequest(therapist);
 
-        const dto = mapCreateTherapistToDTO(therapist);
+        const result: Result<CreateTherapistResponse, TherapistAPIErrors> = await this.Datasource.CreateTherapist(dto);
 
-        const result: Result<string, TherapistAPIErrors> = await this.Datasource.CreateTherapist(dto);
-
-        return result.map(id => id).mapErr(e => API_ERROR_MAP[e] ?? TherapistsErrors.GENERAL_ERROR);
-
+        return result
+            .map((response) => response.id)
+            .mapErr((e) => this.Mapper.ToError(e, TherapistsErrors.GENERAL_ERROR));
     }
-
 }

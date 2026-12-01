@@ -1,31 +1,35 @@
 import React from "react";
-import { MessageCircle } from "lucide-react";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
 import "./MemberWhatsAppNotice.scss";
 
 const MemberWhatsAppNotice: React.FC = () => {
     return (
-        <div className="vh-member-whatsapp">
-            <div className="vh-member-whatsapp__icon-wrapper">
-                <MessageCircle size={32} className="vh-member-whatsapp__icon" />
+        <aside className="vh-member-whatsapp">
+            <div className="vh-member-whatsapp__main">
+                <div className="vh-member-whatsapp__icon-wrapper">
+                    <MessageCircle size={26} className="vh-member-whatsapp__icon" />
+                </div>
+                <div className="vh-member-whatsapp__content">
+                    <span className="vh-member-whatsapp__eyebrow">Comunidad privada</span>
+                    <h3 className="vh-member-whatsapp__title">
+                        Accesos a los encuentros en vivo
+                    </h3>
+                    <p className="vh-member-whatsapp__text">
+                        Compartimos cada semana los enlaces de acceso directo en nuestro grupo exclusivo de WhatsApp.
+                    </p>
+                </div>
             </div>
-            <div className="vh-member-whatsapp__content">
-                <h3 className="vh-member-whatsapp__title">
-                    📍 Accesos a las Sesiones en Vivo
-                </h3>
-                <p className="vh-member-whatsapp__text">
-                    Los enlaces de acceso se comparten semanalmente en nuestro grupo exclusivo para miembros. 
-                    ¿Aún no estás dentro?{" "}
-                    <a 
-                        href="https://chat.whatsapp.com/CUGzjDoP9ISL6Rbdl3M9tw" 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="vh-member-whatsapp__link"
-                    >
-                        Únete al Grupo de WhatsApp aquí
-                    </a>
-                </p>
-            </div>
-        </div>
+
+            <a
+                href="https://chat.whatsapp.com/CUGzjDoP9ISL6Rbdl3M9tw"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="vh-member-whatsapp__cta"
+            >
+                <span>Unirme al grupo de WhatsApp</span>
+                <ArrowUpRight size={16} />
+            </a>
+        </aside>
     );
 };
 

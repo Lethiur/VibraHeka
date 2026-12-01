@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { MailCheck } from "lucide-react";
 import AuthLayout from "@auth/Presentation/layouts/AuthLayout/AuthLayout";
 
 /**
@@ -8,18 +9,19 @@ import AuthLayout from "@auth/Presentation/layouts/AuthLayout/AuthLayout";
  * @return {JSX.Element} The component structure including a title, subtitle, and a link to navigate back to the login page.
  */
 export default function SuccessfulRegistration(): JSX.Element {
-
-    // Hooks
     const { t } = useTranslation();
 
     return (
         <AuthLayout
-            title={t('pages.registro_exitoso.title')}
-            subtitle={t('pages.registro_exitoso.description')}
+            title={t("pages.registro_exitoso.title")}
+            subtitle={t("pages.registro_exitoso.description")}
         >
-            <div className="text-center mt-4">
-                <Link to="/login" className="type-body text-decoration-none">
-                    {t('pages.registro_exitoso.back_to_login')}
+            <div className="auth-form__status-icon auth-form__status-icon--success" aria-hidden="true">
+                <MailCheck size={26} />
+            </div>
+            <div className="auth-form__footer">
+                <Link to="/login" className="auth-form__link">
+                    {t("pages.registro_exitoso.back_to_login")}
                 </Link>
             </div>
         </AuthLayout>

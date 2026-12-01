@@ -1,5 +1,5 @@
-import { RecordingType } from "@/Modules/Features/Recordings/Admin/Domain/Entities/CreateRecordingEntity";
-import { RecordingTier } from "@/Modules/Features/Recordings/Admin/Domain/Entities/CreateRecordingEntity";
+import { RecordingType } from "../Enums/RecordingType";
+import { RecordingTier } from "../Enums/RecordingTier";
 
 export interface RecordingEntity {
     Id: string;

@@ -74,10 +74,7 @@ export default class BackendDatasource {
             const accessToken = this.StorageService.getString(STORAGE_KEYS.AUTH_TOKEN);
 
             if (accessToken) {
-                config.headers = {
-                    ...config.headers,
-                    Authorization: `Bearer ${accessToken}`,
-                };
+                config.headers.set('Authorization', `Bearer ${accessToken}`);
             }
 
             return config;
@@ -173,8 +170,8 @@ export default class BackendDatasource {
             console.log(e);
             if (axios.isAxiosError<BadRequestResponse>(e)) {
                 const axiosError = e as AxiosError<BadRequestResponse>;
-                if (axiosError !== undefined) {
-                    return err(axiosError.response!.data.errorCode);
+                if (axiosError.response?.data?.errorCode) {
+                    return err(axiosError.response.data.errorCode);
                 }
             }
             return err('U-000');

@@ -1,14 +1,10 @@
 import BackendDatasource from "@core/Data/Datasources/BackendDatasource";
 import { Result } from "neverthrow";
-import IUserDTO from "../ValueObjects/IUserProfileDTO";
 import IUpdateProfileRequest from "../Requests/IUpdateProfileRequest";
-import ChangePasswordCommand from "@auth/Domain/Commands/ChangePasswordCommand.ts";
-import {Configuration} from "@/Generated/api/subscriptions";
-import {STORAGE_KEYS} from "@core/Infrastructure/Storage/StorageKeys.ts";
-import {UpdateProfileRequest, UserDTO, UsersApi} from "@/Generated/api/users";
-import {BASE_PATH} from "@/Generated/api/users/base.ts";
-import {mapToUpdateProfileRequest} from "@users/Data/Mappers/UserMapper.ts";
-
+import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys.ts";
+import { Configuration, GetUserDetails200Response, UpdateProfileRequest, UsersApi } from "@/Generated/api/users";
+import { BASE_PATH } from "@/Generated/api/users/base.ts";
+import UserMapper from "@users/Data/Mappers/UserMapper.ts";
 
 /**
  * @description Clase que implementa el datasource para obtener el perfil de un usuario
@@ -17,7 +13,7 @@ export default class ProfileDatasource extends BackendDatasource {
 
     private readonly Api: UsersApi;
 
-    constructor() {
+    constructor(private readonly Mapper: UserMapper = new UserMapper()) {
         super();
         const config: Configuration = new Configuration({
             accessToken: () => this.StorageService.getString(STORAGE_KEYS.AUTH_TOKEN) || ''
@@ -30,10 +26,9 @@ export default class ProfileDatasource extends BackendDatasource {
      * @param userId ID del usuario
      * @returns Resultado con el perfil del usuario o error
      */
-    public async GetUserProfile(userId: string): Promise<Result<UserDTO, string>> {
-        return this.PerformAndUnwrap( () => this.Api.getUserDetails(userId));
+    public async GetUserProfile(userId: string): Promise<Result<GetUserDetails200Response, string>> {
+        return this.PerformAndUnwrap(() => this.Api.getUserDetails(userId));
     }
-
 
     /**
      * Updates the user's profile with the provided information.
@@ -42,9 +37,7 @@ export default class ProfileDatasource extends BackendDatasource {
      * @return {Promise<Result<void, string>>} A promise resolving to a Result object which indicates success or contains an error message.
      */
     public async UpdateUserProfile(request: IUpdateProfileRequest): Promise<Result<void, string>> {
-        const updateProfileRequest :UpdateProfileRequest = mapToUpdateProfileRequest(request);
-        return this.PerformAndUnwrap( () => this.Api.updateUserProfile(updateProfileRequest));
+        const updateProfileRequest: UpdateProfileRequest = this.Mapper.ToUpdateProfileRequest(request);
+        return this.PerformAndUnwrap(() => this.Api.updateUserProfile(updateProfileRequest));
     }
-
-
 }

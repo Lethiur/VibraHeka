@@ -5,31 +5,30 @@ import { LoginCommand } from "@auth/Domain/Commands/LoginCommand.ts";
 import { ResetPasswordCommand } from "@auth/Domain/Commands/ResetPasswordCommand.ts";
 import BackendDatasource from "@core/Data/Datasources/BackendDatasource";
 import {
-    AuthenticateUserRequest, AuthenticateUserResponse,
-    AuthenticationApi, ChangePasswordRequest, ConfirmResetPasswordRequest,
+    AuthenticateUserRequest,
+    AuthenticateUserResponse,
+    AuthenticationApi,
+    ChangePasswordRequest,
+    ConfirmResetPasswordRequest,
     RegisterUserRequest,
-    RegisterUserResponse, ResendConfirmationCodeRequest, ResetPasswordRequest,
-    VerifyUserRequest
+    RegisterUserResponse,
+    ResendConfirmationCodeRequest,
+    ResetPasswordRequest,
+    VerifyUserRequest,
 } from "@/Generated/api/authentication";
-import {BASE_PATH} from "@/Generated/api/authentication/base.ts";
-import {
-    mapToChangePasswordRequest,
-    mapToConfirmPasswordRequest,
-    mapToLoginRequestRequest,
-    mapToRegistrationRequestDTO,
-    mapToVerificationRequest
-} from "@auth/Data/Mappers/AuthMapper.ts";
+import { BASE_PATH } from "@/Generated/api/authentication/base.ts";
+import AuthMapper from "@auth/Data/Mappers/AuthMapper.ts";
 import ChangePasswordCommand from "@auth/Domain/Commands/ChangePasswordCommand.ts";
 
 /**
  * Represents an authentication data source responsible for handling
- * authentication-related API calls, inheriting from ApiDatasource.
+ * authentication-related API calls, inheriting from BackendDatasource.
  */
 export default class AuthDatasource extends BackendDatasource {
 
-    private readonly Api : AuthenticationApi;
+    private readonly Api: AuthenticationApi;
 
-    constructor() {
+    constructor(private readonly Mapper: AuthMapper = new AuthMapper()) {
         super();
         this.Api = new AuthenticationApi(undefined, BASE_PATH, this.AxiosInstance);
     }
@@ -41,7 +40,7 @@ export default class AuthDatasource extends BackendDatasource {
      * @return {Promise<Result<RegisterUserResponse, string>>} A promise that resolves to a result containing either the registration response on success or an error code on failure.
      */
     public async register(request: RegistrationCommand): Promise<Result<RegisterUserResponse, string>> {
-        const dto: RegisterUserRequest = mapToRegistrationRequestDTO(request);
+        const dto: RegisterUserRequest = this.Mapper.ToRegistrationRequest(request);
         return await this.PerformAndUnwrap(() => this.Api.registerUser(dto));
     }
 
@@ -52,7 +51,7 @@ export default class AuthDatasource extends BackendDatasource {
      * @return {Promise<Result<void, string>>} A promise that resolves with a `Result` containing either a success or error message.
      */
     async Verify(request: VerificationCommand): Promise<Result<void, string>> {
-        const req: VerifyUserRequest = mapToVerificationRequest(request);
+        const req: VerifyUserRequest = this.Mapper.ToVerificationRequest(request);
         return await this.PerformAndUnwrap(() => this.Api.verifyUser(req));
     }
 
@@ -60,10 +59,10 @@ export default class AuthDatasource extends BackendDatasource {
      * Authenticates a user by sending login credentials to the server.
      *
      * @param {LoginCommand} request - The data transfer object containing user login credentials.
-     * @return {Promise<Result<LoginResultDTO, string>>} A promise that resolves to a result object containing either the authenticated user's data or an error message.
+     * @return {Promise<Result<AuthenticateUserResponse, string>>} A promise that resolves to a result object containing either the authenticated user's data or an error message.
      */
     async Login(request: LoginCommand): Promise<Result<AuthenticateUserResponse, string>> {
-        const req: AuthenticateUserRequest = mapToLoginRequestRequest(request);
+        const req: AuthenticateUserRequest = this.Mapper.ToLoginRequest(request);
         return await this.PerformAndUnwrap(() => this.Api.authenticateUser(req));
     }
 
@@ -74,9 +73,9 @@ export default class AuthDatasource extends BackendDatasource {
      * @return {Promise<Result<void, string>>} A promise that resolves with a `Result` containing either a success or error message.
      */
     async ResendVerificationCode(email: string): Promise<Result<void, string>> {
-        const request : ResendConfirmationCodeRequest = {
-            email
-        }
+        const request: ResendConfirmationCodeRequest = {
+            email,
+        };
         return await this.PerformAndUnwrap(() => this.Api.resendConfirmationCode(request));
     }
 
@@ -87,9 +86,9 @@ export default class AuthDatasource extends BackendDatasource {
      * @return {Promise<Result<void, string>>} A promise resolving to a result object which indicates success or contains an error message.
      */
     async ForgotPassword(email: string): Promise<Result<void, string>> {
-        const request : ResetPasswordRequest = {
-            email
-        }
+        const request: ResetPasswordRequest = {
+            email,
+        };
         return await this.PerformAndUnwrap(() => this.Api.resetPassword(request));
     }
 
@@ -100,7 +99,7 @@ export default class AuthDatasource extends BackendDatasource {
      * @return {Promise<Result<void, string>>} A promise that resolves to a Result object containing either a success signal (void) or an error message (string).
      */
     async ConfirmForgotPassword(request: ResetPasswordCommand): Promise<Result<void, string>> {
-        const req : ConfirmResetPasswordRequest  = mapToConfirmPasswordRequest(request);
+        const req: ConfirmResetPasswordRequest = this.Mapper.ToConfirmPasswordRequest(request);
         return await this.PerformAndUnwrap(() => this.Api.confirmResetPassword(req));
     }
 
@@ -111,8 +110,7 @@ export default class AuthDatasource extends BackendDatasource {
      * @return {Promise<Result<void, string>>} A promise that resolves with a result object. The result will either represent success (void) or a failure with an error message.
      */
     public async ChangePassword(request: ChangePasswordCommand): Promise<Result<void, string>> {
-        const req: ChangePasswordRequest = mapToChangePasswordRequest(request);
+        const req: ChangePasswordRequest = this.Mapper.ToChangePasswordRequest(request);
         return await this.PerformAndUnwrap(() => this.Api.changePassword(req));
     }
-
 }

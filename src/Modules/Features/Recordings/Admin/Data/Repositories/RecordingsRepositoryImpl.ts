@@ -2,10 +2,8 @@ import IRecordingsRepository from "@/Modules/Features/Recordings/User/Domain/Rep
 import { Result } from "neverthrow";
 import { RecordingEntity } from "@/Modules/Features/Recordings/User/Domain/Entities/RecordingEntity";
 import { RecordingsErrors } from "@/Modules/Features/Recordings/User/Domain/Errors/RecordingsErrors";
-import RecordingsDatasource from "@/Modules/Features/Recordings/User/Data/Datasources/RecordingsDatasource";
-import { RecordingDto } from "@/Modules/Features/Recordings/User/Data/Entities/RecordingDto";
-import RecordingEntityMapper from "@/Modules/Features/Recordings/User/Data/Mappers/RecordingEntityMapper";
-import RecordingUrlDto from "@/Modules/Features/Recordings/User/Data/Entities/RecordingUrlDto";
+import RecordingsDatasource from "../Datasources/RecordingsDatasource";
+import RecordingEntityMapper from "../Mappers/RecordingEntityMapper";
 
 export default class RecordingsRepositoryImpl implements IRecordingsRepository {
 
@@ -16,12 +14,16 @@ export default class RecordingsRepositoryImpl implements IRecordingsRepository {
     }
 
     public async GetRecordings(): Promise<Result<RecordingEntity[], RecordingsErrors>> {
-        const datasourceResult: Result<RecordingDto[], string> = await this.Datasource.GetRecordings();
-        return datasourceResult.map((recordings) => recordings.map(this.RecordingEntityMapper.ToDomain)).mapErr((err) => err as RecordingsErrors);
+        const datasourceResult = await this.Datasource.GetRecordings();
+        return datasourceResult
+            .map((response) => response.recordings.map((dto) => this.RecordingEntityMapper.ToDomain(dto)))
+            .mapErr((err) => err as RecordingsErrors);
     }
 
     public async GetRecordingUrl(recordingId: string): Promise<Result<string, RecordingsErrors>> {
-        const datasourceResult: Result<RecordingUrlDto, string> = await this.Datasource.GetRecordingUrl(recordingId);
-        return datasourceResult.map((recordingUrl) => recordingUrl.downloadUrl).mapErr((err) => err as RecordingsErrors);
+        const datasourceResult = await this.Datasource.GetRecordingUrl(recordingId);
+        return datasourceResult
+            .map((recordingUrl) => recordingUrl.downloadUrl)
+            .mapErr((err) => err as RecordingsErrors);
     }
 }

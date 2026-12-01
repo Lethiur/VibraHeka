@@ -2,9 +2,9 @@ import { Result, ok, err } from "neverthrow";
 import InvalidEntityError from "@core/Application/Errors/InvalidEntityError";
 import { IUploadRecordingUseCase } from "@/Modules/Features/Recordings/Admin/Application/UseCases/UploadRecording/IUploadRecordingUseCase";
 import CreateRecordingValidator from "@/Modules/Features/Recordings/Admin/Application/Validators/CreateRecordingValidator";
-import { CreateRecordingEntity } from "@/Modules/Features/Recordings/Admin/Domain/Entities/CreateRecordingEntity";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
-import { IRecordingsRepository } from "@/Modules/Features/Recordings/Admin/Domain/Repositories/IRecordingsRepository";
+import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import { IRecordingsRepository } from "@recordings/Domain/Repositories/IRecordingsRepository";
 
 export default class UploadRecordingUseCaseImpl implements IUploadRecordingUseCase {
     constructor(

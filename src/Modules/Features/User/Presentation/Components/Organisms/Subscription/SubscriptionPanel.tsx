@@ -127,7 +127,7 @@ export default function SubscriptionPanel({timeZone}: SubscriptionPanelProps) {
                     <div className="vh-skeleton vh-skeleton-button"></div>
                 </Col>
             </Row>
-            {subscription?.isPaymentPending() && (
+            {subscription?.canResumePayment() && (
                 <Row className="g-3 justify-content-center align-items-center">
                     <Col md={12} lg={12}>
                         <PrimaryButton label={t("pages.profile.subscription.actions.resume_payment_hint")} variant="primary"

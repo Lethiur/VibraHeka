@@ -1,5 +1,6 @@
 import { Validator } from "fluentvalidation-ts";
-import { CreateEventEntity, CurrencyIsoCode } from "@admin/events/Domain/Entities/CreateEventEntity";
+import { CreateEventEntity } from "@admin/events/Domain/Entities/CreateEventEntity";
+import { CurrencyIsoCode } from "@admin/events/Domain/Enums/CurrencyIsoCode";
 import { EventsApplicationErrors } from "@admin/events/Application/Errors/EventsApplicationErrors";
 
 export default class CreateEventValidator extends Validator<CreateEventEntity> {

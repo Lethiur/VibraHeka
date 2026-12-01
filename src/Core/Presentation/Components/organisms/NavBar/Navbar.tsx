@@ -51,7 +51,7 @@ export default function VHNavbar({ isAuthenticated, onLogout, role }: NavbarProp
 
                         {!isAuthenticated && (
                             <>
-                                <Nav.Link as={NavLink} to="/registro" onClick={() => setExpanded(false)}>Registrarse</Nav.Link>
+                                <Nav.Link as={NavLink} to="/registro" className="nav-link--highlight" onClick={() => setExpanded(false)}>Registrarse</Nav.Link>
                                 <Nav.Link as={NavLink} to="/login" onClick={() => setExpanded(false)}>Identificarse</Nav.Link>
                             </>
                         )}

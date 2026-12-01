@@ -43,7 +43,7 @@
                 "src/Modules/Admin/Emails/*"
             ],
             "@admin/recordings/*": [
-                "src/Modules/Admin/Recordings/*"
+                "src/Modules/Features/Recordings/Admin/*"
             ],
             "@admin/catalog/*": [
                 "src/Modules/Admin/Catalog/*"
@@ -62,6 +62,12 @@
             ],
             "@legal/*": [
                 "src/Modules/Features/Legal/*"
+            ],
+            "@activities/*": [
+                "src/Modules/Features/Activities/*"
+            ],
+            "@subscriptionLanding/*": [
+                "src/Modules/Features/SubscriptionLanding/*"
             ]
         },
         "allowImportingTsExtensions": true,

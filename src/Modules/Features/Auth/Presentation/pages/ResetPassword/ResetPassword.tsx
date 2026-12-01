@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { KeyRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import AuthLayout from "@auth/Presentation/layouts/AuthLayout/AuthLayout";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
@@ -57,6 +58,9 @@ export default function ResetPassword(): JSX.Element {
 
     return (
         <AuthLayout title={t("pages.reset_password.title")} subtitle={t("pages.reset_password.description")}>
+            <div className="auth-form__status-icon" aria-hidden="true">
+                <KeyRound size={24} />
+            </div>
             <ErrorBox
                 message={!hasToken ? t(`errors.auth.${AuthApplicationErrors.RESET_PASSWORD_TOKEN_NOT_PRESENT}`) : null}
                 variant="danger"
@@ -93,8 +97,8 @@ export default function ResetPassword(): JSX.Element {
                 </div>
             </form>
 
-            <div className="text-center mt-4">
-                <Link to="/login" className="type-body text-decoration-none">
+            <div className="auth-form__footer">
+                <Link to="/login" className="auth-form__link">
                     {t("pages.reset_password.form.back_to_login")}
                 </Link>
             </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, Form, InputGroup } from "react-bootstrap";
+import { Eye, EyeOff } from "lucide-react";
 import "./PrimaryTextInput.scss";
 
 type PrimaryTextInputProps = {
@@ -83,7 +84,7 @@ export default function PrimaryTextInput({
                             disabled={disabled}
                             aria-label={isPasswordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
                         >
-                            {isPasswordVisible ? "Ocultar" : "Mostrar"}
+                            {isPasswordVisible ? <EyeOff size={17} /> : <Eye size={17} />}
                         </Button>
                         {error && <Form.Control.Feedback className="d-block" type="invalid">{error}</Form.Control.Feedback>}
                     </InputGroup>

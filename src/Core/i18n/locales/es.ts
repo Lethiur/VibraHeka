@@ -1,10 +1,12 @@
-﻿import { AuthErrorCodes } from "@auth/Domain/Errors/AuthErrorCodes";
+import { AuthErrorCodes } from "@auth/Domain/Errors/AuthErrorCodes";
 import { AuthApplicationErrors } from "@auth/Application/Errors/AuthApplicationErrors";
 import { ProfileApplicationErrors } from "@users/Application/Errors/ProfileApplicationErrors";
 import { ProfileErrors } from "@users/Domain/Errors/ProfileErrors";
 import { RecordingsApplicationErrors } from "@/Modules/Features/Recordings/Admin/Application/Errors/RecordingsApplicationErrors";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
-import { CurrencyIsoCode, RecordingTier, RecordingType } from "@/Modules/Features/Recordings/Admin/Domain/Entities/CreateRecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import { CurrencyIsoCode } from "@/Modules/Features/Recordings/Domain/Enums/CurrencyIsoCode";
+import { RecordingTier } from "@/Modules/Features/Recordings/Domain/Enums/RecordingTier";
+import { RecordingType } from "@/Modules/Features/Recordings/Domain/Enums/RecordingType";
 import { EventsApplicationErrors } from "@admin/events/Application/Errors/EventsApplicationErrors";
 import { EventsErrors } from "@admin/events/Domain/Errors/EventsErrors";
 
@@ -123,34 +125,34 @@ export const es = {
             },
             disclaimers: {
                 account_required: {
-                    title: "📍 Acceso Exclusivo para Miembros",
-                    text: "Para poder acceder a este contenido, necesitas una cuenta. Es rápido, fácil y gratuito unirte a nuestra comunidad.",
-                    cta_register: "Crear una cuenta",
-                    cta_login: "Identificarse"
+                    title: "Tu espacio personal te espera",
+                    text: "Crea tu cuenta gratuita en menos de un minuto para acceder a las actividades, grabaciones y formar parte de la comunidad VibraHeka.",
+                    cta_register: "Crear cuenta gratis",
+                    cta_login: "Iniciar sesión"
                 },
                 subscription_required: {
-                    title: "Acceso exclusivo para miembros",
-                    text_before: "Las actividades en vivo estan reservadas para nuestra comunidad. Los enlaces de acceso a las actividades se pondran en nuestro ",
-                    text_highlight: "Grupo de WhatsApp de Miembros",
+                    title: "Contenido reservado para miembros",
+                    text_before: "Los encuentros en directo están incluidos en la membresía de VibraHeka. Compartimos los enlaces de acceso cada semana en nuestro ",
+                    text_highlight: "Grupo privado de WhatsApp",
                     text_after: ".",
-                    cta_subscribe: "Empezar suscripcion",
-                    cta_subscribe_loading: "Iniciando proceso seguro...",
-                    cta_whats_included: "Que incluye",
-                    footer_note: "Todas las grabaciones de las sesiones estaran disponibles para los suscriptores en su area personal."
+                    cta_subscribe: "Activar mi membresía",
+                    cta_subscribe_loading: "Preparando acceso seguro...",
+                    cta_whats_included: "Ver qué incluye",
+                    footer_note: "Además, como miembro tendrás acceso a todas las grabaciones bajo demanda desde tu área personal."
                 }
             }
         },
 
         pages: {
             activities: {
-                account_required_note: "Las actividades en vivo son exclusivas para miembros. Crea tu cuenta gratis y únete a nuestra comunidad."
+                account_required_note: "Las sesiones en vivo son exclusivas para nuestra comunidad. Regístrate gratis para descubrir todo lo que incluye."
             },
             recordings: {
                 card: {
-                    watch: "Ver grabación",
-                    subscribe: "Suscribirme",
-                    subscribe_loading: "Iniciando...",
-                    restricted: "Solo usuarios registrados",
+                    watch: "Reproducir sesión",
+                    subscribe: "Desbloquear con membresía",
+                    subscribe_loading: "Preparando acceso...",
+                    restricted: "Disponible con cuenta",
                 }
             },
             profile: {
@@ -166,11 +168,11 @@ export const es = {
                     firstName: "Nombre",
                     middleName: "Primer apellido",
                     lastName: "Segundo apellido",
-                    email: "Email",
-                    email_help: "El e-mail no se puede cambiar.",
+                    email: "Correo electrónico",
+                    email_help: "El correo electrónico no se puede cambiar.",
                     phone: "Teléfono",
                     phone_help: "El teléfono no se puede cambiar.",
-                    bio: "Bio",
+                    bio: "Sobre mí",
                 },
                 actions: {
                     edit_profile: "Editar perfil",
@@ -191,8 +193,8 @@ export const es = {
                     error_fallback: "No se pudo cambiar la contraseña.",
                 },
                 subscription: {
-                    title: "Mi suscripción",
-                    whats_included: "¿Qué incluye?",
+                    title: "Tu membresía",
+                    whats_included: "Ver beneficios",
                     status_label: "Estado",
                     statuses: {
                         no_subscription: "Sin suscripción activa",
@@ -488,67 +490,67 @@ export const es = {
                     }
                 },
                 register: {
-                    title: "Registrate en vibraheka!",
-                    description: "Registrate en vibraheka para poder disfrutar de todos los beneficios que ofrecemos.",
+                    title: "Únete a VibraHeka",
+                    description: "Crea tu cuenta gratuita y empieza a disfrutar de tu espacio de calma y bienestar.",
                     form: {
                         name_label: "Nombre",
                         middle_name_label: "Primer apellido",
                         last_name_label: "Segundo apellido",
-                        email_label: "Email",
+                        email_label: "Correo electrónico",
                         password_label: "Contraseña",
                         password_confirmation_label: "Confirmar contraseña",
                         password_confirmation_help: "Repite la contraseña para confirmarla",
-                        submit_button: "Registrarse",
-                        submitting_button: "Registrando..."
+                        submit_button: "Crear mi cuenta",
+                        submitting_button: "Creando cuenta..."
                     }
                 },
                 registro_exitoso: {
-                    title: "¡Registro completado!",
-                    description: "Tu registro ha sido completado con éxito. Te hemos enviado un correo desde Comunidad VibraHeka con el enlace para verificar tu cuenta. Por favor, revisa tu bandeja de entrada.",
-                    back_to_login: "Volver a identificarse"
+                    title: "¡Cuenta creada con éxito!",
+                    description: "Te hemos enviado un correo desde Comunidad VibraHeka con el enlace de verificación. Revisa tu bandeja de entrada para activar tu espacio.",
+                    back_to_login: "Ir a iniciar sesión"
                 },
                 cuenta_inactiva: {
-                    title: "Cuenta inactiva",
-                    description: "Tu cuenta aún no ha sido activada. Comprueba tu bandeja de entrada y busca el correo enviado por Comunidad VibraHeka con el enlace de confirmación de cuenta.",
-                    resend_hint: "Si aún no lo has recibido haz click aquí",
-                    resend_button: "Reenviar correo de confirmación",
-                    back_to_login: "Volver a identificarse"
+                    title: "Activa tu cuenta",
+                    description: "Tu cuenta todavía está pendiente de verificación. Busca el correo de Comunidad VibraHeka y pulsa en el enlace de confirmación.",
+                    resend_hint: "¿No encuentras el correo? Revisa tu carpeta de spam o solicita uno nuevo:",
+                    resend_button: "Reenviar enlace de confirmación",
+                    back_to_login: "Volver a iniciar sesión"
                 },
                 verification: {
-                    title: "Verifica tu cuenta",
-                    description: "Verifica tu cuenta para poder disfrutar de todos los beneficios que ofrecemos.",
+                    title: "Verificando tu cuenta",
+                    description: "Estamos confirmando tu acceso para que puedas entrar en tu espacio VibraHeka.",
                     verifying: "Estamos verificando tu cuenta...",
                     form: {
                         code_label: "Código de verificación",
                         code_help: "Introduce el código que te ha llegado a tu correo. Comprueba tu carpeta de spam si no lo recibes",
                         submit_button: "Verificar",
-                        resend_button: "Reenviar codigo",
+                        resend_button: "Reenviar código",
                         submitting_button: "Verificando..."
                     }
                 },
                 login: {
-                    title: "Identificarse",
-                    description: "Identificate para acceder a tu cuenta.",
+                    title: "Te damos la bienvenida",
+                    description: "Inicia sesión para acceder a tus encuentros en vivo, grabaciones y espacio personal.",
                     form: {
-                        email_label: "Email",
-                        email_help: "Introduce tu email",
+                        email_label: "Correo electrónico",
+                        email_help: "Usa el correo con el que creaste tu cuenta",
                         password_label: "Contraseña",
-                        password_help: "No compartas tu contraseña con nadie",
-                        forgot_password_link: "He olvidado mi contraseña",
-                        submit_button: "Identificarse",
-                        submitting_button: "Verificando..."
+                        password_help: "Mantén tu contraseña siempre en privado",
+                        forgot_password_link: "¿Olvidaste tu contraseña?",
+                        submit_button: "Iniciar sesión",
+                        submitting_button: "Accediendo..."
                     }
                 },
                 forgot_password: {
-                    title: "Recupera tu contraseña",
-                    description: "Introduce tu email y te enviaremos las instrucciones para recuperar el acceso.",
+                    title: "Recupera tu acceso",
+                    description: "Indícanos tu correo electrónico y te enviaremos las instrucciones para crear una nueva contraseña.",
                     form: {
-                        email_label: "Email",
-                        email_help: "Introduce el correo asociado a tu cuenta",
+                        email_label: "Correo electrónico",
+                        email_help: "El correo asociado a tu cuenta de VibraHeka",
                         submit_button: "Enviar instrucciones",
                         submitting_button: "Enviando...",
                         success_message: "Si existe una cuenta asociada al email, recibirás un correo con las instrucciones para recuperar tu contraseña.",
-                        back_to_login: "Volver a identificarse"
+                        back_to_login: "Volver a iniciar sesión"
                     }
                 },
                 reset_password: {
@@ -561,8 +563,8 @@ export const es = {
                         password_confirmation_help: "Repite la nueva contraseña",
                         submit_button: "Guardar nueva contraseña",
                         submitting_button: "Guardando...",
-                        success_message: "Tu contraseña ha sido actualizada. Ya puedes iniciar sesion.",
-                        back_to_login: "Ir a iniciar sesion"
+                        success_message: "Tu contraseña ha sido actualizada. Ya puedes iniciar sesión.",
+                        back_to_login: "Ir a iniciar sesión"
                     }
                 }
             }

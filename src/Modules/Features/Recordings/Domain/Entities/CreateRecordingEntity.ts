@@ -1,21 +1,6 @@
-export enum RecordingType {
-    MEDITACION,
-    MASTERCLASS,
-    TALLER,
-    CONSTELLATION
-}
-
-export enum RecordingTier {
-    FREE,
-    PREMIUM,
-    DISCOUNT_FOR_MEMBERS
-}
-
-export enum CurrencyIsoCode {
-    USD = "USD",
-    ARS = "ARS",
-    EUR = "EUR",
-}
+import { RecordingType } from "../Enums/RecordingType";
+import { RecordingTier } from "../Enums/RecordingTier";
+import { CurrencyIsoCode } from "../Enums/CurrencyIsoCode";
 
 export interface CreateRecordingEntity {
     Name: string;

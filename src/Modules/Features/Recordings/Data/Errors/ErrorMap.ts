@@ -1,5 +1,5 @@
-import { RecordingsApiErrors } from "@/Modules/Features/Recordings/Admin/Data/Errors/RecordingsApiErrors";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
+import { RecordingsApiErrors } from "./RecordingsApiErrors";
+import { RecordingsErrors } from "@/Modules/Features/Recordings/Domain/Errors/RecordingsErrors";
 
 export const API_ERROR_MAP: Partial<Record<RecordingsApiErrors, RecordingsErrors>> = {
     [RecordingsApiErrors.UNAUTHORIZED]: RecordingsErrors.UNAUTHORIZED,

@@ -31,7 +31,7 @@ function DisclaimerCard({
     return (
         <div className={`disclaimer-card ${className}`.trim()}>
             <div className="disclaimer-card__content">
-                <div className="disclaimer-card__icon">{icon ?? <Lock size={48} />}</div>
+                <div className="disclaimer-card__icon">{icon ?? <Lock size={28} />}</div>
                 <h2 className="disclaimer-card__title">{title}</h2>
                 <p className="disclaimer-card__text">{text}</p>
 

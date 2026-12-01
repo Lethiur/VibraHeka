@@ -12,7 +12,9 @@ import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTex
 import UseGetSellableItem from "@admin/catalog/Presentation/Hooks/UseGetSellableItem";
 import UseCreatePrice from "@admin/catalog/Presentation/Hooks/UseCreatePrice";
 import UseTogglePriceActive from "@admin/catalog/Presentation/Hooks/UseTogglePriceActive";
-import { BillingInterval, CreateSellableItemPriceEntity, PriceKind } from "@admin/catalog/Domain/Entities/CatalogEntities";
+import { BillingInterval } from "@admin/catalog/Domain/Enums/BillingInterval";
+import { PriceKind } from "@admin/catalog/Domain/Enums/PriceKind";
+import { CreateSellableItemPriceEntity } from "@admin/catalog/Domain/Entities/CreateSellableItemPriceEntity";
 import "./ProductInfoPage.scss";
 
 export default function ProductInfoPage() {
@@ -71,8 +73,8 @@ export default function ProductInfoPage() {
     }
   };
 
-  const handleToggle = async (priceId: string) => {
-    const success = await TogglePrice(priceId);
+  const handleToggle = async (priceId: string, productId: string) => {
+    const success = await TogglePrice(priceId, productId);
     if (success) {
       ShowNotification(
         t("pages.admin.catalog.messages.price_toggled"),
@@ -220,7 +222,7 @@ export default function ProductInfoPage() {
                               label={price.IsActive
                                 ? t("pages.admin.catalog.table.deactivate")
                                 : t("pages.admin.catalog.table.activate")}
-                              onClick={() => handleToggle(price.SellableItemPriceID)}
+                              onClick={() => handleToggle(price.SellableItemPriceID, price.SellableItemID || item.SellableItemID)}
                             />
                           </td>
                         </tr>

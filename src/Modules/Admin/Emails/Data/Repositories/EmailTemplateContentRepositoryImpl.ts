@@ -14,12 +14,14 @@ export default class EmailTemplateContentRepositoryImpl implements IEmailTemplat
     constructor(private Datasource: EmailTemplateContentDatasource) { }
 
     /**
-     * Gets the content of an email template.
-     * @param templateURL The URL of the email template.
-     * @returns A promise that resolves to a `Result` object containing either the email template content or an error message.
+     * Gets the content URL of an email template.
+     * @param templateID The ID of the email template.
+     * @returns A promise that resolves to a `Result` object containing either the email template content URL or an error message.
      */
-    public async GetEmailTemplateContent(templateURL: string): Promise<Result<string, EmailTemplateErrors>> {
-        const result: Result<string, string> = await this.Datasource.GetEmailTemplateContent(templateURL);
-        return result.mapErr((error) => error as EmailTemplateErrors);
+    public async GetEmailTemplateContent(templateID: string): Promise<Result<string, EmailTemplateErrors>> {
+        const result = await this.Datasource.GetEmailTemplateContent(templateID);
+        return result
+            .map((response) => response.url)
+            .mapErr((error) => error as EmailTemplateErrors);
     }
-}   
+}

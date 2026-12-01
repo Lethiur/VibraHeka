@@ -1,19 +1,36 @@
-
 import BackendDatasource from "@core/Data/Datasources/BackendDatasource";
-import { EmailTemplateDTO } from "@admin/emailTemplates/Data/DTOs/EmailTemplateDTO";
 import { Result } from "neverthrow";
+import {
+    AddAttachmentResponse,
+    AdminEmailTemplatesApi,
+    Configuration,
+    CreateEmailTemplateResponse,
+    GetEmailTemplateContentResponse,
+    GetTemplatesResponse,
+} from "@/Generated/api/emailtemplates";
+import { BASE_PATH } from "@/Generated/api/emailtemplates/base.ts";
+import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys.ts";
 
 /**
  * EmailTemplateDatasource is a class that is used to get the email templates from the API.
  */
 export default class EmailTemplateDatasource extends BackendDatasource {
+    private readonly Api: AdminEmailTemplatesApi;
+
+    constructor() {
+        super();
+        const config = new Configuration({
+            accessToken: () => this.StorageService.getString(STORAGE_KEYS.AUTH_TOKEN) || "",
+        });
+        this.Api = new AdminEmailTemplatesApi(config, BASE_PATH, this.AxiosInstance);
+    }
 
     /**
      * Get all email templates.
      * @returns The list of email templates.
      */
-    public async GetAllTemplates(): Promise<Result<EmailTemplateDTO[], string>> {
-        return this.get<EmailTemplateDTO[]>('/email-templates', true);
+    public async GetAllTemplates(): Promise<Result<GetTemplatesResponse, string>> {
+        return this.PerformAndUnwrap(() => this.Api.getAllEmailTemplates());
     }
 
     /**
@@ -23,12 +40,8 @@ export default class EmailTemplateDatasource extends BackendDatasource {
      * @param attachmentName The name of the attachment.
      * @returns The result of the operation.
      */
-    public async AddAttachment(templateId: string, file: File, attachmentName: string): Promise<Result<string, string>> {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('attachmentName', attachmentName);
-        formData.append('templateId', templateId);
-        return this.put<string>(`/email-templates/add-attachment`, formData, true, { headers: { 'Content-Type': 'multipart/form-data' } });
+    public async AddAttachment(templateId: string, file: File, attachmentName: string): Promise<Result<AddAttachmentResponse, string>> {
+        return this.PerformAndUnwrap(() => this.Api.addAttachmentToEmailTemplate(attachmentName, templateId, file));
     }
 
     /**
@@ -38,7 +51,7 @@ export default class EmailTemplateDatasource extends BackendDatasource {
      * @returns The result of the operation.
      */
     public async ChangeTemplateName(templateId: string, newName: string): Promise<Result<void, string>> {
-        return this.patch<void>(`/email-templates/change-name`, { templateId, newName }, true);
+        return this.PerformAndUnwrap(() => this.Api.changeTemplateName({ templateID: templateId, name: newName }));
     }
 
     /**
@@ -48,10 +61,7 @@ export default class EmailTemplateDatasource extends BackendDatasource {
      * @returns The result of the operation.
      */
     public async EditTemplateContent(templateId: string, newContent: File): Promise<Result<void, string>> {
-        const formData = new FormData();
-        formData.append('templateFile', newContent);
-        formData.append('templateId', templateId);
-        return this.patch<void>(`/email-templates/change-contents`, formData, true, { headers: { 'Content-Type': 'multipart/form-data' } });
+        return this.PerformAndUnwrap(() => this.Api.updateEmailTemplateContent(templateId, newContent));
     }
 
     /**
@@ -59,8 +69,8 @@ export default class EmailTemplateDatasource extends BackendDatasource {
      * @param templateId The ID of the email template.
      * @returns The URL of the email template content.
      */
-    public async GetTemplateContentUrl(templateId: string): Promise<Result<string, string>> {
-        return this.get<string>(`/email-templates/url?TemplateID=${templateId}`, true);
+    public async GetTemplateContentUrl(templateId: string): Promise<Result<GetEmailTemplateContentResponse, string>> {
+        return this.PerformAndUnwrap(() => this.Api.getEmailTemplateContent(templateId));
     }
 
     /**
@@ -68,8 +78,7 @@ export default class EmailTemplateDatasource extends BackendDatasource {
      * @param templateName The name of the email template.
      * @returns The ID of the new email template.
      */
-    public CreateTemplateSkeleton(templateName: string): Promise<Result<string, string>> {
-        return this.put<string>(`/email-templates/create-skeleton?templateName=${templateName}`, {}, true);
+    public CreateTemplateSkeleton(templateName: string): Promise<Result<CreateEmailTemplateResponse, string>> {
+        return this.PerformAndUnwrap(() => this.Api.createEmailTemplate({ name: templateName }));
     }
-
 }

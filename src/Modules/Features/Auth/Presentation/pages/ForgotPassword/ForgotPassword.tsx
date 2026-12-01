@@ -1,6 +1,7 @@
 ﻿import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { KeyRound } from "lucide-react";
 import AuthLayout from "@auth/Presentation/layouts/AuthLayout/AuthLayout";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
@@ -40,6 +41,9 @@ export default function ForgotPassword(): JSX.Element {
 
     return (
         <AuthLayout title={t("pages.forgot_password.title")} subtitle={t("pages.forgot_password.description")}>
+            <div className="auth-form__status-icon" aria-hidden="true">
+                <KeyRound size={24} />
+            </div>
             <ErrorBox message={error ? t(`errors.auth.${error}`) : null} variant="danger" />
             <ErrorBox message={success ? t("pages.forgot_password.form.success_message") : null} variant="success" />
 
@@ -65,8 +69,8 @@ export default function ForgotPassword(): JSX.Element {
                 </div>
             </form>
 
-            <div className="text-center mt-4">
-                <Link to="/login" className="type-body text-decoration-none">
+            <div className="auth-form__footer">
+                <Link to="/login" className="auth-form__link">
                     {t("pages.forgot_password.form.back_to_login")}
                 </Link>
             </div>

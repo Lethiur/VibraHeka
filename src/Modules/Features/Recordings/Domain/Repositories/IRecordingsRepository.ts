@@ -1,8 +1,8 @@
 import { Result } from "neverthrow";
-import { CreateRecordingEntity } from "@/Modules/Features/Recordings/Admin/Domain/Entities/CreateRecordingEntity";
-import { RecordingEntity } from "@/Modules/Features/Recordings/Admin/Domain/Entities/RecordingEntity";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
-import AddRecordingResponse from "@/Modules/Features/Recordings/Admin/Domain/Entities/AddRecordingResponse";
+import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import AddRecordingResponse from "@recordings/Domain/Entities/AddRecordingResponse";
 
 export interface IRecordingsRepository {
     UploadRecording(data: CreateRecordingEntity): Promise<Result<AddRecordingResponse, RecordingsErrors>>;

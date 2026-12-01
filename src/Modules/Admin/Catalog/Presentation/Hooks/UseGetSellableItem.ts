@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import GetSellableItemContext from "@admin/catalog/Presentation/Context/GetSellableItemContext";
-import { SellableItemEntity } from "@admin/catalog/Domain/Entities/CatalogEntities";
+import { SellableItemEntity } from "@admin/catalog/Domain/Entities/SellableItemEntity";
 import { CatalogErrors } from "@admin/catalog/Domain/Errors/CatalogErrors";
 
 export const SELLABLE_ITEM_QUERY_KEY = (refId: string) => ["catalog", "sellableItem", refId];

@@ -1,22 +1,155 @@
-@use "../../../../../../Assets/Styles/base/variables" as vars;
-@use "../../../../../../Assets/Styles/base/fonts" as fonts;
+@use "../../../../../../../Assets/Styles/base/variables" as vars;
+@use "../../../../../../../Assets/Styles/base/fonts" as fonts;
 
 .recordings-list {
-    &__empty {
-        text-align: center;
-        padding: vars.$space-12;
-        background: vars.$color-surface;
-        border-radius: vars.$radius-xl;
+    display: flex;
+    flex-direction: column;
+    gap: vars.$space-10;
+
+    &__filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: vars.$space-2;
+    }
+
+    &__filter-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.55rem 1.05rem;
+        border-radius: vars.$radius-full;
+        border: 1px solid rgba(vars.$color-primary, 0.16);
+        background: rgba(vars.$color-surface, 0.92);
         color: vars.$color-dark-muted;
-        font-size: fonts.$font-size-lg;
+        font-family: fonts.$font-primary;
+        font-size: fonts.$font-size-sm;
+        font-weight: fonts.$font-weight-medium;
+        cursor: pointer;
+        transition:
+            background-color vars.$transition-fast,
+            border-color vars.$transition-fast,
+            color vars.$transition-fast,
+            transform vars.$transition-fast,
+            box-shadow vars.$transition-fast;
+
+        svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        &:hover {
+            border-color: rgba(vars.$color-primary, 0.35);
+            color: vars.$color-primary-dark;
+            transform: translateY(-1px);
+        }
+
+        &.is-active {
+            background: rgba(vars.$color-primary, 0.12);
+            border-color: rgba(vars.$color-primary, 0.35);
+            color: vars.$color-primary-dark;
+            font-weight: fonts.$font-weight-semibold;
+            box-shadow: vars.$shadow-sm;
+        }
+    }
+
+    &__filter-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.35rem;
+        height: 1.35rem;
+        padding-inline: 0.35rem;
+        border-radius: vars.$radius-full;
+        background: rgba(vars.$color-primary, 0.1);
+        font-size: 0.72rem;
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-primary-dark;
+    }
+
+    &__section {
+        display: flex;
+        flex-direction: column;
+        gap: vars.$space-5;
+    }
+
+    &__section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: vars.$space-3;
+        padding-bottom: vars.$space-3;
+        border-bottom: 1px solid rgba(vars.$color-primary, 0.14);
+    }
+
+    &__section-title-group {
+        display: flex;
+        align-items: center;
+        gap: vars.$space-3;
+    }
+
+    &__section-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: vars.$radius-full;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, rgba(vars.$color-primary-light, 0.48), rgba(vars.$color-secondary-light, 0.65));
+        color: vars.$color-primary-dark;
     }
 
     &__section-title {
-        font-family: fonts.$font-primary;
-        font-size: fonts.$font-size-2xl;
+        font-family: fonts.$font-display;
+        font-size: clamp(1.5rem, 2.8vw, 2rem);
+        font-weight: fonts.$font-weight-semibold;
         color: vars.$color-dark;
-        border-bottom: 2px solid rgba(vars.$color-primary, 0.2);
-        padding-bottom: vars.$space-2;
-        display: inline-block;
+        margin: 0;
+    }
+
+    &__section-count {
+        font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-dark-muted;
+        background: vars.$color-surface-tinted;
+        border: 1px solid vars.$color-gray-200;
+        border-radius: vars.$radius-full;
+        padding: 0.3rem 0.85rem;
+    }
+
+    &__empty {
+        max-width: 34rem;
+        margin: vars.$space-4 auto 0;
+        text-align: center;
+        padding: clamp(2rem, 5vw, 3.5rem) vars.$space-6;
+        background: vars.$color-surface;
+        border: 1px solid rgba(vars.$color-primary, 0.14);
+        border-radius: 26px;
+        box-shadow: vars.$shadow-md;
+
+        &-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto vars.$space-4;
+            border-radius: vars.$radius-full;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(vars.$color-primary-light, 0.45), rgba(vars.$color-secondary-light, 0.72));
+            color: vars.$color-primary-dark;
+        }
+
+        h3 {
+            font-family: fonts.$font-display;
+            font-size: 1.65rem;
+            font-weight: fonts.$font-weight-semibold;
+            color: vars.$color-dark;
+            margin-bottom: vars.$space-2;
+        }
+
+        p {
+            margin: 0;
+            color: vars.$color-dark-muted;
+        }
     }
 }

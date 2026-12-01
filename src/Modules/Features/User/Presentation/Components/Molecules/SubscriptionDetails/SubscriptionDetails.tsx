@@ -3,6 +3,7 @@ import { SubscriptionStatus } from "@/Modules/Features/User/Domain/Enums/Subscri
 import { OrderStatus } from "@/Modules/Features/User/Domain/Enums/OrderStatus";
 import Subscription from "@users/Domain/Entities/Subscription";
 import { Col, Row } from "react-bootstrap";
+import { CalendarDays, Sparkles } from "lucide-react";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import "./SubscriptionDetails.scss";
 
@@ -116,7 +117,7 @@ export default function SubscriptionDetails({
     const renderActionButtons = () => {
         const canResumeCheckout = subscription?.canResumePayment() ?? false;
 
-        if (isPaymentPending || canResumeCheckout) {
+        if (isPaymentPending) {
             return (
                 <Col md={12}>
                     {!isSubscriptionClosed ? (
@@ -204,14 +205,21 @@ export default function SubscriptionDetails({
             <Row className="g-3 subscription-details__summary">
                 <Col md={6} sm={12}>
                     <div className="subscription-kpi">
-                        <span className="subscription-kpi__label">{t("pages.profile.subscription.status_label")}</span>
-                        <span className={`subscription-kpi__value ${getStatusClass()}`}>{getStatusText()}</span>
+                        <span className="subscription-kpi__label">
+                            <Sparkles size={14} /> {t("pages.profile.subscription.status_label")}
+                        </span>
+                        <span className={`subscription-kpi__value ${getStatusClass()}`}>
+                            <span className="subscription-kpi__dot" aria-hidden="true" />
+                            {getStatusText()}
+                        </span>
                     </div>
                 </Col>
                 {!isPaymentPending && (
                     <Col md={6} sm={12}>
                         <div className="subscription-kpi">
-                            <span className="subscription-kpi__label">{getDateFieldName()}</span>
+                            <span className="subscription-kpi__label">
+                                <CalendarDays size={14} /> {getDateFieldName()}
+                            </span>
                             <span className="subscription-kpi__value">{formatEndDate()}</span>
                         </div>
                     </Col>

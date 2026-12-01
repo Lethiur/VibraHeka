@@ -6,7 +6,7 @@ import { CatalogErrors } from "@admin/catalog/Domain/Errors/CatalogErrors";
 export default class TogglePriceActiveUseCaseImpl implements ITogglePriceActiveUseCase {
   constructor(private readonly Repository: ICatalogRepository) {}
 
-  public async Execute(priceId: string): Promise<Result<void, CatalogErrors>> {
-    return this.Repository.TogglePriceActive(priceId);
+  public async Execute(priceId: string, productId: string): Promise<Result<void, CatalogErrors>> {
+    return this.Repository.TogglePriceActive(priceId, productId);
   }
 }

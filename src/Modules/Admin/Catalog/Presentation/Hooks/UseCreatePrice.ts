@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import CreatePriceContext from "@admin/catalog/Presentation/Context/CreatePriceContext";
-import { CreateSellableItemPriceEntity, SellableItemPriceEntity } from "@admin/catalog/Domain/Entities/CatalogEntities";
+import { CreateSellableItemPriceEntity } from "@admin/catalog/Domain/Entities/CreateSellableItemPriceEntity";
+import { SellableItemPriceEntity } from "@admin/catalog/Domain/Entities/SellableItemPriceEntity";
 import { CatalogErrors } from "@admin/catalog/Domain/Errors/CatalogErrors";
 
 export default function UseCreatePrice() {

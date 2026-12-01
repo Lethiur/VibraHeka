@@ -12,11 +12,11 @@ export default class Subscription {
     ) {}
 
     isPaymentPending(): boolean {
-        return this.Status === OrderStatus.PAYMENT_PENDING || this.Status === OrderStatus.ENABLED_FOR_RETRY;
+        return this.SubscriptionStatus === SubscriptionStatus.CREATED;
     }
 
     canResumePayment(): boolean {
-        return Boolean(this.CheckoutSessionUrl);
+        return this.isPaymentPending() && Boolean(this.CheckoutSessionUrl);
     }
 
     isActive(): boolean {

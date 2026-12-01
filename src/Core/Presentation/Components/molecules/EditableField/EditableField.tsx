@@ -49,12 +49,10 @@ const EditableField: React.FC<EditableFieldProps> = ({
 
     // Public view mode (Text only)
     return (
-        <div className={`mb-4 ${className || ''}`}>
-            <div className="fw-semibold mb-1" style={{ color: 'var(--bs-gray-700)' /* Adjust color as needed, or use SCSS variable if available globally */ }}>
-                {label}
-            </div>
-            <div className="fs-5 text-dark">
-                {value || <span className="text-muted fst-italic">Sin información proporcionada</span>}
+        <div className={`vh-profile-field ${className || ''}`}>
+            <span className="vh-profile-field__label">{label}</span>
+            <div className="vh-profile-field__value">
+                {value || <span className="vh-profile-field__empty">Sin especificar</span>}
             </div>
         </div>
     );

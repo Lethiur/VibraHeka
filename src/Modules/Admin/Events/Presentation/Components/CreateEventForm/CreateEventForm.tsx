@@ -4,7 +4,8 @@ import { ValidationErrors } from "fluentvalidation-ts";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
-import { CreateEventEntity, CurrencyIsoCode } from "@admin/events/Domain/Entities/CreateEventEntity";
+import { CreateEventEntity } from "@admin/events/Domain/Entities/CreateEventEntity";
+import { CurrencyIsoCode } from "@admin/events/Domain/Enums/CurrencyIsoCode";
 import { EventsErrors } from "@admin/events/Domain/Errors/EventsErrors";
 import "./CreateEventForm.scss";
 

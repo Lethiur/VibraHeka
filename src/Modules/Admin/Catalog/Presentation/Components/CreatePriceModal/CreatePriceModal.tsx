@@ -7,7 +7,9 @@ import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/Pri
 import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
 import UseCreatePrice from "@admin/catalog/Presentation/Hooks/UseCreatePrice";
-import { BillingInterval, CreateSellableItemPriceEntity, PriceKind } from "@admin/catalog/Domain/Entities/CatalogEntities";
+import { BillingInterval } from "@admin/catalog/Domain/Enums/BillingInterval";
+import { PriceKind } from "@admin/catalog/Domain/Enums/PriceKind";
+import { CreateSellableItemPriceEntity } from "@admin/catalog/Domain/Entities/CreateSellableItemPriceEntity";
 
 interface CreatePriceModalProps {
   show: boolean;

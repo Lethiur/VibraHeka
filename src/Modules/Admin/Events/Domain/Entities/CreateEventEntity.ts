@@ -1,8 +1,4 @@
-export enum CurrencyIsoCode {
-    USD = "USD",
-    ARS = "ARS",
-    EUR = "EUR",
-}
+import { CurrencyIsoCode } from "@admin/events/Domain/Enums/CurrencyIsoCode";
 
 export interface CreateEventEntity {
     EventName: string;

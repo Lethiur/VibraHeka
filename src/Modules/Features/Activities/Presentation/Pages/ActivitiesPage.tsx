@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Info } from "lucide-react";
+import { CalendarDays, Globe, Info, Users } from "lucide-react";
 import { Container } from "react-bootstrap";
 import { useAtomValue } from "jotai";
 import { isAuthenticatedAtom } from "@core/Presentation/Storage/AuthAtom";
@@ -10,6 +10,8 @@ import AccountRequiredDisclaimer from "@core/Presentation/Components/organisms/A
 import SubscriptionRequiredDisclaimer from "@core/Presentation/Components/organisms/SubscriptionRequiredDisclaimer/SubscriptionRequiredDisclaimer";
 import MemberWhatsAppNotice from "../Components/MemberWhatsAppNotice/MemberWhatsAppNotice";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
+import PageHero from "@core/Presentation/Components/molecules/PageHero/PageHero";
+import heroActivities from "@/Assets/Images/hero-activities.jpg";
 import "./ActivitiesPage.scss";
 
 export default function ActivitiesPage() {
@@ -31,13 +33,19 @@ export default function ActivitiesPage() {
     return (
         <div className="activities-page vh-page-section">
             <Container>
-                <header className="activities-page__header text-center">
-                    <p className="activities-page__eyebrow">Próximos Encuentros</p>
-                    <h1 className="activities-page__title">Actividades en Vivo</h1>
-                    <p className="activities-page__subtitle">
-                        Acompaña a nuestros terapeutas en sesiones diseñadas para profundizar en tu bienestar y sanación.
-                    </p>
-                </header>
+                <PageHero
+                    eyebrow="Agenda mensual"
+                    title="Encuentros en vivo"
+                    subtitle="Reserva tu pausa semanal. Sesiones guiadas en directo para soltar tensión, respirar y reconectar contigo."
+                    image={heroActivities}
+                    imageAlt="Rincón luminoso preparado para encuentros en vivo"
+                    imageBadge="Sesiones en directo"
+                    highlights={[
+                        { icon: <CalendarDays />, label: "Agenda mensual" },
+                        { icon: <Users />, label: "Acompañamiento grupal" },
+                        { icon: <Globe />, label: "Horarios internacionales" },
+                    ]}
+                />
 
                 <main className="activities-page__content">
                     {!isAuthenticated && (

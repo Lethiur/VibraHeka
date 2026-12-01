@@ -3,8 +3,8 @@ import { ValidationErrors } from "fluentvalidation-ts";
 import InvalidEntityError from "@core/Application/Errors/InvalidEntityError";
 import { Result } from "neverthrow";
 import UploadRecordingContext from "@/Modules/Features/Recordings/Admin/Presentation/Context/UploadRecordingContext";
-import { CreateRecordingEntity } from "@/Modules/Features/Recordings/Admin/Domain/Entities/CreateRecordingEntity";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
+import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 
 export default function UseUploadRecording() {
     const UseCase = useContext(UploadRecordingContext);

@@ -2,22 +2,22 @@
 @use "../../../../../Assets/Styles/base/fonts" as fonts;
 
 .landing-page {
-    --landing-overlay-top: rgba(20, 6, 32, 0.64);
-    --landing-overlay-bottom: rgba(55, 1, 54, 0.42);
-
+    // ── Hero Santuario Luminoso ───────────────────────────────────
     .landing {
         min-height: 100vh;
+        padding-top: calc(vars.$navbar-height + clamp(1.5rem, 3vw, 2.75rem));
+        padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+        padding-inline: vars.$space-4;
 
         &::before {
             content: "";
             position: absolute;
             inset: 0;
-            background-image: url("../../../../../Assets/Images/landing1.png");
+            background-image: url("../../../../../Assets/Images/hero-sanctuary.jpg");
             background-size: cover;
-            background-position: 60% 18%;
+            background-position: center;
             background-repeat: no-repeat;
-            filter: blur(4px) opacity(0.68);
-            transform: scale(1.08);
+            transform: scale(1.03);
             z-index: 0;
         }
 
@@ -25,288 +25,477 @@
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, var(--landing-overlay-top), var(--landing-overlay-bottom));
+            background:
+                radial-gradient(circle at 50% 42%, rgba(255, 253, 249, 0.88), rgba(250, 248, 244, 0.72) 55%, rgba(245, 241, 234, 0.65) 100%),
+                linear-gradient(180deg, rgba(vars.$color-primary-light, 0.16), rgba(vars.$color-secondary-light, 0.18));
             z-index: 0;
         }
 
         &-inner {
             position: relative;
             z-index: 1;
-            max-width: 760px;
+            max-width: 780px;
             width: 100%;
             margin-inline: auto;
-            background: rgba(vars.$color-surface, 0.15);
-            border: 1px solid rgba(vars.$color-on-primary, 0.22);
-            backdrop-filter: blur(5px);
-            box-shadow: vars.$shadow-lg;
+            padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem);
+            border-radius: 32px;
+            background: rgba(vars.$color-surface, 0.78);
+            border: 1px solid rgba(vars.$color-surface, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: vars.$shadow-xl;
+        }
 
-            img:not(.vh-logo__image) {
-                width: clamp(128px, 32vw, 230px);
-                height: auto;
-                filter: drop-shadow(0 14px 22px rgba(vars.$color-black, 0.36)) brightness(1.6);
+        .landing-hero-logo {
+            .vh-logo {
+                padding-block: 0;
+                margin-bottom: vars.$space-3;
             }
+
+            .vh-logo__image {
+                width: clamp(120px, 22vw, 175px);
+                height: auto;
+                filter: drop-shadow(0 8px 18px rgba(45, 36, 54, 0.08));
+            }
+        }
+
+        .landing-hero-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.4rem 1.05rem;
+            border-radius: vars.$radius-full;
+            background-color: rgba(vars.$color-primary, 0.10);
+            border: 1px solid rgba(vars.$color-primary, 0.24);
+            font-family: fonts.$font-primary;
+            font-size: fonts.$font-size-xs;
+            font-weight: fonts.$font-weight-semibold;
+            letter-spacing: vars.$tracking-widest;
+            text-transform: uppercase;
+            color: vars.$color-primary-dark;
+            margin-bottom: vars.$space-4;
         }
 
         .main-headline {
             font-family: fonts.$font-display;
             font-size: var(--type-hero-title-size);
-            font-weight: fonts.$font-weight-regular;
-            line-height: fonts.$line-height-tight;
+            font-weight: fonts.$font-weight-medium;
+            line-height: 1.14;
             letter-spacing: vars.$tracking-tight;
-            color: vars.$color-on-primary;
-            opacity: 1;
+            color: vars.$color-dark;
             text-wrap: balance;
-            text-shadow: 0 8px 24px rgba(vars.$color-black, 0.45);
+            margin-bottom: vars.$space-4;
+
+            strong {
+                color: vars.$color-primary-dark;
+                font-style: italic;
+                font-weight: fonts.$font-weight-semibold;
+            }
         }
 
         .hero-subtitle {
-            font-size: var(--type-subtitle-size);
-            line-height: 1.45;
-            color: vars.$color-on-primary;
-            opacity: 1;
-            font-style: normal;
+            font-family: fonts.$font-primary;
+            font-size: clamp(1.02rem, 1.8vw, 1.2rem);
+            line-height: 1.65;
+            color: vars.$color-dark-muted;
+            max-width: 44ch;
+            margin-bottom: 0;
+        }
+
+        .cta-wrapper {
+            margin-top: vars.$space-6;
+
+            .atom-button {
+                min-width: min(100%, 21rem);
+            }
+        }
+
+        .landing-hero-pillars {
+            margin-top: vars.$space-6;
+            padding-top: vars.$space-5;
+            border-top: 1px solid rgba(vars.$color-primary, 0.12);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: vars.$space-3;
+            font-size: fonts.$font-size-sm;
+            color: vars.$color-dark-muted;
             font-weight: fonts.$font-weight-medium;
-            letter-spacing: vars.$tracking-normal;
-            max-width: 36ch;
-            text-shadow: 0 6px 18px rgba(vars.$color-black, 0.42);
-        }
 
-        .cta-wrapper .atom-button {
-            width: min(100%, 26rem);
-            white-space: normal;
-            text-align: center;
-            line-height: 1.3;
-            padding-inline: clamp(1rem, 4vw, 2rem);
-            box-shadow: vars.$shadow-md;
-            opacity: 1 !important;
-            background-color: vars.$color-primary !important;
-            border-color: vars.$color-primary !important;
-            color: vars.$color-on-primary !important;
-            filter: none !important;
-        }
+            span {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+            }
 
-        .cta-wrapper .atom-button.atom-button--primary:hover:not(:disabled) {
-            background-color: vars.$color-primary-dark !important;
-            border-color: vars.$color-primary-dark !important;
-            color: vars.$color-on-primary !important;
+            svg {
+                color: vars.$color-primary-dark;
+            }
+
+            &__dot {
+                opacity: 0.45;
+            }
         }
     }
 
+    // ── Cuerpo Editorial ──────────────────────────────────────────
     .landing-body {
-        padding-top: clamp(5rem, 10vw, 8rem);
-        padding-bottom: clamp(5rem, 10vw, 8rem);
+        padding-top: clamp(3.5rem, 7vw, 6rem);
+        padding-bottom: clamp(3.5rem, 7vw, 6rem);
     }
 
-    .section-title,
-    .landing-copy h2,
-    .landing-intro h2,
-    .landing-difference h2 {
-        font-family: fonts.$font-display;
-        color: vars.$color-primary;
-        //text-wrap: balance;
-    }
+    .landing-kicker {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        padding: 0.35rem 0.9rem;
+        border-radius: vars.$radius-full;
+        background-color: rgba(vars.$color-primary, 0.10);
+        border: 1px solid rgba(vars.$color-primary, 0.24);
+        margin-bottom: vars.$space-3;
+        font-family: fonts.$font-primary;
+        font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-semibold;
+        letter-spacing: vars.$tracking-widest;
+        text-transform: uppercase;
+        color: vars.$color-primary-dark;
+        line-height: 1.2;
 
-    .section-title,
-    .landing-intro h2,
-    .landing-difference h2 {
-        font-size: var(--type-title-size);
-        margin-bottom: vars.$space-5;
+        &--center {
+            justify-content: center;
+            align-self: center;
+        }
     }
 
     .section-subtitle {
-        font-family: fonts.$font-family-body;
+        font-family: fonts.$font-display;
         font-size: var(--type-subtitle-size);
         font-style: italic;
         color: vars.$color-primary-dark;
         line-height: 1.45;
-        margin-bottom: vars.$space-6;
+        margin-bottom: vars.$space-5;
     }
 
-    .section-emphasis,
-    .emphasis {
+    .section-emphasis {
         font-family: fonts.$font-display;
         font-size: var(--type-emphasis-size);
-        line-height: 1.5;
+        line-height: 1.42;
         color: vars.$color-primary-dark;
         font-style: italic;
     }
 
+    // ── Sección 1: Empatía y Señales ──────────────────────────────
+    .landing-intro {
+        padding-block: vars.$space-4 vars.$space-6;
+
+        &__lead {
+            font-size: var(--type-body-size);
+            line-height: 1.75;
+            color: vars.$color-dark-muted;
+            margin-bottom: vars.$space-6;
+        }
+
+        &__closing {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            margin: 0;
+            padding: clamp(1.75rem, 3.5vw, 2.5rem) clamp(1.5rem, 4vw, 3rem);
+            border-radius: 24px;
+            background: linear-gradient(
+                120deg,
+                rgba(vars.$color-primary, 0.09),
+                rgba(vars.$color-surface, 0.92) 48%,
+                rgba(vars.$color-secondary-light, 0.45)
+            );
+            border: 1px solid rgba(vars.$color-primary, 0.18);
+            box-shadow: vars.$shadow-sm;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(vars.$color-primary, 0.55),
+                    rgba(vars.$color-secondary, 0.55),
+                    transparent
+                );
+            }
+        }
+
+        &__closing-ornament {
+            display: block;
+            font-size: 0.9rem;
+            line-height: 1;
+            color: vars.$color-primary;
+            margin-bottom: 0.65rem;
+            opacity: 0.85;
+        }
+
+        &__motto {
+            font-family: fonts.$font-display;
+            font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+            font-style: italic;
+            line-height: 1.4;
+            color: vars.$color-dark;
+            text-wrap: balance;
+
+            strong {
+                color: vars.$color-primary-dark;
+                font-weight: fonts.$font-weight-semibold;
+            }
+        }
+    }
+
+    .symptom-card {
+        display: flex;
+        align-items: center;
+        gap: vars.$space-4;
+        height: 100%;
+        padding: vars.$space-5 vars.$space-6;
+        border-radius: 20px;
+        background-color: vars.$color-surface;
+        border: 1px solid rgba(vars.$color-primary, 0.12);
+        box-shadow: vars.$shadow-sm;
+        transition: transform vars.$transition-base, box-shadow vars.$transition-base, border-color vars.$transition-base;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: vars.$shadow-md;
+            border-color: rgba(vars.$color-secondary-dark, 0.28);
+        }
+
+        &__icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: vars.$radius-full;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(vars.$color-primary-light, 0.48), rgba(vars.$color-secondary-light, 0.65));
+            color: vars.$color-primary-dark;
+        }
+
+        &__text {
+            margin: 0;
+            font-size: var(--type-body-size);
+            font-weight: fonts.$font-weight-medium;
+            color: vars.$color-dark;
+            line-height: 1.45;
+            text-align: left;
+        }
+    }
+
+    // ── Copy lateral y píldoras ───────────────────────────────────
     .landing-copy {
-        padding-block: vars.$space-6;
+        padding-block: vars.$space-2;
 
         h2 {
+            font-family: fonts.$font-display;
             font-size: var(--type-title-size);
-            font-weight: fonts.$font-weight-semibold;
-            margin-bottom: vars.$space-4;
-        }
-
-        p {
-            font-size: fonts.$font-size-body;
-            margin-bottom: vars.$space-5;
-            line-height: fonts.$line-height-loose;
-        }
-    }
-
-    .symptoms-list {
-        list-style: disc;
-        padding-left: 1.7rem;
-        margin: 0 0 vars.$space-6 0;
-        text-align: left;
-
-        li {
+            font-weight: fonts.$font-weight-medium;
+            color: vars.$color-dark;
             margin-bottom: vars.$space-3;
-            font-size: var(--type-body-size);
-            line-height: 1.65;
         }
-    }
 
-    .symptoms-list {
-        max-width: 36rem;
-        margin-inline: auto;
-    }
-
-    .landing-intro,
-    .landing-difference {
-        margin: 0 auto;
-        padding-block: vars.$space-8;
-
-        p {
+        p:not(.section-subtitle):not(.section-emphasis) {
             font-size: var(--type-body-size);
-            line-height: 1.8;
+            margin-bottom: vars.$space-5;
+            line-height: 1.78;
+            color: vars.$color-dark-muted;
+        }
+
+        .section-emphasis {
+            color: vars.$color-primary-dark;
             margin-bottom: vars.$space-5;
         }
+
+        &__cta {
+            margin-top: vars.$space-2;
+
+            .atom-button {
+                min-width: 17rem;
+            }
+        }
     }
 
-    .side-block {
-        margin-bottom: vars.$space-8;
+    .landing-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: vars.$space-2;
+        margin-bottom: vars.$space-5;
     }
 
+    .landing-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.42rem 0.95rem;
+        border-radius: vars.$radius-full;
+        background-color: rgba(vars.$color-secondary-light, 0.72);
+        border: 1px solid rgba(vars.$color-secondary-dark, 0.22);
+        color: vars.$color-on-secondary;
+        font-size: fonts.$font-size-sm;
+        font-weight: fonts.$font-weight-medium;
+    }
+
+    // ── Sección 3: Banda Refugio ──────────────────────────────────
     .landing-attention-band {
         width: 100%;
-        margin-block: vars.$space-10;
+        margin-block: clamp(2.5rem, 6vw, 4.5rem);
         padding-block: clamp(3rem, 7vw, 5rem);
         background:
-            linear-gradient(135deg, rgba(vars.$color-primary, 0.14), rgba(vars.$color-secondary-light, 0.2));
-        box-shadow:
-            inset 0 1px 0 rgba(vars.$color-on-primary, 0.6),
-            inset 0 -1px 0 rgba(vars.$color-primary-dark, 0.15);
+            radial-gradient(circle at 18% 20%, rgba(vars.$color-primary-light, 0.28), transparent 55%),
+            radial-gradient(circle at 82% 80%, rgba(vars.$color-secondary-light, 0.48), transparent 55%),
+            vars.$color-surface-tinted;
+        border-top: 1px solid rgba(vars.$color-primary, 0.1);
+        border-bottom: 1px solid rgba(vars.$color-primary, 0.1);
 
         .landing-intro__refuge {
             row-gap: vars.$space-6;
         }
 
-        h1 {
-            width: 100%;
-            max-width: none;
-            color: vars.$color-primary;
+        .landing-band-title {
+            font-family: fonts.$font-display;
+            font-size: var(--type-title-size);
+            color: vars.$color-dark;
+            max-width: 24ch;
+            margin: 0 auto vars.$space-3;
+
+            strong {
+                color: vars.$color-primary-dark;
+                font-style: italic;
+            }
         }
 
-        .atom-button {
-            width: 100%;
+        .landing-band-text {
+            font-size: var(--type-body-size);
+            line-height: 1.8;
+            color: vars.$color-dark-muted;
+            margin-bottom: 0;
+        }
+
+        .landing-pullquote {
+            margin: 0;
+            padding: vars.$space-6 vars.$space-8;
+            background: rgba(vars.$color-surface, 0.92);
+            border-radius: 24px;
+            border: 1px solid rgba(vars.$color-primary, 0.12);
+            border-left: 4px solid vars.$color-primary;
+            box-shadow: vars.$shadow-md;
+            font-family: fonts.$font-display;
+            font-size: var(--type-subtitle-size);
+            font-style: italic;
+            line-height: 1.5;
+            color: vars.$color-dark;
+        }
+
+        .landing-band-cta {
+            margin-top: vars.$space-4;
+
+            .atom-button {
+                min-width: min(100%, 22rem);
+            }
         }
     }
 
+    // ── Sección 6: Banda Diferenciadora ───────────────────────────
     .landing-difference-band {
         width: 100%;
-        margin-top: vars.$space-10;
-        padding-block: clamp(3rem, 7vw, 5rem);
+        margin-block: clamp(3rem, 7vw, 5rem);
+        padding-block: clamp(3.5rem, 8vw, 5.5rem);
         background:
-            linear-gradient(135deg, rgba(vars.$color-secondary-light, 0.18), rgba(vars.$color-primary, 0.12));
-        box-shadow:
-            inset 0 1px 0 rgba(vars.$color-on-primary, 0.6),
-            inset 0 -1px 0 rgba(vars.$color-primary-dark, 0.14);
+            radial-gradient(circle at 20% 25%, rgba(vars.$color-primary, 0.28), transparent 55%),
+            radial-gradient(circle at 82% 75%, rgba(vars.$color-secondary, 0.16), transparent 55%),
+            #2D233B;
+        color: vars.$color-on-primary;
 
         .landing-difference {
-            margin: 0;
-            max-width: none;
-        }
+            max-width: 52rem;
+            margin: 0 auto;
 
-        h2,
-        p,
-        .section-emphasis {
-            width: 100%;
-            max-width: none;
-        }
+            &__lead {
+                max-width: 48ch;
+                color: rgba(vars.$color-on-primary, 0.86);
+                font-size: clamp(1.02rem, 1.5vw, 1.15rem);
+                line-height: 1.75;
+                margin-bottom: vars.$space-6;
+            }
 
-        .atom-button {
-            width: 100%;
+            &__keys {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: vars.$space-3;
+                margin-bottom: vars.$space-6;
+            }
+
+            &__key {
+                display: inline-flex;
+                align-items: center;
+                gap: vars.$space-2;
+                padding: 0.65rem 1.25rem;
+                border-radius: vars.$radius-full;
+                background: rgba(vars.$color-on-primary, 0.1);
+                border: 1px solid rgba(vars.$color-on-primary, 0.2);
+                color: vars.$color-on-primary;
+                font-size: fonts.$font-size-sm;
+                font-weight: fonts.$font-weight-medium;
+
+                svg {
+                    color: vars.$color-secondary;
+                }
+            }
+
+            &__emphasis {
+                color: vars.$color-secondary-light;
+            }
+
+            &__cta .atom-button {
+                min-width: min(100%, 22rem);
+            }
         }
     }
+}
 
-    .highlight-box {
-        padding: vars.$space-12;
-        border-radius: vars.$radius-xl;
-        background: rgba(vars.$color-black, 0.04);
-        box-shadow: vars.$shadow-lg;
-        font-size: var(--type-body-size);
-        line-height: 1.6;
-        height: 100%;
+@media (max-width: 991px) {
+    .landing-page {
+        .landing {
+            padding-top: calc(vars.$navbar-height-mobile + vars.$space-6);
+            min-height: 92vh;
+        }
     }
-
 }
 
 @media (max-width: 768px) {
     .landing-page {
         .landing {
-            min-height: 92vh;
-
             .landing-inner {
-                margin: vars.$space-4
-            }
-            &::before {
-                background-position: center 25%;
-                filter: blur(3px) opacity(0.7);
-                transform: scale(1.02);
+                border-radius: 24px;
             }
 
+            .landing-hero-pillars__dot {
+                display: none;
+            }
+
+            .landing-hero-pillars {
+                gap: vars.$space-2 vars.$space-4;
+            }
         }
 
-        .landing-body {
-            padding-top: vars.$space-16;
-            padding-bottom: vars.$space-16;
-        }
-
-        .landing-intro,
-        .landing-difference {
-            padding-block: vars.$space-6;
-        }
-
-        .landing-copy .atom-button,
-        .landing .cta-wrapper .atom-button {
+        .landing-copy__cta .atom-button,
+        .landing .cta-wrapper .atom-button,
+        .landing-attention-band .landing-band-cta .atom-button,
+        .landing-difference-band .landing-difference__cta .atom-button {
             width: 100%;
         }
 
-        .side-block {
-            margin-bottom: vars.$space-4;
-        }
-
-        .landing-attention-band {
-            margin-block: vars.$space-6;
-            padding-block: vars.$space-10;
-        }
-
-        .landing-difference-band {
-            margin-top: vars.$space-6;
-            padding-block: vars.$space-10;
-        }
-
-    }
-}
-
-
-@media (max-width: 480px) {
-    .landing-page {
-        .landing .main-headline {
-            font-size: clamp(1.6rem, 7vw, 2.1rem);
-        }
-
-        .landing .cta-wrapper .atom-button {
-            font-size: fonts.$font-size-sm;
-            letter-spacing: vars.$tracking-wide;
-        }
-
-        .highlight-box {
-            padding: vars.$space-8;
+        .landing-attention-band .landing-pullquote {
+            padding: vars.$space-5;
         }
     }
 }

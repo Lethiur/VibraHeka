@@ -1,14 +1,5 @@
-export enum RecordingType {
-    MEDITACION,
-    MASTERCLASS,
-    TALLER,
-}
-
-export enum RecordingTier {
-    FREE = 0,
-    PREMIUM = 1,
-    DISCOUNT_FOR_MEMBERS = 2,
-}
+import { RecordingType } from "../Enums/RecordingType";
+import { RecordingTier } from "../Enums/RecordingTier";
 
 export interface RecordingEntity {
     Id: string;

@@ -59,9 +59,11 @@ for (const module of modules) {
 
     console.log(`Using generator: ${generator}`);
 
+    const relativeInput = path.relative(__dirname, input).replace(/\\/g, '/');
+
     const generatorArgs = [
         'generate',
-        '-i', input,
+        '-i', relativeInput,
         '-g', 'typescript-axios',
         '-o', output,
         '--additional-properties=supportsES6=true,dateLibrary=javascript'

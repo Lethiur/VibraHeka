@@ -14,6 +14,9 @@ import VideoPlayer from "@core/Presentation/Components/atoms/VideoPlayer/VideoPl
 import UseGetSubscription from "@users/Presentation/Hooks/UseGetSubscription.ts";
 import UseSubscribe from "@users/Presentation/Hooks/UseSubscribe.ts";
 import { SubscriptionStatus } from "@users/Domain/Enums/SubscriptionStatus.ts";
+import PageHero from "@core/Presentation/Components/molecules/PageHero/PageHero";
+import { Clock, PlayCircle, Sparkles } from "lucide-react";
+import heroRecordings from "@/Assets/Images/hero-recordings.jpg";
 
 import "./RecordingsPage.scss";
 
@@ -69,13 +72,19 @@ const RecordingsPage: React.FC = () => {
     return (
         <div className="recordings-page vh-page-section">
             <Container>
-                <header className="recordings-page__header text-center">
-                    <p className="recordings-page__eyebrow">Aprendizaje y Exploracion</p>
-                    <h1 className="recordings-page__title">Grabaciones</h1>
-                    <p className="recordings-page__subtitle">
-                        Revive nuestras sesiones, talleres y masterclasses siempre que lo necesites.
-                    </p>
-                </header>
+                <PageHero
+                    eyebrow="Biblioteca consciente"
+                    title="Grabaciones bajo demanda"
+                    subtitle="Vuelve a tus meditaciones, talleres y masterclasses cuando lo necesites y avanza a tu propio ritmo."
+                    image={heroRecordings}
+                    imageAlt="Espacio de calma para escuchar y ver sesiones grabadas"
+                    imageBadge="Disponible 24/7"
+                    highlights={[
+                        { icon: <Sparkles />, label: "Meditaciones guiadas" },
+                        { icon: <PlayCircle />, label: "Talleres y masterclasses" },
+                        { icon: <Clock />, label: "A tu propio ritmo" },
+                    ]}
+                />
 
                 <main className="recordings-page__content">
                     {recordingsError && (

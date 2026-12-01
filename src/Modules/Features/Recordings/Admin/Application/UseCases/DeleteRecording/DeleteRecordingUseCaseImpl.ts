@@ -1,7 +1,7 @@
 import { Result } from "neverthrow";
 import { IDeleteRecordingUseCase } from "@/Modules/Features/Recordings/Admin/Application/UseCases/DeleteRecording/IDeleteRecordingUseCase";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
-import { IRecordingsRepository } from "@/Modules/Features/Recordings/Admin/Domain/Repositories/IRecordingsRepository";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import { IRecordingsRepository } from "@recordings/Domain/Repositories/IRecordingsRepository";
 
 export default class DeleteRecordingUseCaseImpl implements IDeleteRecordingUseCase {
     constructor(private readonly Repository: IRecordingsRepository) { }

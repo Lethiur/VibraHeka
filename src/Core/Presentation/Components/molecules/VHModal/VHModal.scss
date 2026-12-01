@@ -12,10 +12,10 @@
     }
 
     .modal-content {
-        border-radius: vars.$radius-xl;
+        border-radius: 24px;
         overflow: hidden;
-        border: none;
-        box-shadow: vars.$shadow-lg;
+        border: 1px solid rgba(vars.$color-primary, 0.14);
+        box-shadow: vars.$shadow-xl;
         background: vars.$color-surface;
     }
 
@@ -42,9 +42,9 @@
     }
 
     .modal-title {
-        font-family: fonts.$font-primary;
-        font-weight: fonts.$font-weight-bold;
-        font-size: fonts.$font-size-xl;
+        font-family: fonts.$font-display;
+        font-weight: fonts.$font-weight-semibold;
+        font-size: fonts.$font-size-2xl;
         color: vars.$color-dark;
         margin: 0;
     }

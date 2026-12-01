@@ -1,28 +1,39 @@
 import Therapist from "@admin/addTherapist/Domain/Entities/Therapist";
 import { CreateTherapistEntity } from "@admin/addTherapist/Domain/Entities/CreateTherapistEntity";
-import { TherapistDTO } from "@admin/addTherapist/Data/Models/TherapistDTO";
-import { ICreateTherapistDTO } from "@admin/addTherapist/Data/Models/ICreateTherapistDTO";
+import { TherapistsErrors } from "@admin/addTherapist/Domain/Errors/TherapistsErrors";
+import { TherapistAPIErrors } from "@admin/addTherapist/Data/Errors/TherapistAPIErrors";
+import { AdminGetAllTherapists200ResponseInner, CreateTherapistRequest } from "@/Generated/api/users";
 
-export function mapTherapistDTO(dto: TherapistDTO): Therapist {
-  return new Therapist({
-    Id: dto.id,
-    FirstName: dto.firstName,
-    LastName: dto.lastName,
-    MiddleName: dto.middleName,
-    Bio: dto.bio,
-    Email: dto.email,
-    TimezoneID: dto.timezoneID,
-  });
-}
+export default class TherapistMapper {
+    private readonly errorMap: Partial<Record<TherapistAPIErrors, TherapistsErrors>> = {
+        [TherapistAPIErrors.NOT_AUTHORIZED]: TherapistsErrors.NOT_AUTHORIZED,
+    };
 
-export function mapCreateTherapistToDTO(entity: CreateTherapistEntity): ICreateTherapistDTO {
-  return {
-    email: entity.Email,
-    firstName: entity.FirstName,
-    middleName: entity.MiddleName,
-    lastName: entity.LastName,
-    phoneNumber: entity.PhoneNumber,
-    bio: entity.Bio,
-    timezoneID: entity.TimezoneID,
-  };
+    public ToDomain(dto: AdminGetAllTherapists200ResponseInner): Therapist {
+        return new Therapist({
+            Id: dto.id,
+            FirstName: dto.firstName,
+            LastName: dto.lastName,
+            MiddleName: dto.middleName ?? "",
+            Bio: dto.bio,
+            Email: dto.email,
+            TimezoneID: dto.timezoneID,
+        });
+    }
+
+    public ToCreateRequest(entity: CreateTherapistEntity): CreateTherapistRequest {
+        return {
+            email: entity.Email,
+            firstName: entity.FirstName,
+            middleName: entity.MiddleName,
+            lastName: entity.LastName,
+            phoneNumber: entity.PhoneNumber,
+            bio: entity.Bio,
+            timezoneID: entity.TimezoneID,
+        };
+    }
+
+    public ToError(code: TherapistAPIErrors, fallback: TherapistsErrors = TherapistsErrors.GENERAL_ERROR): TherapistsErrors {
+        return this.errorMap[code] ?? fallback;
+    }
 }

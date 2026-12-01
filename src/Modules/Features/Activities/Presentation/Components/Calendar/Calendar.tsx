@@ -1,75 +1,98 @@
-import { Link } from "react-router-dom";
-import "./Calendar.scss";
-import { ACTIVITIES_DATA, Activity, ActivityWeek } from "../../../Data/ActivitiesData";
 import React from "react";
+import { Link } from "react-router-dom";
+import { CalendarDays, Clock, User } from "lucide-react";
+import { ACTIVITIES_DATA, Activity, ActivityWeek } from "../../../Data/ActivitiesData";
+import "./Calendar.scss";
+
+const DAY_KEYS: Array<keyof ActivityWeek["activities"]> = [
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+];
+
+function getWeekActivities(week: ActivityWeek): Activity[] {
+    return DAY_KEYS
+        .map((key) => week.activities[key])
+        .filter((activity): activity is Activity => Boolean(activity));
+}
+
+function getFormatTone(format: string): "sage" | "iris" {
+    const normalized = format.toLowerCase();
+    if (normalized.includes("taller") || normalized.includes("clase")) {
+        return "sage";
+    }
+    return "iris";
+}
 
 const Calendar: React.FC = () => {
     return (
-        <div className="vh-calendar">
-            {/* Global Header for Web */}
-            <div className="vh-calendar__global-header">
-                <div className="vh-calendar__global-header-spacer"></div>
-                {/* <div className="vh-calendar__global-header-cell">Miércoles</div> */}
-                <div className="vh-calendar__global-header-cell">Jueves</div>
-                <div className="vh-calendar__global-header-cell">Viernes</div>
-                <div className="vh-calendar__global-header-cell">Sábado</div>
-            </div>
+        <div className="vh-agenda">
+            {ACTIVITIES_DATA.map((week: ActivityWeek, index: number) => {
+                const sessions = getWeekActivities(week);
+                const countLabel =
+                    sessions.length === 1 ? "1 encuentro" : `${sessions.length} encuentros`;
 
-            {ACTIVITIES_DATA.map((week: ActivityWeek, index: number) => (
-                <div className="vh-calendar__week" key={index}>
-                    <div className="vh-calendar__week-sidebar">
-                        <span className="vh-calendar__week-name">{week.label}</span>
-                        <span className="vh-calendar__week-theme">{week.theme}</span>
-                    </div>
-                    <div className="vh-calendar__week-days">
-                        {/* <DayColumn activity={week.activities.wednesday} fallbackWeekday="Miércoles" /> */}
-                        <DayColumn activity={week.activities.thursday} fallbackWeekday="Jueves" />
-                        <DayColumn activity={week.activities.friday} fallbackWeekday="Viernes" />
-                        <DayColumn activity={week.activities.saturday} fallbackWeekday="Sábado" />
-                    </div>
-                </div>
-            ))}
+                return (
+                    <section className="vh-agenda__week" key={`${week.label}-${index}`}>
+                        <header className="vh-agenda__week-header">
+                            <div className="vh-agenda__week-meta">
+                                <span className="vh-agenda__week-badge">{week.label}</span>
+                                <h2 className="vh-agenda__week-theme">{week.theme}</h2>
+                            </div>
+                            <span className="vh-agenda__week-count">{countLabel}</span>
+                        </header>
+
+                        <div className="vh-agenda__grid">
+                            {sessions.map((activity) => (
+                                <ActivityCard
+                                    key={`${week.label}-${activity.day}-${activity.title}`}
+                                    activity={activity}
+                                />
+                            ))}
+                        </div>
+                    </section>
+                );
+            })}
         </div>
     );
 };
 
-interface DayColumnProps {
-    activity?: Activity;
-    fallbackWeekday: string;
-}
-
-const DayColumn: React.FC<DayColumnProps> = ({ activity, fallbackWeekday }) => {
-    return (
-        <div className="vh-calendar__day-column">
-            <div className="vh-calendar__day-header">
-                {/* Visualizado solo en Mobile para dar contexto */}
-                <span className="vh-calendar__day-header-dayname">{activity?.weekday || fallbackWeekday}</span>
-                <span className="vh-calendar__day-header-daynum">{activity?.day || ""}</span>
-            </div>
-            {activity ? (
-                <CalendarCell activity={activity} />
-            ) : (
-                <div className="vh-calendar__cell vh-calendar__cell--empty"></div>
-            )}
-        </div>
-    );
-};
-
-interface CalendarCellProps {
+interface ActivityCardProps {
     activity: Activity;
 }
 
-const CalendarCell: React.FC<CalendarCellProps> = ({ activity }) => {
+const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
+    const timeSlots = activity.time
+        .split("|")
+        .map((slot) => slot.trim())
+        .filter(Boolean);
+    const formatTone = getFormatTone(activity.format);
+
     return (
-        <div className="vh-calendar__cell">
-            <div className="vh-calendar__cell-content">
-                <div className="vh-calendar__item">
-                    <strong>Horas:</strong> {activity.time}
-                </div>
-                <div className="vh-calendar__item">
-                    <strong>Terapeuta:</strong>{" "}
+        <article className="vh-agenda__card">
+            <div className="vh-agenda__card-top">
+                <span className="vh-agenda__date-pill">
+                    <CalendarDays size={14} />
+                    <span>
+                        {activity.weekday} · Día {activity.day}
+                    </span>
+                </span>
+                <span className={`vh-agenda__format-pill vh-agenda__format-pill--${formatTone}`}>
+                    {activity.format}
+                </span>
+            </div>
+
+            <h3 className="vh-agenda__card-title">{activity.title}</h3>
+
+            <div className="vh-agenda__therapist">
+                <User size={15} />
+                <span>
                     {activity.therapistHandle ? (
-                        <Link to={`/terapeutas/${activity.therapistHandle}`} className="vh-calendar__link">
+                        <Link
+                            to={`/terapeutas/${activity.therapistHandle}`}
+                            className="vh-agenda__therapist-link"
+                        >
                             {activity.therapist}
                         </Link>
                     ) : (
@@ -78,20 +101,30 @@ const CalendarCell: React.FC<CalendarCellProps> = ({ activity }) => {
                     {activity.extraTherapistHandle && (
                         <>
                             {" y "}
-                            <Link to={`/terapeutas/${activity.extraTherapistHandle}`} className="vh-calendar__link">
+                            <Link
+                                to={`/terapeutas/${activity.extraTherapistHandle}`}
+                                className="vh-agenda__therapist-link"
+                            >
                                 Luis Galvis
                             </Link>
                         </>
                     )}
-                </div>
-                <div className="vh-calendar__item">
-                    <strong>Formato:</strong> {activity.format}
-                </div>
-                <div className="vh-calendar__item">
-                    <strong>Título:</strong> {activity.title}
+                </span>
+            </div>
+
+            <div className="vh-agenda__schedule">
+                <span className="vh-agenda__schedule-label">
+                    <Clock size={14} /> Horarios
+                </span>
+                <div className="vh-agenda__time-chips">
+                    {timeSlots.map((slot) => (
+                        <span className="vh-agenda__time-chip" key={slot}>
+                            {slot}
+                        </span>
+                    ))}
                 </div>
             </div>
-        </div>
+        </article>
     );
 };
 

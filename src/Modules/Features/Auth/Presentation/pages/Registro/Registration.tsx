@@ -133,6 +133,13 @@ export default function Registration(): JSX.Element {
                     />
                 </div>
             </form>
+
+            <div className="auth-form__footer">
+                ¿Ya tienes cuenta?{" "}
+                <Link to="/login" className="auth-form__link">
+                    Inicia sesión
+                </Link>
+            </div>
         </AuthLayout>
     )
 }

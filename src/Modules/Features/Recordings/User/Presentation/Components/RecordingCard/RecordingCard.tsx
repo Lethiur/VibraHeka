@@ -1,8 +1,9 @@
 import React from "react";
-import { RecordingEntity, RecordingTier } from "@/Modules/Features/Recordings/User/Domain/Entities/RecordingEntity";
+import { RecordingEntity } from "@/Modules/Features/Recordings/User/Domain/Entities/RecordingEntity";
+import { RecordingTier } from "@/Modules/Features/Recordings/User/Domain/Enums/RecordingTier";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import "./RecordingCard.scss";
-import { Play, Star } from "lucide-react";
+import { Lock, Play, Sparkles, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface RecordingCardProps {
@@ -25,7 +26,9 @@ const RecordingCard: React.FC<RecordingCardProps> = ({
     isSubscribeLoading = false,
 }) => {
     const { t } = useTranslation();
-    const isPremium = recording.Tier === RecordingTier.PREMIUM || recording.Tier === RecordingTier.DISCOUNT_FOR_MEMBERS;
+    const isPremium =
+        recording.Tier === RecordingTier.PREMIUM ||
+        recording.Tier === RecordingTier.DISCOUNT_FOR_MEMBERS;
     const needsSubscription = isAuthenticated && isPremium && !hasActiveSubscription;
 
     const getButtonConfig = () => {
@@ -33,22 +36,24 @@ const RecordingCard: React.FC<RecordingCardProps> = ({
             return {
                 label: t("pages.recordings.card.restricted"),
                 disabled: true,
-                icon: <Play />,
+                icon: <Lock size={16} />,
                 onClick: () => {},
             };
         }
         if (needsSubscription) {
             return {
-                label: isSubscribeLoading ? t("pages.recordings.card.subscribe_loading") : t("pages.recordings.card.subscribe"),
+                label: isSubscribeLoading
+                    ? t("pages.recordings.card.subscribe_loading")
+                    : t("pages.recordings.card.subscribe"),
                 disabled: isSubscribeLoading,
-                icon: <Star />,
+                icon: <Star size={16} />,
                 onClick: onSubscribe,
             };
         }
         return {
             label: t("pages.recordings.card.watch"),
             disabled: isLoadingUrl,
-            icon: <Play />,
+            icon: <Play size={16} />,
             onClick: () => onPlay(recording),
         };
     };
@@ -56,29 +61,52 @@ const RecordingCard: React.FC<RecordingCardProps> = ({
     const btnConfig = getButtonConfig();
 
     return (
-        <div className="recording-card vh-surface-card">
-            <div className="recording-card__content">
-                {isPremium && (
-                    <span className="recording-card__premium-badge">
-                        <Star size={12} /> Premium
-                    </span>
-                )}
-                <h3 className="recording-card__title">{recording.Name}</h3>
-                <p className="recording-card__description">{recording.Description}</p>
+        <article className="recording-card vh-surface-card">
+            <div
+                className={`recording-card__banner ${
+                    isPremium ? "recording-card__banner--premium" : "recording-card__banner--included"
+                }`}
+            >
+                <span
+                    className={`recording-card__tier-badge ${
+                        isPremium ? "is-premium" : "is-included"
+                    }`}
+                >
+                    {isPremium ? (
+                        <>
+                            <Star size={12} /> Miembros
+                        </>
+                    ) : (
+                        <>
+                            <Sparkles size={12} /> Incluida
+                        </>
+                    )}
+                </span>
+
+                <div className="recording-card__play-emblem" aria-hidden="true">
+                    {needsSubscription || !isAuthenticated ? <Lock size={20} /> : <Play size={20} />}
+                </div>
             </div>
 
-            <div className="recording-card__footer">
-                <PrimaryButton
-                    variant={needsSubscription ? "secondary" : "primary"}
-                    label={btnConfig.label}
-                    disabled={btnConfig.disabled}
-                    trackId={`recording_action_${recording.Id}`}
-                    iconLeft={btnConfig.icon}
-                    onClick={btnConfig.onClick}
-                    fullWidth
-                />
+            <div className="recording-card__body">
+                <div className="recording-card__content">
+                    <h3 className="recording-card__title">{recording.Name}</h3>
+                    <p className="recording-card__description">{recording.Description}</p>
+                </div>
+
+                <div className="recording-card__footer">
+                    <PrimaryButton
+                        variant={needsSubscription ? "secondary" : "primary"}
+                        label={btnConfig.label}
+                        disabled={btnConfig.disabled}
+                        trackId={`recording_action_${recording.Id}`}
+                        iconLeft={btnConfig.icon}
+                        onClick={btnConfig.onClick}
+                        fullWidth
+                    />
+                </div>
             </div>
-        </div>
+        </article>
     );
 };
 

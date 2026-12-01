@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { MailWarning } from "lucide-react";
 import { Col, Row } from "react-bootstrap";
 import AuthLayout from "@auth/Presentation/layouts/AuthLayout/AuthLayout";
 import CooldownButton from "@core/Presentation/Components/molecules/CooldownButton/CooldownButton";
@@ -23,8 +24,11 @@ export default function InactiveAccount(): JSX.Element {
             title={t('pages.cuenta_inactiva.title')}
             subtitle={t('pages.cuenta_inactiva.description')}
         >
+            <div className="auth-form__status-icon" aria-hidden="true">
+                <MailWarning size={24} />
+            </div>
             <ErrorBox message={error} />
-            <Row className="g-3 mt-4">
+            <Row className="g-3 mt-3">
                 <Col xs={12} className="text-center">
                     <p className="type-body text-muted mb-3">{t('pages.cuenta_inactiva.resend_hint')}</p>
                     <CooldownButton
@@ -39,12 +43,12 @@ export default function InactiveAccount(): JSX.Element {
                         fullWidth={true}
                     />
                 </Col>
-                <Col xs={12} className="text-center">
-                    <Link to="/login" className="type-body text-decoration-none">
-                        {t('pages.cuenta_inactiva.back_to_login')}
-                    </Link>
-                </Col>
             </Row>
+            <div className="auth-form__footer">
+                <Link to="/login" className="auth-form__link">
+                    {t('pages.cuenta_inactiva.back_to_login')}
+                </Link>
+            </div>
         </AuthLayout>
     );
 }

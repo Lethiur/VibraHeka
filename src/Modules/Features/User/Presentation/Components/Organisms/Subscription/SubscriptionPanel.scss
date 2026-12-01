@@ -18,29 +18,29 @@
         display: inline-flex;
         align-items: center;
         gap: vars.$space-2;
-        background-color: vars.$color-primary;
-        border: none;
+        background-color: vars.$color-secondary-light;
+        border: 1px solid rgba(vars.$color-secondary-dark, 0.3);
         border-radius: vars.$radius-full;
-        color: vars.$color-on-primary;
+        color: vars.$color-on-secondary;
         font-family: fonts.$font-primary;
         font-size: 0.9rem;
         font-weight: fonts.$font-weight-semibold;
         padding: vars.$space-2 vars.$space-6;
         cursor: pointer;
-        box-shadow: 0 2px 8px rgba(138, 129, 212, 0.4);
+        box-shadow: vars.$shadow-sm;
         transition: background-color vars.$transition-fast, box-shadow vars.$transition-fast, transform vars.$transition-fast;
         white-space: nowrap;
 
         &::before {
             content: "✦";
             font-size: 0.65rem;
-            opacity: 0.85;
+            color: vars.$color-secondary-dark;
         }
 
         &:hover,
         &:focus-visible {
-            background-color: vars.$color-primary-dark;
-            box-shadow: 0 4px 14px rgba(138, 129, 212, 0.55);
+            background-color: vars.$color-secondary;
+            box-shadow: vars.$shadow-md;
             transform: translateY(-1px);
             outline: none;
         }

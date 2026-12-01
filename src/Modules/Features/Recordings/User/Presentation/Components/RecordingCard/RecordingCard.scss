@@ -1,36 +1,97 @@
-@use "../../../../../../Assets/Styles/base/variables" as vars;
-@use "../../../../../../Assets/Styles/base/fonts" as fonts;
+@use "../../../../../../../Assets/Styles/base/variables" as vars;
+@use "../../../../../../../Assets/Styles/base/fonts" as fonts;
 
 .recording-card {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     height: 100%;
-    padding: vars.$space-6;
+    padding: 0;
+    overflow: hidden;
     background: vars.$color-surface;
-    border-radius: vars.$radius-xl;
+    border-radius: 24px;
     box-shadow: vars.$shadow-md;
-    border: 1px solid rgba(vars.$color-primary, 0.1);
-    transition: vars.$transition-base;
+    border: 1px solid rgba(vars.$color-primary, 0.12);
+    transition: transform vars.$transition-base, box-shadow vars.$transition-base, border-color vars.$transition-base;
 
     &:hover {
         box-shadow: vars.$shadow-lg;
-        transform: translateY(-2px);
+        border-color: rgba(vars.$color-primary, 0.28);
+        transform: translateY(-3px);
+
+        .recording-card__play-emblem {
+            transform: scale(1.06);
+        }
     }
 
-    &__premium-badge {
+    &__banner {
+        position: relative;
+        height: 116px;
+        padding: vars.$space-4 vars.$space-5;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(vars.$color-primary, 0.1);
+
+        &--premium {
+            background:
+                radial-gradient(circle at 82% 28%, rgba(vars.$color-primary, 0.24), transparent 58%),
+                radial-gradient(circle at 18% 85%, rgba(vars.$color-secondary-light, 0.55), transparent 55%),
+                vars.$color-surface-tinted;
+        }
+
+        &--included {
+            background:
+                radial-gradient(circle at 82% 28%, rgba(vars.$color-secondary, 0.28), transparent 58%),
+                radial-gradient(circle at 18% 85%, rgba(vars.$color-primary-light, 0.35), transparent 55%),
+                vars.$color-surface-tinted;
+        }
+    }
+
+    &__tier-badge {
         display: inline-flex;
         align-items: center;
-        gap: vars.$space-1;
+        gap: 0.35rem;
+        font-family: fonts.$font-primary;
         font-size: 0.7rem;
-        font-weight: 600;
+        font-weight: fonts.$font-weight-semibold;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: vars.$color-primary;
-        border: 1px solid rgba(vars.$color-primary, 0.4);
+        letter-spacing: 0.06em;
         border-radius: vars.$radius-full;
-        padding: vars.$space-1 vars.$space-2;
-        margin-bottom: vars.$space-3;
+        padding: 0.32rem 0.75rem;
+
+        &.is-premium {
+            color: vars.$color-primary-dark;
+            background: rgba(vars.$color-surface, 0.9);
+            border: 1px solid rgba(vars.$color-primary, 0.24);
+        }
+
+        &.is-included {
+            color: vars.$color-on-secondary;
+            background: rgba(vars.$color-secondary-light, 0.92);
+            border: 1px solid rgba(vars.$color-secondary-dark, 0.26);
+        }
+    }
+
+    &__play-emblem {
+        align-self: flex-end;
+        width: 48px;
+        height: 48px;
+        border-radius: vars.$radius-full;
+        display: grid;
+        place-items: center;
+        background: rgba(vars.$color-surface, 0.92);
+        border: 1px solid rgba(vars.$color-primary, 0.18);
+        color: vars.$color-primary-dark;
+        box-shadow: vars.$shadow-sm;
+        transition: transform vars.$transition-base;
+    }
+
+    &__body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: vars.$space-6;
     }
 
     &__content {
@@ -38,35 +99,26 @@
     }
 
     &__title {
-        font-family: fonts.$font-primary;
-        font-size: fonts.$font-size-xl;
+        font-family: fonts.$font-display;
+        font-size: clamp(1.35rem, 2.2vw, 1.6rem);
         color: vars.$color-dark;
         margin-bottom: vars.$space-3;
-        font-weight: fonts.$font-weight-bold;
+        font-weight: fonts.$font-weight-semibold;
+        line-height: 1.25;
     }
 
     &__description {
-        font-size: fonts.$font-size-md;
+        font-size: var(--type-body-size);
         color: vars.$color-dark-muted;
-        line-height: 1.6;
+        line-height: 1.65;
         margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     &__footer {
         margin-top: auto;
-    }
-
-    &__button {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: vars.$space-2;
-
-        &--disabled {
-            background-color: vars.$color-primary !important;
-            color: vars.$color-primary-light !important;
-            border-color: vars.$color-primary !important;
-            opacity: 0.8;
-        }
     }
 }

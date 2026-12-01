@@ -1,18 +1,18 @@
 @use "../../../../../Assets/Styles/base/variables" as vars;
 
 .app-loader {
-    min-height: calc(100vh - vars.$navbar-height - vars.$space-12);
+    min-height: calc(100vh - vars.$navbar-height);
     display: grid;
     place-items: center;
     align-content: center;
-    gap: vars.$space-2;
-    padding: vars.$space-8 vars.$space-4;
+    gap: vars.$space-3;
+    padding: calc(vars.$navbar-height + vars.$space-6) vars.$space-4 vars.$space-8;
     text-align: center;
 }
 
 .app-loader__logo .vh-logo__image {
-    filter: drop-shadow(0 6px 18px rgba(vars.$color-primary, 0.35));
-    animation: app-loader-pulse 1.8s ease-in-out infinite;
+    filter: drop-shadow(0 8px 20px rgba(vars.$color-primary, 0.25));
+    animation: app-loader-pulse 2.2s ease-in-out infinite;
 }
 
 .app-loader__text {

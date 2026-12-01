@@ -3,7 +3,7 @@ import { Table } from "react-bootstrap";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
-import { SellableItemPriceEntity } from "@admin/catalog/Domain/Entities/CatalogEntities";
+import { SellableItemPriceEntity } from "@admin/catalog/Domain/Entities/SellableItemPriceEntity";
 import { CatalogErrors } from "@admin/catalog/Domain/Errors/CatalogErrors";
 
 interface PricesTableProps {

@@ -6,8 +6,8 @@ import ConfirmationModal from "@core/Presentation/Components/molecules/Confirmat
 import { useTranslation } from "react-i18next";
 import { NotificationVariant } from "@core/Domain/Notifications/INotificationProvider";
 import { UseToast } from "@core/Presentation/Hooks/UseToast";
-import { CreateRecordingEntity } from "@/Modules/Features/Recordings/Admin/Domain/Entities/CreateRecordingEntity";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
+import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 import UseUploadRecording from "@/Modules/Features/Recordings/Admin/Presentation/Hooks/UseUploadRecording";
 import UseGetRecordings from "@/Modules/Features/Recordings/Admin/Presentation/Hooks/UseGetRecordings";
 import UseDeleteRecording from "@/Modules/Features/Recordings/Admin/Presentation/Hooks/UseDeleteRecording";

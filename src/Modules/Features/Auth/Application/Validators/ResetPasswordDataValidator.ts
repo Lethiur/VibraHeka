@@ -1,5 +1,5 @@
 import { Validator } from "fluentvalidation-ts";
-import { ResetPasswordData } from "@auth/Domain/Entities/ResetPasswordData";
+import { ResetPasswordCommand } from "@auth/Domain/Commands/ResetPasswordCommand";
 import { AuthApplicationErrors } from "@auth/Application/Errors/AuthApplicationErrors";
 import {
     hasNumber,
@@ -8,15 +8,15 @@ import {
     PASSWORD_MIN_LENGTH
 } from "@core/Application/Validation/PasswordPolicy";
 
-export default class ResetPasswordDataValidator extends Validator<ResetPasswordData> {
+export default class ResetPasswordDataValidator extends Validator<ResetPasswordCommand> {
     constructor() {
         super();
 
-        this.ruleFor("EncryptedToken")
+        this.ruleFor("encryptedToken")
             .notEmpty()
             .withMessage(AuthApplicationErrors.RESET_PASSWORD_TOKEN_NOT_PRESENT);
 
-        this.ruleFor("NewPassword")
+        this.ruleFor("newPassword")
             .notEmpty()
             .withMessage(AuthApplicationErrors.PASSWORD_NOT_PRESENT)
             .minLength(PASSWORD_MIN_LENGTH)
@@ -28,7 +28,7 @@ export default class ResetPasswordDataValidator extends Validator<ResetPasswordD
             .must((password) => hasSymbol(password))
             .withMessage(AuthApplicationErrors.PASSWORD_REQUIRES_SYMBOL);
 
-        this.ruleFor("NewPasswordConfirmation")
+        this.ruleFor("newPasswordConfirmation")
             .notEmpty()
             .withMessage(AuthApplicationErrors.PASSWORD_CONFIRMATION_NOT_PRESENT)
             .minLength(6)

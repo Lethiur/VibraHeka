@@ -1,32 +1,41 @@
 import BackendDatasource from "@core/Data/Datasources/BackendDatasource";
 import { Result } from "neverthrow";
-import { EventDto } from "@admin/events/Data/Entities/EventDto";
-import { CreateEventRequest } from "@admin/events/Data/Entities/CreateEventRequest";
-import { SellableItemType } from "@admin/catalog/Domain/Entities/CatalogEntities";
-
-type ModifyProductVisibilityRequest = {
-    productID: string;
-    productType: SellableItemType;
-};
+import {
+    AdminEventsApi,
+    Configuration,
+    CreateEventRequest,
+    CreateEventResponse,
+    GetEventsRequest,
+    GetEventsResponse,
+    ModifyEventVisibilityRequest,
+} from "@/Generated/api/events";
+import { BASE_PATH } from "@/Generated/api/events/base.ts";
+import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys.ts";
 
 export default class EventsDatasource extends BackendDatasource {
-    public async GetEvents(fromDate: string, toDate: string): Promise<Result<EventDto[], string>> {
-        return this.get<EventDto[]>(`events/${fromDate}/to/${toDate}`, true);
+    private readonly Api: AdminEventsApi;
+
+    constructor() {
+        super();
+        const config = new Configuration({
+            accessToken: () => this.StorageService.getString(STORAGE_KEYS.AUTH_TOKEN) || "",
+        });
+        this.Api = new AdminEventsApi(config, BASE_PATH, this.AxiosInstance);
     }
 
-    public async CreateEvent(data: CreateEventRequest): Promise<Result<string, string>> {
-        return this.put<string>("events", data, true);
+    public async GetEvents(request: GetEventsRequest): Promise<Result<GetEventsResponse, string>> {
+        return this.PerformAndUnwrap(() => this.Api.getEvents(request));
+    }
+
+    public async CreateEvent(data: CreateEventRequest): Promise<Result<CreateEventResponse, string>> {
+        return this.PerformAndUnwrap(() => this.Api.createEvent(data));
     }
 
     public async DeleteEvent(id: string): Promise<Result<void, string>> {
-        return this.delete<void>(`events/${id}`, true);
+        return this.PerformAndUnwrap(() => this.AxiosInstance.delete<void>(`${BASE_PATH}/admin/${encodeURIComponent(id)}`));
     }
 
-    public async DeactivateEvent(request: ModifyProductVisibilityRequest): Promise<Result<void, string>> {
-        return this.patch<void>("events/deactivate", request, true);
-    }
-
-    public async ActivateEvent(request: ModifyProductVisibilityRequest): Promise<Result<void, string>> {
-        return this.patch<void>("events/activate", request, true);
+    public async ChangeEventVisibility(request: ModifyEventVisibilityRequest): Promise<Result<void, string>> {
+        return this.PerformAndUnwrap(() => this.Api.changeEventVisibility(request));
     }
 }

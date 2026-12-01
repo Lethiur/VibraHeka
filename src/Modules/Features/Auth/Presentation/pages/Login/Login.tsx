@@ -129,7 +129,7 @@ export default function Login(): JSX.Element {
                 />
 
                 <div className="d-flex justify-content-end mt-2">
-                    <Link to="/forgot-password" className="type-body text-decoration-none">
+                    <Link to="/forgot-password" className="auth-form__link">
                         {t('pages.login.form.forgot_password_link')}
                     </Link>
                 </div>
@@ -145,6 +145,13 @@ export default function Login(): JSX.Element {
                     />
                 </div>
             </form>
+
+            <div className="auth-form__footer">
+                ¿Aún no tienes cuenta?{" "}
+                <Link to="/registro" className="auth-form__link">
+                    Crea tu cuenta gratis
+                </Link>
+            </div>
         </AuthLayout>
     )
 }

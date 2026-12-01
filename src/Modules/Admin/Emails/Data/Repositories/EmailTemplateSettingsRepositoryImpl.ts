@@ -3,24 +3,17 @@ import EmailTemplatesSettingsDatasource from "@admin/emailTemplates/Data/Datasou
 import { EmailTemplateForAction } from "@admin/emailTemplates/Domain/Models/EmailTemplateForAction";
 import { Result } from "neverthrow";
 import { EmailTemplateErrors } from "@admin/emailTemplates/Domain/Errors/EmailTemplateErrors";
-import {
-  mapEmailTemplateForActionDTO,
-  mapEmailTemplateForActionToDTO,
-} from "@admin/emailTemplates/Data/Mappers/EmailTemplateMapper";
-
+import EmailTemplateSettingsMapper from "@admin/emailTemplates/Data/Mappers/EmailTemplateSettingsMapper";
 
 /**
  * Implementation of the email template settings repository.
  */
 export default class EmailTemplateSettingsRepositoryImpl implements IEmailTemplateSettingsRepository {
 
-    /**
-     * The datasource.
-     */
-    private readonly Datasource: EmailTemplatesSettingsDatasource;
-
-    constructor(datasource: EmailTemplatesSettingsDatasource) {
-        this.Datasource = datasource;
+    constructor(
+        private readonly Datasource: EmailTemplatesSettingsDatasource,
+        private readonly Mapper: EmailTemplateSettingsMapper = new EmailTemplateSettingsMapper()
+    ) {
     }
 
     /**
@@ -29,7 +22,9 @@ export default class EmailTemplateSettingsRepositoryImpl implements IEmailTempla
      */
     public async GetTemplatesSettings(): Promise<Result<EmailTemplateForAction[], EmailTemplateErrors>> {
         const result = await this.Datasource.GetTemplatesSettings();
-        return result.map((templates) => templates.map(mapEmailTemplateForActionDTO)).mapErr((error) => error as EmailTemplateErrors);
+        return result
+            .map((response) => response.templateList.map((dto) => this.Mapper.ToDomain(dto)))
+            .mapErr((error) => error as EmailTemplateErrors);
     }
 
     /**
@@ -38,7 +33,7 @@ export default class EmailTemplateSettingsRepositoryImpl implements IEmailTempla
      * @returns {Promise<Result<void, EmailTemplateErrors>>} The result of the save operation.
      */
     public async SaveTemplate(EmaiLTemplateForAction: EmailTemplateForAction): Promise<Result<void, EmailTemplateErrors>> {
-        const result = await this.Datasource.SaveTemplateForAction(mapEmailTemplateForActionToDTO(EmaiLTemplateForAction));
+        const result = await this.Datasource.SaveTemplateForAction(this.Mapper.ToUpdateRequest(EmaiLTemplateForAction));
         return result.mapErr((error) => error as EmailTemplateErrors);
     }
 }

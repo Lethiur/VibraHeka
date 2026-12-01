@@ -112,13 +112,13 @@ export default function EditableProfile({ UserID, IsOwnProfile }: ProfileProps) 
                     </Card.Header>
 
                     <Card.Body>
-                        <Row>
-                            <Col md={12} lg={2}>
+                        <Row className="align-items-center mb-4">
+                            <Col md={12} lg="auto">
                                 <div className="avatar-container">
                                     <Image
                                         src={
                                             profile!.AvatarUrl ??
-                                            `https://ui-avatars.com/api/?name=${profile!.FirstName}+${profile!.MiddleName}+${profile!.LastName}&background=000000&color=ffffff&size=128`
+                                            `https://ui-avatars.com/api/?name=${profile!.FirstName}+${profile!.MiddleName}+${profile!.LastName}&background=A371EE&color=ffffff&size=128`
                                         }
                                         roundedCircle
                                         className="profile-avatar"
@@ -126,7 +126,11 @@ export default function EditableProfile({ UserID, IsOwnProfile }: ProfileProps) 
                                     />
                                 </div>
                             </Col>
-                            <Col md={12} lg={10} className="user-details">
+                            <Col md={12} lg className="user-details">
+                                <h3 className="user-details__name">
+                                    {[profile.FirstName, profile.MiddleName, profile.LastName].filter(Boolean).join(" ")}
+                                </h3>
+                                <p className="user-details__email">{profile.Email}</p>
                             </Col>
                         </Row>
 

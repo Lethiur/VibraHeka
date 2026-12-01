@@ -1,18 +1,17 @@
 import { Result, ResultAsync } from "neverthrow";
-import { API_ERROR_MAP } from "@/Modules/Features/Recordings/Admin/Data/Errors/ErrorMap";
-import { RecordingsApiErrors } from "@/Modules/Features/Recordings/Admin/Data/Errors/RecordingsApiErrors";
-import RecordingsDatasource from "@/Modules/Features/Recordings/Admin/Data/Datasources/RecordingsDatasource";
-import { CreateRecordingEntity } from "@/Modules/Features/Recordings/Admin/Domain/Entities/CreateRecordingEntity";
-import { RecordingEntity } from "@/Modules/Features/Recordings/Admin/Domain/Entities/RecordingEntity";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
-import { IRecordingsRepository } from "@/Modules/Features/Recordings/Admin/Domain/Repositories/IRecordingsRepository";
-import AddRecordingResponse from "@/Modules/Features/Recordings/Admin/Domain/Entities/AddRecordingResponse";
-import { RecordingDto } from "@/Modules/Features/Recordings/Admin/Data/Entities/RecordingDto";
-import { mapAddRecordingResult, mapRecordingDTO } from "@/Modules/Features/Recordings/Admin/Data/Mappers/RecordingMapper";
-import { SellableItemType } from "@admin/catalog/Domain/Entities/CatalogEntities";
+import RecordingsDatasource from "@/Modules/Features/Recordings/Data/Datasources/RecordingsDatasource";
+import { CreateRecordingEntity } from "@/Modules/Features/Recordings/Domain/Entities/CreateRecordingEntity";
+import { RecordingEntity } from "@/Modules/Features/Recordings/Domain/Entities/RecordingEntity";
+import { RecordingsErrors } from "@/Modules/Features/Recordings/Domain/Errors/RecordingsErrors";
+import { IRecordingsRepository } from "@/Modules/Features/Recordings/Domain/Repositories/IRecordingsRepository";
+import AddRecordingResponse from "@/Modules/Features/Recordings/Domain/Entities/AddRecordingResponse";
+import RecordingMapper from "@/Modules/Features/Recordings/Data/Mappers/RecordingMapper";
 
 export default class RecordingsRepositoryImpl implements IRecordingsRepository {
-    constructor(private readonly Datasource: RecordingsDatasource = new RecordingsDatasource()) {
+    constructor(
+        private readonly Datasource: RecordingsDatasource = new RecordingsDatasource(),
+        private readonly Mapper: RecordingMapper = new RecordingMapper()
+    ) {
     }
 
     public async UploadRecordingVideo(url: string, data: File, onProgress?: (progress: number) => void): Promise<Result<void, RecordingsErrors>> {
@@ -21,48 +20,42 @@ export default class RecordingsRepositoryImpl implements IRecordingsRepository {
     }
 
     public async UploadRecording(data: CreateRecordingEntity): Promise<Result<AddRecordingResponse, RecordingsErrors>> {
-        console.log("RecordingsRepositoryImpl: UploadRecording called with data:", data);
-        let resultAsync = await this.Datasource.UploadRecording({
-            name: data.Name,
-            description: data.Description,
-            tier: data.Tier,
-            type: data.Type,
-            price: data.Price,
-            currencyCode: data.CurrencyCode,
-        });
-        console.log("UploadRecording result from datasource:", resultAsync);
-        return resultAsync.map(mapAddRecordingResult).mapErr((error) => API_ERROR_MAP[error as RecordingsApiErrors] ?? RecordingsErrors.GENERAL_ERROR);
+        const request = this.Mapper.ToCreateRequest(data);
+        const resultAsync = await this.Datasource.UploadRecording(request);
+        return resultAsync
+            .map((dto) => this.Mapper.ToAddRecordingResponse(dto))
+            .mapErr((error) => this.Mapper.ToError(error, RecordingsErrors.GENERAL_ERROR));
     }
 
     public async GetRecordings(): Promise<Result<RecordingEntity[], RecordingsErrors>> {
         const result = await this.Datasource.GetRecordings();
 
         return result
-            .map((dto: RecordingDto[]): RecordingEntity[] => dto.map(mapRecordingDTO))
-            .mapErr((error) => API_ERROR_MAP[error as RecordingsApiErrors] ?? RecordingsErrors.LIST_FAILED);
+            .map((response): RecordingEntity[] => response.recordings.map((dto) => this.Mapper.ToDomain(dto)))
+            .mapErr((error) => this.Mapper.ToError(error, RecordingsErrors.LIST_FAILED));
     }
 
     public async DeleteRecording(id: string): Promise<Result<void, RecordingsErrors>> {
         return ResultAsync.fromPromise(this.Datasource.DeleteRecording(id), () => RecordingsErrors.DELETE_FAILED)
             .andThen((result) => result)
-            .mapErr((error) => API_ERROR_MAP[error as RecordingsApiErrors] ?? RecordingsErrors.DELETE_FAILED);
+            .mapErr((error) => this.Mapper.ToError(error, RecordingsErrors.DELETE_FAILED));
     }
 
     public async ActivateRecording(id: string): Promise<Result<void, RecordingsErrors>> {
         return ResultAsync.fromPromise(
-            this.Datasource.ActivateRecording({ productID: id, productType: SellableItemType.DigitalRecording }),
+            this.Datasource.ChangeRecordingVisibility(this.Mapper.ToModifyVisibilityRequest(id, true)),
             () => RecordingsErrors.TOGGLE_STATUS_FAILED,
         )
             .andThen((result) => result)
-            .mapErr((error) => API_ERROR_MAP[error as RecordingsApiErrors] ?? RecordingsErrors.TOGGLE_STATUS_FAILED);
+            .mapErr((error) => this.Mapper.ToError(error, RecordingsErrors.TOGGLE_STATUS_FAILED));
     }
 
     public async DeactivateRecording(id: string): Promise<Result<void, RecordingsErrors>> {
         return ResultAsync.fromPromise(
-            this.Datasource.DeactivateRecording({ productID: id, productType: SellableItemType.DigitalRecording }),
+            this.Datasource.ChangeRecordingVisibility(this.Mapper.ToModifyVisibilityRequest(id, false)),
             () => RecordingsErrors.TOGGLE_STATUS_FAILED,
         )
             .andThen((result) => result)
-            .mapErr((error) => API_ERROR_MAP[error as RecordingsApiErrors] ?? RecordingsErrors.TOGGLE_STATUS_FAILED);
+            .mapErr((error) => this.Mapper.ToError(error, RecordingsErrors.TOGGLE_STATUS_FAILED));
     }
 }

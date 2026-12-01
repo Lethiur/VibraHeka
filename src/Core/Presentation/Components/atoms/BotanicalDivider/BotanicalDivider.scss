@@ -1,0 +1,43 @@
+@use "../../../../../Assets/Styles/base/variables" as vars;
+
+.vh-botanical-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: vars.$space-4;
+    width: 100%;
+    max-width: 34rem;
+    margin: clamp(1.75rem, 4vw, 3rem) auto;
+
+    &__line {
+        flex: 1;
+        height: 1px;
+
+        &--left {
+            background: linear-gradient(90deg, transparent, rgba(vars.$color-primary, 0.35));
+        }
+
+        &--right {
+            background: linear-gradient(90deg, rgba(vars.$color-secondary-dark, 0.32), transparent);
+        }
+    }
+
+    &--subtle &__line {
+        &--left {
+            background: linear-gradient(90deg, transparent, rgba(vars.$color-primary, 0.22));
+        }
+
+        &--right {
+            background: linear-gradient(90deg, rgba(vars.$color-primary, 0.22), transparent);
+        }
+    }
+
+    &__emblem {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: vars.$color-primary-dark;
+        opacity: 0.82;
+        flex-shrink: 0;
+    }
+}

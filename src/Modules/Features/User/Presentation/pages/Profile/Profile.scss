@@ -1,64 +1,139 @@
 @use "../../../../../../Assets/Styles/base/variables" as vars;
+@use "../../../../../../Assets/Styles/base/fonts" as fonts;
 
 .profile-page {
-  display: grid;
-  gap: vars.$space-8;
+    display: grid;
+    gap: vars.$space-8;
+
+    .vh-panel {
+        border-radius: 26px;
+
+        > .card-header {
+            background: linear-gradient(
+                120deg,
+                rgba(vars.$color-primary, 0.08),
+                rgba(vars.$color-surface, 0.96) 55%,
+                rgba(vars.$color-secondary-light, 0.35)
+            );
+            border-bottom: 1px solid rgba(vars.$color-primary, 0.12);
+            padding: vars.$space-5 vars.$space-8;
+            text-align: left;
+
+            h2 {
+                color: vars.$color-dark;
+                font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+                font-weight: fonts.$font-weight-semibold;
+            }
+        }
+
+        > .card-body {
+            padding: clamp(1.5rem, 3.5vw, 2.5rem);
+        }
+    }
 }
 
 .avatar-container {
-  display: flex;
-  justify-content: flex-start;
-  margin-top: calc(-1 * vars.$space-10);
-  margin-bottom: vars.$space-6;
-  position: relative;
-  z-index: 1;
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: vars.$space-2;
 
-  @media (max-width: 992px) {
-    justify-content: center;
-    margin-top: 0;
-  }
+    @media (max-width: 991px) {
+        justify-content: center;
+        margin-bottom: vars.$space-3;
+    }
 }
 
 .profile-avatar {
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-  border-radius: vars.$radius-full;
-  border: 3px solid vars.$color-surface;
-  box-shadow: vars.$shadow-sm;
-  background-color: vars.$color-gray-200;
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: vars.$radius-full;
+    border: 3px solid vars.$color-surface;
+    box-shadow: vars.$shadow-md;
+    background-color: vars.$color-primary-light;
 }
 
 .user-details {
-  font-size: var(--type-body-size);
-  color: vars.$color-dark-muted;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+
+    &__name {
+        font-family: fonts.$font-display;
+        font-size: 1.6rem;
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-dark;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    &__email {
+        font-size: var(--type-body-size);
+        color: vars.$color-dark-muted;
+        margin: 0;
+    }
+
+    @media (max-width: 991px) {
+        text-align: center;
+        align-items: center;
+    }
+}
+
+.vh-profile-field {
+    margin-bottom: vars.$space-5;
+    padding: vars.$space-3 vars.$space-4;
+    border-radius: 14px;
+    background: rgba(vars.$color-surface-tinted, 0.72);
+    border: 1px solid rgba(vars.$color-primary, 0.1);
+
+    &__label {
+        display: block;
+        font-family: fonts.$font-primary;
+        font-size: 0.72rem;
+        font-weight: fonts.$font-weight-semibold;
+        letter-spacing: vars.$tracking-wider;
+        text-transform: uppercase;
+        color: vars.$color-gray-500;
+        margin-bottom: vars.$space-1;
+    }
+
+    &__value {
+        font-family: fonts.$font-primary;
+        font-size: var(--type-body-size);
+        font-weight: fonts.$font-weight-medium;
+        color: vars.$color-dark;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    &__empty {
+        font-style: italic;
+        font-weight: fonts.$font-weight-regular;
+        color: vars.$color-gray-500;
+    }
 }
 
 .edit-controls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: vars.$space-6;
-  padding-top: vars.$space-6;
-  border-top: 1px solid vars.$color-gray-200;
-  gap: vars.$space-2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: vars.$space-6;
+    padding-top: vars.$space-6;
+    border-top: 1px solid vars.$color-gray-200;
+    gap: vars.$space-3;
 
-  .atom-button {
-    width: 100%;
-    min-height: 48px;
-    font-size: var(--type-body-size) !important;
-    line-height: 1.2;
-    white-space: normal;
-    word-break: normal;
-    overflow-wrap: anywhere;
-  }
+    .atom-button {
+        width: 100%;
+        min-height: 48px;
+        font-size: var(--type-body-size) !important;
+        line-height: 1.2;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: anywhere;
+    }
 }
 
 @media (max-width: 576px) {
-  .edit-controls {
-    grid-template-columns: 1fr;
-
-    .atom-button {
-      width: 100%;
+    .edit-controls {
+        grid-template-columns: 1fr;
     }
-  }
 }

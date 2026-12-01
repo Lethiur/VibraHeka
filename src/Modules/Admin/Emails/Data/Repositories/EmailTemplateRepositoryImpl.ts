@@ -2,16 +2,18 @@ import IEmailTemplateRepository from "../../Domain/Repositories/IEmailTemplateRe
 import EmailTemplateDatasource from "../Datasources/EmailTemplateDatasource";
 import { Result } from "neverthrow";
 import { EmailTemplate } from "@admin/emailTemplates/Domain/Models/EmailTemplate";
-import { EmailTemplateDTO } from "@admin/emailTemplates/Data/DTOs/EmailTemplateDTO";
 import { EmailTemplateErrors } from "@admin/emailTemplates/Domain/Errors/EmailTemplateErrors";
-import { mapEmailTemplateDTO } from "@admin/emailTemplates/Data/Mappers/EmailTemplateMapper";
+import EmailTemplateMapper from "@admin/emailTemplates/Data/Mappers/EmailTemplateMapper";
 
 /**
  * Implementation of the email template repository.
  */
 export default class EmailTemplateRepositoryImpl implements IEmailTemplateRepository {
 
-    constructor(private Datasource: EmailTemplateDatasource = new EmailTemplateDatasource()) {
+    constructor(
+        private readonly Datasource: EmailTemplateDatasource = new EmailTemplateDatasource(),
+        private readonly Mapper: EmailTemplateMapper = new EmailTemplateMapper()
+    ) {
     }
 
     /**
@@ -20,8 +22,8 @@ export default class EmailTemplateRepositoryImpl implements IEmailTemplateReposi
      * @returns A promise that resolves to a Result object containing either the ID of the new template or an error message.
      */
     public async CreateTemplateSkeleton(templateName: string): Promise<Result<string, EmailTemplateErrors>> {
-        const result: Result<string, string> = await this.Datasource.CreateTemplateSkeleton(templateName);
-        return result.mapErr((error) => error as EmailTemplateErrors);
+        const result = await this.Datasource.CreateTemplateSkeleton(templateName);
+        return result.map((response) => response.templateId).mapErr((error) => error as EmailTemplateErrors);
     }
 
     /**
@@ -30,8 +32,8 @@ export default class EmailTemplateRepositoryImpl implements IEmailTemplateReposi
      * @returns A promise that resolves to a Result object containing either the URL of the content or an error message.
      */
     public async GetTemplateContentUrl(templateId: string): Promise<Result<string, EmailTemplateErrors>> {
-        const result: Result<string, string> = await this.Datasource.GetTemplateContentUrl(templateId);
-        return result.mapErr((error) => error as EmailTemplateErrors);
+        const result = await this.Datasource.GetTemplateContentUrl(templateId);
+        return result.map((response) => response.url).mapErr((error) => error as EmailTemplateErrors);
     }
 
     /**
@@ -39,11 +41,11 @@ export default class EmailTemplateRepositoryImpl implements IEmailTemplateReposi
      * @param templateId The ID of the email template.
      * @param file The file to add as an attachment.
      * @param attachmentName The name of the attachment.
-     * @returns A promise that resolves to a Result object containing either void or an error message.
+     * @returns A promise that resolves to a Result object containing either the attachment URL or an error message.
      */
     public async AddAttachment(templateId: string, file: File, attachmentName: string): Promise<Result<string, EmailTemplateErrors>> {
-        const result: Result<string, string> = await this.Datasource.AddAttachment(templateId, file, attachmentName);
-        return result.mapErr((error) => error as EmailTemplateErrors);
+        const result = await this.Datasource.AddAttachment(templateId, file, attachmentName);
+        return result.map((response) => response.url).mapErr((error) => error as EmailTemplateErrors);
     }
 
     /**
@@ -53,7 +55,7 @@ export default class EmailTemplateRepositoryImpl implements IEmailTemplateReposi
      * @returns A promise that resolves to a Result object containing either void or an error message.
      */
     public async ChangeTemplateName(templateId: string, newName: string): Promise<Result<void, EmailTemplateErrors>> {
-        const result: Result<void, string> = await this.Datasource.ChangeTemplateName(templateId, newName);
+        const result = await this.Datasource.ChangeTemplateName(templateId, newName);
         return result.mapErr((error) => error as EmailTemplateErrors);
     }
 
@@ -64,7 +66,7 @@ export default class EmailTemplateRepositoryImpl implements IEmailTemplateReposi
      * @returns A promise that resolves to a Result object containing either void or an error message.
      */
     public async EditTemplateContent(templateId: string, newContent: File): Promise<Result<void, EmailTemplateErrors>> {
-        const result: Result<void, string> = await this.Datasource.EditTemplateContent(templateId, newContent);
+        const result = await this.Datasource.EditTemplateContent(templateId, newContent);
         return result.mapErr((error) => error as EmailTemplateErrors);
     }
 
@@ -73,8 +75,10 @@ export default class EmailTemplateRepositoryImpl implements IEmailTemplateReposi
      * @returns A promise that resolves to a Result object containing either the email templates or an error message.
      */
     public async GetAllTemplates(): Promise<Result<EmailTemplate[], EmailTemplateErrors>> {
-        const result: Result<EmailTemplateDTO[], string> = await this.Datasource.GetAllTemplates();
+        const result = await this.Datasource.GetAllTemplates();
 
-        return result.map((templates) => templates.map(mapEmailTemplateDTO)).mapErr((error) => error as EmailTemplateErrors);
+        return result
+            .map((response) => response.templates.map((dto) => this.Mapper.ToDomain(dto)))
+            .mapErr((error) => error as EmailTemplateErrors);
     }
 }

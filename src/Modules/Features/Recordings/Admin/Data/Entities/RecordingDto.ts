@@ -1,4 +1,5 @@
-import { RecordingType, RecordingTier } from "@/Modules/Features/Recordings/User/Domain/Entities/RecordingEntity";
+import { RecordingType } from "@/Modules/Features/Recordings/User/Domain/Enums/RecordingType";
+import { RecordingTier } from "@/Modules/Features/Recordings/User/Domain/Enums/RecordingTier";
 
 export { RecordingTier };
 

@@ -1,7 +1,7 @@
 import { Result } from "neverthrow";
 import { IToggleRecordingStatusUseCase } from "@/Modules/Features/Recordings/Admin/Application/UseCases/ToggleRecordingStatus/IToggleRecordingStatusUseCase";
-import { RecordingsErrors } from "@/Modules/Features/Recordings/Admin/Domain/Errors/RecordingsErrors";
-import { IRecordingsRepository } from "@/Modules/Features/Recordings/Admin/Domain/Repositories/IRecordingsRepository";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import { IRecordingsRepository } from "@recordings/Domain/Repositories/IRecordingsRepository";
 
 export default class ToggleRecordingStatusUseCaseImpl implements IToggleRecordingStatusUseCase {
     constructor(private readonly Repository: IRecordingsRepository) { }

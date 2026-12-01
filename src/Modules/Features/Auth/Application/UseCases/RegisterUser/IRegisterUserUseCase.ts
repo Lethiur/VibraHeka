@@ -1,7 +1,7 @@
-﻿import {Result} from "neverthrow";
-import {RegistrationResult} from "../../../Domain/Entities/RegistrationResult";
-import {AuthErrorCodes} from "../../../Domain/Errors/AuthErrorCodes";
-import {RegistrationCommand} from "@auth/Domain/Commands/RegistrationCommand.ts";
+﻿import { Result } from "neverthrow";
+import { RegistrationResult } from "@auth/Domain/ValueObjects/RegistrationResult";
+import { AuthErrorCodes } from "@auth/Domain/Errors/AuthErrorCodes";
+import { RegistrationCommand } from "@auth/Domain/Commands/RegistrationCommand.ts";
 
 
 export interface IRegisterUserUseCase
