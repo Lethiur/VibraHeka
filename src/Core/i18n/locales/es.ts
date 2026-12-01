@@ -9,6 +9,8 @@ import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
 import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
 import { EventsApplicationErrors } from "@events/Admin/Application/Errors/EventsApplicationErrors";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
+import { SubscriptionPlansApplicationErrors } from "@subscriptionPlans/Admin/Application/Errors/SubscriptionPlansApplicationErrors";
+import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
 
 export const es = {
     translation: {
@@ -103,6 +105,21 @@ export const es = {
                 [EventsApplicationErrors.TIMEZONE_REQUIRED]: "La zona horaria es obligatoria.",
                 [EventsApplicationErrors.PRICE_REQUIRED]: "El precio debe ser mayor a 0.",
                 [EventsApplicationErrors.CURRENCY_REQUIRED]: "Selecciona una moneda válida.",
+            },
+            subscription_plans: {
+                [SubscriptionPlansErrors.UNAUTHORIZED]: "No tienes permisos para gestionar planes de suscripción.",
+                [SubscriptionPlansErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
+                [SubscriptionPlansErrors.CREATE_FAILED]: "No se pudo crear el plan de suscripción.",
+                [SubscriptionPlansErrors.GENERAL_ERROR]: "Ha ocurrido un error inesperado.",
+                [SubscriptionPlansErrors.LIST_FAILED]: "No se pudo cargar el listado de planes de suscripción.",
+                [SubscriptionPlansErrors.TOGGLE_STATUS_FAILED]: "No se pudo cambiar el estado del plan de suscripción.",
+                [SubscriptionPlansApplicationErrors.NAME_REQUIRED]: "El nombre es obligatorio.",
+                [SubscriptionPlansApplicationErrors.NAME_TOO_SHORT]: "El nombre debe tener al menos 3 caracteres.",
+                [SubscriptionPlansApplicationErrors.DESCRIPTION_REQUIRED]: "La descripción es obligatoria.",
+                [SubscriptionPlansApplicationErrors.DESCRIPTION_TOO_SHORT]: "La descripción debe tener al menos 3 caracteres.",
+                [SubscriptionPlansApplicationErrors.PRICE_REQUIRED]: "El precio debe ser mayor a 0.",
+                [SubscriptionPlansApplicationErrors.CURRENCY_REQUIRED]: "Selecciona una moneda válida.",
+                [SubscriptionPlansApplicationErrors.BILLING_INTERVAL_REQUIRED]: "Selecciona un intervalo de facturación válido.",
             }
         },
         components: {
@@ -244,6 +261,7 @@ export const es = {
                     email_templates: "Plantillas de correo",
                     recordings: "Grabaciones",
                     events: "Eventos",
+                    subscription_plans: "Planes de suscripción",
                     groups: {
                         catalog: "Catálogo",
                         communications: "Comunicaciones",
@@ -456,6 +474,64 @@ export const es = {
                             duration: "Duración",
                             timezone: "Zona horaria",
                             status: "Estado",
+                            actions: "Acciones",
+                            manage_prices: "Gestionar precios",
+                        }
+                    }
+                },
+                subscription_plans: {
+                    title: "Planes de suscripción",
+                    description: "Crea y gestiona los planes de suscripción del catálogo.",
+                    new_plan_button: "Nuevo plan",
+                    messages: {
+                        success_title: "Éxito",
+                        success_content: "Plan de suscripción creado correctamente.",
+                        error_title: "Error"
+                    },
+                    activation_modal: {
+                        activate_title: "Confirmar activación",
+                        deactivate_title: "Confirmar desactivación",
+                        cancel_button: "Cancelar",
+                    },
+                    status: {
+                        active: "Activo",
+                        inactive: "Inactivo"
+                    },
+                    form: {
+                        title: "Crear plan de suscripción",
+                        name_label: "Nombre",
+                        description_label: "Descripción",
+                        price_label: "Precio",
+                        currency_label: "Moneda",
+                        currency_placeholder: "Selecciona una moneda",
+                        billing_interval_label: "Intervalo de facturación",
+                        includes_full_catalog_label: "Incluye acceso al catálogo completo",
+                        submit_button: "Crear plan",
+                        submitting_button: "Creando...",
+                        intervals: {
+                            monthly: "Mensual",
+                            yearly: "Anual"
+                        }
+                    },
+                    list: {
+                        title: "Listado de planes de suscripción",
+                        description: "Gestiona los planes de suscripción disponibles y sus precios.",
+                        empty: "No hay planes de suscripción disponibles.",
+                        loading: "Cargando planes de suscripción...",
+                        activate_button: "Activar",
+                        deactivate_button: "Desactivar",
+                        activate_confirm: "¿Estás seguro de que deseas activar este plan de suscripción?",
+                        deactivate_confirm: "¿Estás seguro de que deseas desactivar este plan de suscripción?",
+                        toggle_success_title: "Éxito",
+                        toggle_success_content: "Estado del plan de suscripción actualizado correctamente.",
+                        yes: "Sí",
+                        no: "No",
+                        columns: {
+                            name: "Nombre",
+                            description: "Descripción",
+                            includes_full_catalog: "Catálogo completo",
+                            status: "Estado",
+                            created: "Fecha",
                             actions: "Acciones",
                             manage_prices: "Gestionar precios",
                         }

@@ -25,6 +25,7 @@ const TemplateManagement = lazy(() => import('@emails/Admin/Presentation/Screens
 const RecordingsPage = lazy(() => import('@recordings/Admin/Presentation/Pages/RecordingsPage'))
 const ProductInfoPage = lazy(() => import('@catalog/Admin/Presentation/Pages/ProductInfoPage'))
 const EventsPage = lazy(() => import('@events/Admin/Presentation/Pages/EventsPage'))
+const SubscriptionPlansPage = lazy(() => import('@subscriptionPlans/Admin/Presentation/Pages/SubscriptionPlansPage'))
 const Profile = lazy(() => import('@users/Presentation/pages/Profile/Profile'))
 // const TherapistPage = lazy(() => import('@therapist/User/Presentation/Pages/TherapistPage/TherapistPage'))
 const LandingPage = lazy(() => import('@landing/Presentation/Pages/Landing'))
@@ -109,6 +110,7 @@ function App() {
                                         <Route path="/admin/recordings" element={<RecordingsPage />} />
                                         <Route path="/admin/catalog/:refId" element={<ProductInfoPage />} />
                                         <Route path="/admin/events" element={<EventsPage />} />
+                                        <Route path="/admin/subscription-plans" element={<SubscriptionPlansPage />} />
                                     </Route>
                                 </>
                             )

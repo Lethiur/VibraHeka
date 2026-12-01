@@ -53,7 +53,7 @@ export default function ProductInfoPage() {
     if (isNaN(parsedAmount) || parsedAmount <= 0) return;
 
     const data: CreateSellableItemPriceEntity = {
-      ReferenceID: refId,
+      ReferenceID: item?.SellableItemID ?? refId,
       Amount: parsedAmount,
       Currency: currency,
       Kind: kind,
