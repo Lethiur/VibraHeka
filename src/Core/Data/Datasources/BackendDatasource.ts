@@ -64,13 +64,16 @@ export default class BackendDatasource {
      */
     constructor(protected StorageService: LocalStorageService = new LocalStorageService()) {
         this.AxiosInstance = axios.create({
-            baseURL: API_ORIGIN,
             headers: {
                 'Content-Type': 'application/json',
             },
         });
 
         this.AxiosInstance.interceptors.request.use(config => {
+            if (API_ORIGIN && config.url && config.url.startsWith('/')) {
+                config.url = `${API_ORIGIN}${config.url}`;
+            }
+
             const accessToken = this.StorageService.getString(STORAGE_KEYS.AUTH_TOKEN);
 
             if (accessToken) {
