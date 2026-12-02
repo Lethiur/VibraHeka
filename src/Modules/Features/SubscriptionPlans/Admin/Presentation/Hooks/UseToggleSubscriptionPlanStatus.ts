@@ -11,7 +11,10 @@ export default function UseToggleSubscriptionPlanStatus() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<SubscriptionPlansErrors | null>(null);
 
-    const ToggleStatus = async (id: string, activate: boolean): Promise<boolean> => {
+    const ToggleStatus = async (
+        id: string,
+        activate: boolean
+    ): Promise<{ ok: boolean; error?: SubscriptionPlansErrors }> => {
         setLoading(true);
         setError(null);
 
@@ -19,13 +22,13 @@ export default function UseToggleSubscriptionPlanStatus() {
             const result = await UseCase.Execute(id, activate);
             if (result.isOk()) {
                 await queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_PLANS_QUERY_KEY });
-                return true;
+                return { ok: true };
             }
             setError(result.error);
-            return false;
+            return { ok: false, error: result.error };
         } catch {
             setError(SubscriptionPlansErrors.TOGGLE_STATUS_FAILED);
-            return false;
+            return { ok: false, error: SubscriptionPlansErrors.TOGGLE_STATUS_FAILED };
         } finally {
             setLoading(false);
         }

@@ -63,9 +63,9 @@ export default function SubscriptionPlansPage() {
 
         const { id, activate } = toggleConfirmation;
         setToggleConfirmation(null);
-        const success = await ToggleStatus(id, activate);
+        const result = await ToggleStatus(id, activate);
 
-        if (success) {
+        if (result.ok) {
             ShowNotification(
                 t("pages.admin.subscription_plans.list.toggle_success_title"),
                 t("pages.admin.subscription_plans.list.toggle_success_content"),
@@ -74,7 +74,7 @@ export default function SubscriptionPlansPage() {
         } else {
             ShowNotification(
                 t("pages.admin.subscription_plans.messages.error_title"),
-                t(`errors.subscription_plans.${SubscriptionPlansErrors.TOGGLE_STATUS_FAILED}`),
+                t(`errors.subscription_plans.${result.error ?? SubscriptionPlansErrors.TOGGLE_STATUS_FAILED}`),
                 NotificationVariant.Error
             );
         }

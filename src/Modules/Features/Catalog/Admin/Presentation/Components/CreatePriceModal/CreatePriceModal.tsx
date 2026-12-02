@@ -49,7 +49,7 @@ export default function CreatePriceModal({ show, sellableItemId, onHide, onSucce
     if (isNaN(parsedAmount) || parsedAmount <= 0) return;
 
     const data: CreateSellableItemPriceEntity = {
-      SellableItemID: sellableItemId,
+      ReferenceID: sellableItemId,
       Amount: parsedAmount,
       Currency: currency,
       Kind: kind,

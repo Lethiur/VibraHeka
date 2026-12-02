@@ -173,6 +173,15 @@ export default class BackendDatasource {
                 if (axiosError.response?.data?.errorCode) {
                     return err(axiosError.response.data.errorCode);
                 }
+                if (!axiosError.response) {
+                    return err('NETWORK_ERROR');
+                }
+                if (axiosError.response.status === 404) {
+                    return err('NOT_FOUND');
+                }
+                if (axiosError.response.status === 401 || axiosError.response.status === 403) {
+                    return err('UNAUTHORIZED');
+                }
             }
             return err('U-000');
         }

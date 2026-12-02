@@ -13,6 +13,19 @@ export default class SubscriptionPlanMapper {
     private readonly errorMap: Record<string, SubscriptionPlansErrors> = {
         UNAUTHORIZED: SubscriptionPlansErrors.UNAUTHORIZED,
         NETWORK_ERROR: SubscriptionPlansErrors.NETWORK_ERROR,
+        NOT_FOUND: SubscriptionPlansErrors.NOT_FOUND,
+        "CAT-001": SubscriptionPlansErrors.NOT_FOUND,
+        "CAT-005": SubscriptionPlansErrors.CREATE_FAILED,
+        "CAT-006": SubscriptionPlansErrors.TOGGLE_STATUS_FAILED,
+        "CAT-007": SubscriptionPlansErrors.NOT_FOUND,
+        "CAT-008": SubscriptionPlansErrors.TOGGLE_STATUS_FAILED,
+        "CAT-009": SubscriptionPlansErrors.INVALID_NAME,
+        "CAT-010": SubscriptionPlansErrors.INVALID_DESCRIPTION,
+        "CAT-011": SubscriptionPlansErrors.INVALID_PRICE,
+        "CAT-012": SubscriptionPlansErrors.INVALID_BILLING_INTERVAL,
+        "CAT-013": SubscriptionPlansErrors.INVALID_CURRENCY,
+        "CAT-014": SubscriptionPlansErrors.LIST_FAILED,
+        "CAT-015": SubscriptionPlansErrors.TOGGLE_STATUS_FAILED,
     };
 
     public ToDomain(dto: GetSubscriptionPlanResponsePlansInner): SubscriptionPlanEntity {

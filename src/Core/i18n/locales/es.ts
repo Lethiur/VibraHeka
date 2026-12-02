@@ -109,6 +109,12 @@ export const es = {
             subscription_plans: {
                 [SubscriptionPlansErrors.UNAUTHORIZED]: "No tienes permisos para gestionar planes de suscripción.",
                 [SubscriptionPlansErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
+                [SubscriptionPlansErrors.NOT_FOUND]: "No se ha encontrado el plan de suscripción.",
+                [SubscriptionPlansErrors.INVALID_NAME]: "El nombre del plan debe tener entre 3 y 200 caracteres.",
+                [SubscriptionPlansErrors.INVALID_DESCRIPTION]: "La descripción debe tener entre 3 y 2000 caracteres.",
+                [SubscriptionPlansErrors.INVALID_PRICE]: "El precio debe ser mayor o igual a 0.",
+                [SubscriptionPlansErrors.INVALID_BILLING_INTERVAL]: "El intervalo de facturación no es válido.",
+                [SubscriptionPlansErrors.INVALID_CURRENCY]: "La moneda seleccionada no es válida.",
                 [SubscriptionPlansErrors.CREATE_FAILED]: "No se pudo crear el plan de suscripción.",
                 [SubscriptionPlansErrors.GENERAL_ERROR]: "Ha ocurrido un error inesperado.",
                 [SubscriptionPlansErrors.LIST_FAILED]: "No se pudo cargar el listado de planes de suscripción.",
@@ -170,7 +176,10 @@ export const es = {
                     subscribe: "Desbloquear con membresía",
                     subscribe_loading: "Preparando acceso...",
                     restricted: "Disponible con cuenta",
-                }
+                },
+                messages: {
+                    error_url_title: "Error al cargar la grabación",
+                },
             },
             profile: {
                 title: "Mi perfil",
@@ -565,83 +574,83 @@ export const es = {
                         submitting_button: "Creando..."
                     }
                 },
-                register: {
-                    title: "Únete a VibraHeka",
-                    description: "Crea tu cuenta gratuita y empieza a disfrutar de tu espacio de calma y bienestar.",
-                    form: {
-                        name_label: "Nombre",
-                        middle_name_label: "Primer apellido",
-                        last_name_label: "Segundo apellido",
-                        email_label: "Correo electrónico",
-                        password_label: "Contraseña",
-                        password_confirmation_label: "Confirmar contraseña",
-                        password_confirmation_help: "Repite la contraseña para confirmarla",
-                        submit_button: "Crear mi cuenta",
-                        submitting_button: "Creando cuenta..."
-                    }
-                },
-                registro_exitoso: {
-                    title: "¡Cuenta creada con éxito!",
-                    description: "Te hemos enviado un correo desde Comunidad VibraHeka con el enlace de verificación. Revisa tu bandeja de entrada para activar tu espacio.",
-                    back_to_login: "Ir a iniciar sesión"
-                },
-                cuenta_inactiva: {
-                    title: "Activa tu cuenta",
-                    description: "Tu cuenta todavía está pendiente de verificación. Busca el correo de Comunidad VibraHeka y pulsa en el enlace de confirmación.",
-                    resend_hint: "¿No encuentras el correo? Revisa tu carpeta de spam o solicita uno nuevo:",
-                    resend_button: "Reenviar enlace de confirmación",
+            },
+            register: {
+                title: "Únete a VibraHeka",
+                description: "Crea tu cuenta gratuita y empieza a disfrutar de tu espacio de calma y bienestar.",
+                form: {
+                    name_label: "Nombre",
+                    middle_name_label: "Primer apellido",
+                    last_name_label: "Segundo apellido",
+                    email_label: "Correo electrónico",
+                    password_label: "Contraseña",
+                    password_confirmation_label: "Confirmar contraseña",
+                    password_confirmation_help: "Repite la contraseña para confirmarla",
+                    submit_button: "Crear mi cuenta",
+                    submitting_button: "Creando cuenta..."
+                }
+            },
+            registro_exitoso: {
+                title: "¡Cuenta creada con éxito!",
+                description: "Te hemos enviado un correo desde Comunidad VibraHeka con el enlace de verificación. Revisa tu bandeja de entrada para activar tu espacio.",
+                back_to_login: "Ir a iniciar sesión"
+            },
+            cuenta_inactiva: {
+                title: "Activa tu cuenta",
+                description: "Tu cuenta todavía está pendiente de verificación. Busca el correo de Comunidad VibraHeka y pulsa en el enlace de confirmación.",
+                resend_hint: "¿No encuentras el correo? Revisa tu carpeta de spam o solicita uno nuevo:",
+                resend_button: "Reenviar enlace de confirmación",
+                back_to_login: "Volver a iniciar sesión"
+            },
+            verification: {
+                title: "Verificando tu cuenta",
+                description: "Estamos confirmando tu acceso para que puedas entrar en tu espacio VibraHeka.",
+                verifying: "Estamos verificando tu cuenta...",
+                form: {
+                    code_label: "Código de verificación",
+                    code_help: "Introduce el código que te ha llegado a tu correo. Comprueba tu carpeta de spam si no lo recibes",
+                    submit_button: "Verificar",
+                    resend_button: "Reenviar código",
+                    submitting_button: "Verificando..."
+                }
+            },
+            login: {
+                title: "Te damos la bienvenida",
+                description: "Inicia sesión para acceder a tus encuentros en vivo, grabaciones y espacio personal.",
+                form: {
+                    email_label: "Correo electrónico",
+                    email_help: "Usa el correo con el que creaste tu cuenta",
+                    password_label: "Contraseña",
+                    password_help: "Mantén tu contraseña siempre en privado",
+                    forgot_password_link: "¿Olvidaste tu contraseña?",
+                    submit_button: "Iniciar sesión",
+                    submitting_button: "Accediendo..."
+                }
+            },
+            forgot_password: {
+                title: "Recupera tu acceso",
+                description: "Indícanos tu correo electrónico y te enviaremos las instrucciones para crear una nueva contraseña.",
+                form: {
+                    email_label: "Correo electrónico",
+                    email_help: "El correo asociado a tu cuenta de VibraHeka",
+                    submit_button: "Enviar instrucciones",
+                    submitting_button: "Enviando...",
+                    success_message: "Si existe una cuenta asociada al email, recibirás un correo con las instrucciones para recuperar tu contraseña.",
                     back_to_login: "Volver a iniciar sesión"
-                },
-                verification: {
-                    title: "Verificando tu cuenta",
-                    description: "Estamos confirmando tu acceso para que puedas entrar en tu espacio VibraHeka.",
-                    verifying: "Estamos verificando tu cuenta...",
-                    form: {
-                        code_label: "Código de verificación",
-                        code_help: "Introduce el código que te ha llegado a tu correo. Comprueba tu carpeta de spam si no lo recibes",
-                        submit_button: "Verificar",
-                        resend_button: "Reenviar código",
-                        submitting_button: "Verificando..."
-                    }
-                },
-                login: {
-                    title: "Te damos la bienvenida",
-                    description: "Inicia sesión para acceder a tus encuentros en vivo, grabaciones y espacio personal.",
-                    form: {
-                        email_label: "Correo electrónico",
-                        email_help: "Usa el correo con el que creaste tu cuenta",
-                        password_label: "Contraseña",
-                        password_help: "Mantén tu contraseña siempre en privado",
-                        forgot_password_link: "¿Olvidaste tu contraseña?",
-                        submit_button: "Iniciar sesión",
-                        submitting_button: "Accediendo..."
-                    }
-                },
-                forgot_password: {
-                    title: "Recupera tu acceso",
-                    description: "Indícanos tu correo electrónico y te enviaremos las instrucciones para crear una nueva contraseña.",
-                    form: {
-                        email_label: "Correo electrónico",
-                        email_help: "El correo asociado a tu cuenta de VibraHeka",
-                        submit_button: "Enviar instrucciones",
-                        submitting_button: "Enviando...",
-                        success_message: "Si existe una cuenta asociada al email, recibirás un correo con las instrucciones para recuperar tu contraseña.",
-                        back_to_login: "Volver a iniciar sesión"
-                    }
-                },
-                reset_password: {
-                    title: "Restablece tu contraseña",
-                    description: "Define una nueva contraseña para recuperar el acceso a tu cuenta.",
-                    form: {
-                        password_label: "Nueva contraseña",
-                        password_help: "Debe tener al menos 6 caracteres",
-                        password_confirmation_label: "Confirmar nueva contraseña",
-                        password_confirmation_help: "Repite la nueva contraseña",
-                        submit_button: "Guardar nueva contraseña",
-                        submitting_button: "Guardando...",
-                        success_message: "Tu contraseña ha sido actualizada. Ya puedes iniciar sesión.",
-                        back_to_login: "Ir a iniciar sesión"
-                    }
+                }
+            },
+            reset_password: {
+                title: "Restablece tu contraseña",
+                description: "Define una nueva contraseña para recuperar el acceso a tu cuenta.",
+                form: {
+                    password_label: "Nueva contraseña",
+                    password_help: "Debe tener al menos 6 caracteres",
+                    password_confirmation_label: "Confirmar nueva contraseña",
+                    password_confirmation_help: "Repite la nueva contraseña",
+                    submit_button: "Guardar nueva contraseña",
+                    submitting_button: "Guardando...",
+                    success_message: "Tu contraseña ha sido actualizada. Ya puedes iniciar sesión.",
+                    back_to_login: "Ir a iniciar sesión"
                 }
             }
         }

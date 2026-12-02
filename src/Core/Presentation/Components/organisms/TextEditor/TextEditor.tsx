@@ -182,6 +182,13 @@ export default function TextEditor({ content, onChange, onSave, onMediaUpload, c
         window['editor'] = editor;
     }, [editor]);
 
+    useEffect(() => {
+        if (!editor) return;
+        if (content !== editor.getHTML()) {
+            editor.commands.setContent(content, { emitUpdate: false });
+        }
+    }, [editor, content]);
+
     const getSelectedEmailButton = () => {
         if (!editor) return null;
         const { from } = editor.state.selection;

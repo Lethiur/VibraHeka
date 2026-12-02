@@ -1,4 +1,5 @@
 import TextEditor from "@core/Presentation/Components/organisms/TextEditor/TextEditor";
+import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import { EmailTemplate } from "@emails/Domain/Models/EmailTemplate";
 import { UseGetEmailTemplateContent } from "@emails/Admin/Presentation/Hooks/UseGetEmailTemplateContent";
 import { useEffect } from "react";
@@ -28,7 +29,7 @@ interface EmailTemplateEditorProps {
  * @returns The rendered component.
  */
 export default function EmailTemplateEditor({ template, onSave, onUploadMedia }: EmailTemplateEditorProps) {
-    const { content, loading, GetContent } = UseGetEmailTemplateContent();
+    const { content, loading, error, GetContent } = UseGetEmailTemplateContent();
 
     useEffect(() => {
         GetContent(template.ID);
@@ -41,11 +42,15 @@ export default function EmailTemplateEditor({ template, onSave, onUploadMedia }:
     }
 
     return (
-        <TextEditor
-            content={content}
-            onChange={() => { }}
-            onSave={onSave}
-            onMediaUpload={onUploadMedia}
-        />
+        <>
+            <ErrorBox message={error} />
+            <TextEditor
+                key={template.ID}
+                content={content}
+                onChange={() => { }}
+                onSave={onSave}
+                onMediaUpload={onUploadMedia}
+            />
+        </>
     );
 }

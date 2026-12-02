@@ -13,6 +13,8 @@ export function UseGetEmailTemplateContent() {
 
     async function GetContent(templateId: string) {
         setLoading(true);
+        setError(null);
+        setContent("");
         const result = await UseCase.Execute(templateId);
         result.match((content) => setContent(content), (error) => setError(error));
         setLoading(false);

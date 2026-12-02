@@ -43,9 +43,7 @@ export default function RecordingList({
     loading,
     error,
     deleteLoading,
-    toggleLoading,
     onDelete,
-    onToggleStatus,
 }: RecordingListProps) {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -104,7 +102,7 @@ export default function RecordingList({
                                                 : t("pages.admin.recordings.status.inactive")}
                                         </span>
                                     </td>
-                                    <td>{new Date(recording.Created).toLocaleDateString("es-ES")}</td>
+                                    <td>{recording.Created ? new Date(recording.Created).toLocaleDateString("es-ES") : "-"}</td>
                                     <td className="recording-list__actions">
                                         <PrimaryButton
                                             variant="dark-outline"
