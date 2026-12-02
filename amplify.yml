@@ -15,6 +15,7 @@ frontend:
     build:
       commands:
         - export PATH="$HOME/.jre/bin:$PATH"
+        - export NODE_OPTIONS="--max-old-space-size=4096"
         - pnpm run generate:api
         - pnpm run build
   artifacts:

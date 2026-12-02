@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
             },
         },
         build: {
-            sourcemap: true,
+            sourcemap: mode !== 'production',
         },
         server: {
             // Vite dev server proxy (only applies during `vite` / `pnpm dev`).
