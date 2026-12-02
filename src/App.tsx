@@ -1,6 +1,8 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import VHNavbar from '@core/Presentation/Components/organisms/NavBar/Navbar'
 import Footer from '@core/Presentation/Components/organisms/Footer/Footer'
+import ErrorBoundary from '@core/Presentation/Components/organisms/ErrorBoundary/ErrorBoundary'
+import NotFoundPage from '@core/Presentation/Components/organisms/NotFoundPage/NotFoundPage'
 
 
 import { isAuthenticatedAtom } from "@core/Presentation/Storage/AuthAtom";
@@ -9,25 +11,27 @@ import { useLogout } from "@auth/Presentation/Hooks/useLogout";
 import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys";
 import { lazy, Suspense, useEffect } from 'react';
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
-const Registro = lazy(() => import('@auth/Presentation/pages/Registro/Registro'))
+import { UserRoles } from '@auth/Domain/Enums/UserRoles.ts';
+const Registro = lazy(() => import('@auth/Presentation/pages/Registro/Registration.tsx'))
 const Login = lazy(() => import("@auth/Presentation/pages/Login/Login"))
 const ForgotPassword = lazy(() => import("@auth/Presentation/pages/ForgotPassword/ForgotPassword"))
 const ResetPassword = lazy(() => import("@auth/Presentation/pages/ResetPassword/ResetPassword"))
 const Verification = lazy(() => import("@auth/Presentation/pages/Verification/Verification"))
-const RegistroExitoso = lazy(() => import("@auth/Presentation/pages/RegistroExitoso/RegistroExitoso"))
+const RegistroExitoso = lazy(() => import("@auth/Presentation/pages/RegistroExitoso/SuccessfulRegistration.tsx"))
 const CuentaInactiva = lazy(() => import("@auth/Presentation/pages/CuentaInactiva/InactiveAccount"))
-const Dashboard = lazy(() => import("@admin/dashboard/Presentation/Pages/Dashboard"))
+const Dashboard = lazy(() => import("@dashboard/Admin/Presentation/Pages/Dashboard"))
 const AdminLayout = lazy(() => import("@core/Presentation/Layouts/AdminLayout"))
-const TherapistIndex = lazy(() => import("@admin/addTherapist/Presentation/Pages/TherapistIndex"))
-const Emails = lazy(() => import('@admin/emailTemplates/Presentation/Screens/EmailsForAction/Emails'))
-const TemplateManagement = lazy(() => import('@admin/emailTemplates/Presentation/Screens/TemplatesManagement/TemplateManagement'))
-const RecordingsPage = lazy(() => import('@admin/recordings/Presentation/Pages/RecordingsPage'))
-const ProductInfoPage = lazy(() => import('@admin/catalog/Presentation/Pages/ProductInfoPage'))
-const EventsPage = lazy(() => import('@admin/events/Presentation/Pages/EventsPage'))
+const TherapistIndex = lazy(() => import("@therapist/Admin/Presentation/Pages/TherapistIndex"))
+const Emails = lazy(() => import('@emails/Admin/Presentation/Screens/EmailsForAction/Emails'))
+const TemplateManagement = lazy(() => import('@emails/Admin/Presentation/Screens/TemplatesManagement/TemplateManagement'))
+const RecordingsPage = lazy(() => import('@recordings/Admin/Presentation/Pages/RecordingsPage'))
+const ProductInfoPage = lazy(() => import('@catalog/Admin/Presentation/Pages/ProductInfoPage'))
+const EventsPage = lazy(() => import('@events/Admin/Presentation/Pages/EventsPage'))
+const SubscriptionPlansPage = lazy(() => import('@subscriptionPlans/Admin/Presentation/Pages/SubscriptionPlansPage'))
 const Profile = lazy(() => import('@users/Presentation/pages/Profile/Profile'))
-// const TherapistPage = lazy(() => import('@therapist/Presentation/Pages/TherapistPage/TherapistPage'))
+// const TherapistPage = lazy(() => import('@therapist/User/Presentation/Pages/TherapistPage/TherapistPage'))
 const LandingPage = lazy(() => import('@landing/Presentation/Pages/Landing'))
-// const TerapeutasHome = lazy(() => import('@therapist/Presentation/Pages/TerapetuasHome'))
+// const TerapeutasHome = lazy(() => import('@therapist/User/Presentation/Pages/TerapetuasHome'))
 const FreeClassesPage = lazy(() => import('@freeclasses/Presentation/Pages/FreeClassesPage/FreeClassesPage'))
 const PrivacyPolicy = lazy(() => import('@legal/Presentation/Pages/PrivacyPolicy/PrivacyPolicy'))
 const LegalNotice = lazy(() => import('@legal/Presentation/Pages/LegalNotice/LegalNotice'))
@@ -35,7 +39,7 @@ const TermsOfService = lazy(() => import('@legal/Presentation/Pages/TermsOfServi
 const ActivitiesPage = lazy(() => import('@/Modules/Features/Activities/Presentation/Pages/ActivitiesPage'))
 const SubscriptionLanding = lazy(() => import('@/Modules/Features/SubscriptionLanding/Presentation/Pages/SubscriptionLanding'))
 const SubscriptionLandingHowItWorks = lazy(() => import('@/Modules/Features/SubscriptionLanding/Presentation/Pages/SubscriptionLandingHowItWorks'))
-const UserRecordingsPage = lazy(() => import('@recordings/Presentation/Pages/RecordingsPage'))
+const UserRecordingsPage = lazy(() => import('@recordings/User/Presentation/Pages/RecordingsPage'))
 
 function App() {
 
@@ -57,12 +61,12 @@ function App() {
         return () => window.removeEventListener("auth:unauthorized", handler);
     }, [logout]);
 
-    function getRole(): number {
-        return parseInt(localStorage.getItem(STORAGE_KEYS.ROLE) ?? "0");
+    function getRole(): UserRoles {
+        return localStorage.getItem(STORAGE_KEYS.ROLE) as UserRoles ?? UserRoles.User;
     }
 
     function isAdmin(): boolean {
-        return getRole() === 1 && isAuthenticated;
+        return getRole() === UserRoles.Admin && isAuthenticated;
     }
 
 
@@ -71,9 +75,10 @@ function App() {
             {!hideNavbar && <VHNavbar isAuthenticated={isAuthenticated} onLogout={logout} role={getRole()} />}
 
             <div className="app-content">
-                <Suspense fallback={<AppLoader />}>
-                  
-                    <Routes>
+                <ErrorBoundary>
+                    <Suspense fallback={<AppLoader />}>
+
+                        <Routes>
                         <Route path="/" element={<LandingPage />} />
                         {
                             !isAuthenticated && (
@@ -101,6 +106,7 @@ function App() {
                             isAdmin() && (
                                 <>
                                     <Route path="/admin" element={<AdminLayout />}>
+                                        <Route index element={<Navigate to="/admin/dashboard" replace />} />
                                         <Route path="/admin/dashboard" element={<Dashboard />} />
                                         <Route path="/admin/therapists" element={<TherapistIndex />} />
                                         <Route path="/admin/emails" element={<Emails />} />
@@ -108,6 +114,7 @@ function App() {
                                         <Route path="/admin/recordings" element={<RecordingsPage />} />
                                         <Route path="/admin/catalog/:refId" element={<ProductInfoPage />} />
                                         <Route path="/admin/events" element={<EventsPage />} />
+                                        <Route path="/admin/subscription-plans" element={<SubscriptionPlansPage />} />
                                     </Route>
                                 </>
                             )
@@ -122,8 +129,10 @@ function App() {
                         <Route path="/subscripcion" element={<SubscriptionLanding />} />
                         <Route path="/subscripcion/como-funciona" element={<SubscriptionLandingHowItWorks />} />
                         <Route path="/grabaciones" element={<UserRecordingsPage />} />
+                        <Route path="*" element={<NotFoundPage />} />
                     </Routes>
-                </Suspense>
+                    </Suspense>
+                </ErrorBoundary>
             </div>
 
             {!hideNavbar && <Footer />}

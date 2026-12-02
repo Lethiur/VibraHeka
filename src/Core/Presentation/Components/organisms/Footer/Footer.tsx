@@ -26,7 +26,9 @@ export default function Footer() {
                         <h6 className="vh-footer__heading">Plataforma</h6>
                         <ul className="vh-footer__links">
                             <li><Link to="/">Inicio</Link></li>
-                            <li><Link to="/terapeutas">Terapeutas</Link></li>
+                            <li><Link to="/subscripcion/como-funciona">Membresía (14 días gratis)</Link></li>
+                            <li><Link to="/actividades">Actividades</Link></li>
+                            <li><Link to="/grabaciones">Grabaciones</Link></li>
                             <li><Link to="/clases-gratuitas">Clases Gratuitas</Link></li>
                         </ul>
                     </Col>

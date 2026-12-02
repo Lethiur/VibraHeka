@@ -2,41 +2,77 @@
 @use "../../../../../../Assets/Styles/base/fonts" as fonts;
 
 .free-classes-page {
+    .fc-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(114, 92, 148, 0.18);
+        color: #4b3a66;
+        font-size: 0.84rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color 0.2s ease, color 0.2s ease;
 
+        &:hover {
+            background: #ffffff;
+            color: #2d233b;
+        }
+    }
     // ── Header ───────────────────────────────────────────────
     .fc-header {
-        padding-top: clamp(3rem, 6vw, 5rem);
+        padding-top: clamp(2.5rem, 6vw, 4.5rem);
         padding-bottom: clamp(2.5rem, 5vw, 4rem);
 
         &__inner {
-            max-width: 700px;
+            max-width: 760px;
             margin-inline: auto;
+            padding: clamp(2rem, 5vw, 3.25rem) clamp(1.5rem, 4vw, 3rem);
+            border-radius: 30px;
+            background:
+                radial-gradient(circle at 18% 15%, rgba(vars.$color-primary-light, 0.28), transparent 52%),
+                radial-gradient(circle at 85% 85%, rgba(vars.$color-secondary-light, 0.55), transparent 55%),
+                rgba(vars.$color-surface, 0.92);
+            border: 1px solid rgba(vars.$color-primary, 0.14);
+            box-shadow: vars.$shadow-lg;
+
+            .vh-logo {
+                padding-block: 0;
+            }
         }
 
         &__eyebrow {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.35rem 0.95rem;
+            border-radius: vars.$radius-full;
+            background-color: rgba(vars.$color-primary, 0.10);
+            border: 1px solid rgba(vars.$color-primary, 0.24);
             font-family: fonts.$font-primary;
-            font-size: fonts.$font-size-sm;
+            font-size: fonts.$font-size-xs;
             font-weight: fonts.$font-weight-semibold;
-            letter-spacing: vars.$tracking-wider;
+            letter-spacing: vars.$tracking-widest;
             text-transform: uppercase;
-            color: vars.$color-primary;
+            color: vars.$color-primary-dark;
         }
 
         &__title {
             font-family: fonts.$font-display;
             font-size: var(--type-hero-title-size);
-            font-weight: fonts.$font-weight-semibold;
+            font-weight: fonts.$font-weight-medium;
             line-height: fonts.$line-height-tight;
             letter-spacing: vars.$tracking-tight;
-            color: vars.$color-primary;
+            color: vars.$color-dark;
             text-wrap: balance;
         }
 
         &__desc {
-            font-size: var(--type-body-size);
-            line-height: 1.7;
-            color: vars.$color-dark;
-            max-width: 52ch;
+            font-size: clamp(1rem, 1.5vw, 1.12rem);
+            line-height: 1.72;
+            color: vars.$color-dark-muted;
+            max-width: 48ch;
         }
 
         .atom-button {
@@ -46,8 +82,8 @@
 
     // ── Body ─────────────────────────────────────────────────
     .fc-body {
-        padding-top: clamp(5rem, 10vw, 8rem);
-        padding-bottom: clamp(5rem, 10vw, 8rem);
+        padding-top: clamp(2rem, 5vw, 4rem);
+        padding-bottom: clamp(3.5rem, 7vw, 5.5rem);
     }
 
     // ── Shared typography within this page ───────────────────
@@ -56,22 +92,22 @@
     .fc-testimonials-band h2,
     .fc-about-copy h2 {
         font-family: fonts.$font-display;
-        color: vars.$color-primary;
+        color: vars.$color-dark;
     }
 
     .section-subtitle {
-        font-family: fonts.$font-family-body;
+        font-family: fonts.$font-display;
         font-size: var(--type-subtitle-size);
         font-style: italic;
         color: vars.$color-primary-dark;
-        line-height: 1.45;
+        line-height: 1.48;
         margin-bottom: vars.$space-6;
     }
 
     .fc-eyebrow {
         font-family: fonts.$font-primary;
-        font-size: fonts.$font-size-sm;
-        letter-spacing: vars.$tracking-wider;
+        font-size: fonts.$font-size-xs;
+        letter-spacing: vars.$tracking-widest;
         text-transform: uppercase;
         color: vars.$color-primary-dark;
         font-weight: fonts.$font-weight-semibold;
@@ -81,15 +117,13 @@
     // ── Learn section ─────────────────────────────────────────
     .fc-learn {
         padding-block: clamp(3rem, 7vw, 5rem);
-        margin-block: vars.$space-10;
-        background: linear-gradient(
-            135deg,
-            rgba(vars.$color-primary, 0.14),
-            rgba(vars.$color-secondary-light, 0.2)
-        );
-        box-shadow:
-            inset 0 1px 0 rgba(vars.$color-on-primary, 0.6),
-            inset 0 -1px 0 rgba(vars.$color-primary-dark, 0.15);
+        margin-block: vars.$space-6;
+        background:
+            radial-gradient(circle at 18% 20%, rgba(vars.$color-primary-light, 0.22), transparent 55%),
+            radial-gradient(circle at 82% 80%, rgba(vars.$color-secondary-light, 0.45), transparent 55%),
+            vars.$color-surface-tinted;
+        border-top: 1px solid rgba(vars.$color-primary, 0.1);
+        border-bottom: 1px solid rgba(vars.$color-primary, 0.1);
 
         &__image-col {
             display: flex;
@@ -98,11 +132,12 @@
 
         &__image {
             width: 100%;
-            max-width: 480px;
-            border-radius: vars.$radius-xl;
+            max-width: 460px;
+            border-radius: 28px;
             object-fit: cover;
             aspect-ratio: 3 / 4;
-            box-shadow: vars.$shadow-xl;
+            border: 1px solid rgba(vars.$color-surface, 0.9);
+            box-shadow: vars.$shadow-lg;
         }
 
         &__items {
@@ -112,43 +147,54 @@
     }
 
     .fc-item {
+        padding: vars.$space-4 vars.$space-5;
+        border-radius: 20px;
+        background: rgba(vars.$color-surface, 0.78);
+        border: 1px solid rgba(vars.$color-primary, 0.1);
+        box-shadow: vars.$shadow-sm;
+
         &__number {
-            display: block;
-            font-family: fonts.$font-display;
-            font-size: fonts.$font-size-sm;
-            font-weight: fonts.$font-weight-semibold;
-            color: vars.$color-primary-dark;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.2rem 0.65rem;
+            border-radius: vars.$radius-full;
+            background: rgba(vars.$color-secondary-light, 0.85);
+            font-family: fonts.$font-primary;
+            font-size: fonts.$font-size-xs;
+            font-weight: fonts.$font-weight-bold;
+            color: vars.$color-secondary-dark;
             letter-spacing: vars.$tracking-wider;
             margin-bottom: vars.$space-2;
         }
 
         &__title {
             font-family: fonts.$font-display;
-            font-size: var(--type-subtitle-size);
-            color: vars.$color-primary;
+            font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+            color: vars.$color-dark;
             font-weight: fonts.$font-weight-semibold;
-            margin-bottom: vars.$space-3;
+            margin-bottom: vars.$space-2;
         }
 
         &__desc {
             font-size: var(--type-body-size);
-            line-height: fonts.$line-height-loose;
-            color: vars.$color-dark;
+            line-height: 1.72;
+            color: vars.$color-dark-muted;
             margin-bottom: 0;
         }
     }
 
     .fc-divider {
         border: none;
-        border-top: 1px solid vars.$color-gray-300;
-        margin-block: vars.$space-5;
+        height: vars.$space-4;
+        margin: 0;
     }
 
     // ── Testimonials band ─────────────────────────────────────
     .fc-testimonials-band {
         width: 100%;
-        margin-block: vars.$space-10;
-        padding-block: clamp(3rem, 7vw, 5rem);
+        margin-block: clamp(2.5rem, 6vw, 4.5rem);
+        padding-block: vars.$space-4;
 
         h2 {
             margin-bottom: vars.$space-8;
@@ -156,27 +202,40 @@
     }
 
     .fc-testimonial {
-        background: rgba(vars.$color-surface, 0.65);
-        border-radius: vars.$radius-lg;
-        padding: vars.$space-8;
+        position: relative;
+        background: vars.$color-surface;
+        border-radius: 24px;
+        padding: clamp(1.75rem, 3.5vw, 2.25rem);
+        border: 1px solid rgba(vars.$color-primary, 0.12);
         box-shadow: vars.$shadow-md;
         height: 100%;
-        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+
+        &::before {
+            content: "“";
+            font-family: fonts.$font-display;
+            font-size: 3.5rem;
+            line-height: 0.8;
+            color: rgba(vars.$color-primary, 0.3);
+            margin-bottom: vars.$space-2;
+        }
 
         &__text {
             font-family: fonts.$font-display;
             font-style: italic;
-            font-size: fonts.$font-size-md;
-            line-height: fonts.$line-height-loose;
+            font-size: clamp(1.15rem, 1.9vw, 1.35rem);
+            line-height: 1.6;
             color: vars.$color-dark;
-            margin-bottom: vars.$space-4;
+            margin-bottom: vars.$space-5;
         }
 
         &__name {
             font-weight: fonts.$font-weight-semibold;
-            font-size: fonts.$font-size-sm;
-            color: vars.$color-primary-dark;
-            letter-spacing: vars.$tracking-wide;
+            font-size: fonts.$font-size-xs;
+            color: vars.$color-secondary-dark;
+            letter-spacing: vars.$tracking-widest;
             text-transform: uppercase;
             margin-bottom: 0;
         }
@@ -185,40 +244,49 @@
     // ── CTA band ──────────────────────────────────────────────
     .fc-cta-band {
         width: 100%;
-        margin-top: vars.$space-10;
-        padding-block: clamp(3rem, 7vw, 5rem);
-        background: linear-gradient(
-            135deg,
-            rgba(vars.$color-secondary-light, 0.18),
-            rgba(vars.$color-primary, 0.12)
-        );
-        box-shadow:
-            inset 0 1px 0 rgba(vars.$color-on-primary, 0.6),
-            inset 0 -1px 0 rgba(vars.$color-primary-dark, 0.14);
+        margin-block: clamp(2.5rem, 6vw, 4rem);
+        padding-block: clamp(3rem, 7vw, 4.75rem);
+        background:
+            radial-gradient(circle at 20% 25%, rgba(vars.$color-primary, 0.25), transparent 55%),
+            radial-gradient(circle at 82% 75%, rgba(vars.$color-secondary, 0.16), transparent 55%),
+            #2D233B;
+        color: vars.$color-on-primary;
+
+        .fc-eyebrow {
+            color: vars.$color-secondary-light;
+        }
+
+        h2 {
+            color: vars.$color-on-primary;
+        }
+
+        .section-subtitle {
+            color: rgba(vars.$color-on-primary, 0.84);
+        }
 
         .atom-button {
-            width: min(100%, 26rem);
+            width: min(100%, 22rem);
         }
     }
 
     // ── About Carmen ──────────────────────────────────────────
     .fc-about-section {
-        .side-block__image-col {
-            align-self: stretch;
-        }
-
         .side-block__image {
-            height: 100%;
-            aspect-ratio: unset;
+            aspect-ratio: 4 / 5;
         }
     }
 
     .fc-about-copy {
-        padding-block: vars.$space-6;
+        padding-block: vars.$space-4;
+
+        h2 {
+            margin-bottom: vars.$space-4;
+        }
 
         p {
             font-size: var(--type-body-size);
-            line-height: fonts.$line-height-loose;
+            line-height: 1.78;
+            color: vars.$color-dark-muted;
             margin-bottom: vars.$space-5;
         }
     }
@@ -236,20 +304,12 @@
 // ── Responsive ───────────────────────────────────────────────
 @media (max-width: 768px) {
     .free-classes-page {
-
-        // Secciones centradas: anular el justify global de mobile
-        .fc-header,
-        .fc-testimonials-band,
-        .fc-cta-band {
-            h1, h2, h6, p, span {
-                text-align: center !important;
-                text-justify: auto !important;
-                hyphens: none !important;
-            }
-        }
-
         .fc-header {
-            padding-top: vars.$space-10;
+            padding-top: vars.$space-6;
+
+            &__inner {
+                border-radius: 24px;
+            }
 
             .atom-button {
                 min-width: unset;
@@ -257,13 +317,8 @@
             }
         }
 
-        .fc-body {
-            padding-top: vars.$space-10;
-            padding-bottom: vars.$space-10;
-        }
-
         .fc-learn {
-            margin-block: vars.$space-6;
+            margin-block: vars.$space-4;
             padding-block: vars.$space-8;
 
             &__image {
@@ -272,30 +327,12 @@
             }
         }
 
-        .fc-testimonials-band {
-            margin-block: vars.$space-6;
-            padding-block: vars.$space-8;
-        }
-
-        .fc-cta-band {
-            margin-top: vars.$space-6;
-            padding-block: vars.$space-8;
-
-            .atom-button {
-                width: 100%;
-            }
+        .fc-cta-band .atom-button {
+            width: 100%;
         }
 
         .side-block {
             margin-bottom: vars.$space-4;
-        }
-    }
-}
-
-@media (max-width: 480px) {
-    .free-classes-page {
-        .fc-testimonial {
-            padding: vars.$space-6;
         }
     }
 }

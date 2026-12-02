@@ -1,17 +1,15 @@
 import ISubscriptionRepository from "@users/Domain/Repositories/ISubscriptionRepository";
 import { err, ok, Result } from "neverthrow";
-import ISubscription from "@users/Domain/Entities/ISubscription";
 import ISubscriptionCreation from "@users/Domain/Entities/ISubscriptionCreation";
 import { SubscriptionErrors } from "@users/Domain/Errors/SubscriptionErrors";
 import SubscriptionDatasource from "@users/Data/Datasources/SubscriptionDatasource";
-import { mapSubscriptionDetailsDTO } from "@users/Data/Mappers/SubscriptionMapper";
-import { mapSubscriptionCreationDTO } from "@users/Data/Mappers/UserMapper";
+import SubscriptionMapper from "@users/Data/Mappers/SubscriptionMapper";
+import Subscription from "@users/Domain/Entities/Subscription";
 import {
     SubscriptionDetailsResponse,
     SubscriptionPortalResponse,
-    SubscriptionResponse
+    SubscriptionResponse,
 } from "@/Generated/api/subscriptions";
-
 
 /**
  * SubscriptionRepositoryImpl
@@ -19,16 +17,19 @@ import {
  */
 export default class SubscriptionRepositoryImpl implements ISubscriptionRepository {
 
-    constructor(private readonly subscriptionDatasource: SubscriptionDatasource) {}
+    constructor(
+        private readonly subscriptionDatasource: SubscriptionDatasource,
+        private readonly mapper: SubscriptionMapper = new SubscriptionMapper()
+    ) {}
 
     /**
      * GetSubscriptionDetails
      * @description Get subscription details
      * @returns {Promise<Result<ISubscription, SubscriptionErrors>>}
      */
-    public async GetSubscriptionDetails(): Promise<Result<ISubscription, SubscriptionErrors>> {
+    public async GetSubscriptionDetails(): Promise<Result<Subscription, SubscriptionErrors>> {
         const result: Result<SubscriptionDetailsResponse, string> = await this.subscriptionDatasource.GetSubscriptionDetails();
-        return result.map(mapSubscriptionDetailsDTO).mapErr(error => error as SubscriptionErrors);
+        return result.map((dto) => this.mapper.ToDomain(dto)).mapErr(error => error as SubscriptionErrors);
     }
 
     /**
@@ -58,7 +59,7 @@ export default class SubscriptionRepositoryImpl implements ISubscriptionReposito
             return err("INVALID_SUBSCRIBE_RESPONSE" as SubscriptionErrors);
         }
 
-        return ok(mapSubscriptionCreationDTO(dto));
+        return ok(this.mapper.ToCreationDomain(dto));
     }
 
     public async GetSubscriptionPortal(): Promise<Result<string, SubscriptionErrors>> {
@@ -75,5 +76,4 @@ export default class SubscriptionRepositoryImpl implements ISubscriptionReposito
         const result: Result<void, string> = await this.subscriptionDatasource.ReactivateSubscription();
         return result.mapErr(error => error as SubscriptionErrors);
     }
-
 }

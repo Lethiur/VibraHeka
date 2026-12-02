@@ -1,0 +1,13 @@
+import { Result } from "neverthrow";
+import { IGetSellableItemUseCase } from "@catalog/Admin/Application/UseCases/GetSellableItem/IGetSellableItemUseCase";
+import { ICatalogRepository } from "@catalog/Domain/Repositories/ICatalogRepository";
+import { SellableItemEntity } from "@catalog/Domain/Entities/SellableItemEntity";
+import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
+
+export default class GetSellableItemUseCaseImpl implements IGetSellableItemUseCase {
+  constructor(private readonly Repository: ICatalogRepository) {}
+
+  public async Execute(refId: string): Promise<Result<SellableItemEntity, CatalogErrors>> {
+    return this.Repository.GetSellableItem(refId);
+  }
+}

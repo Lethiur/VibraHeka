@@ -1,6 +1,6 @@
 import { Validator } from "fluentvalidation-ts";
-import { RegistrationData } from "../../Domain/Entities/RegistrationData";
-import { AuthApplicationErrors } from "../Errors/AuthApplicationErrors";
+import { RegistrationCommand } from "@auth/Domain/Commands/RegistrationCommand";
+import { AuthApplicationErrors } from "@auth/Application/Errors/AuthApplicationErrors";
 import {
     hasNumber,
     hasSymbol,
@@ -8,22 +8,22 @@ import {
     PASSWORD_MIN_LENGTH
 } from "@core/Application/Validation/PasswordPolicy";
 
-export default class RegistrationDataValidator extends Validator<RegistrationData> {
+export default class RegistrationDataValidator extends Validator<RegistrationCommand> {
     constructor() {
         super();
-        this.ruleFor('FirstName')
+        this.ruleFor('firstName')
             .notEmpty()
             .withMessage(AuthApplicationErrors.FIRST_NAME_NOT_PRESENT)
             .minLength(2)
             .withMessage(AuthApplicationErrors.FIRST_NAME_TOO_SHORT);
 
-        this.ruleFor('Email')
+        this.ruleFor('email')
             .notEmpty()
             .withMessage(AuthApplicationErrors.EMAIL_NOT_PRESENT)
             .emailAddress()
             .withMessage(AuthApplicationErrors.EMAIL_INVALID);
 
-        this.ruleFor('Password')
+        this.ruleFor('password')
             .notEmpty()
             .withMessage(AuthApplicationErrors.PASSWORD_NOT_PRESENT)
             .minLength(PASSWORD_MIN_LENGTH)

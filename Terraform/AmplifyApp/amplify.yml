@@ -4,9 +4,11 @@ frontend:
     preBuild:
       commands:
         - corepack enable
+        - command -v java >/dev/null 2>&1 || dnf install -y java-17-amazon-corretto-headless || yum install -y java-17-amazon-corretto-headless
         - pnpm install --frozen-lockfile
     build:
       commands:
+        - pnpm run generate:api
         - pnpm run build
   artifacts:
     baseDirectory: dist

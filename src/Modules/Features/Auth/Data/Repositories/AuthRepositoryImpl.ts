@@ -7,14 +7,17 @@ import { VerificationCommand } from "@auth/Domain/Commands/VerificationCommand.t
 import { LoginCommand } from "@auth/Domain/Commands/LoginCommand.ts";
 import { ForgotPasswordCommand } from "@auth/Domain/Commands/ForgotPasswordCommand.ts";
 import { ResetPasswordCommand } from "@auth/Domain/Commands/ResetPasswordCommand.ts";
-import {AuthenticateUserResponse, RegisterUserResponse} from "@/Generated/api/authentication";
-import {mapToLoginResult, mapToRegistrationResult} from "@auth/Data/Mappers/AuthMapper.ts";
-import {RegistrationResult} from "@auth/Domain/ValueObjects/RegistrationResult.ts";
-import {AuthenticationResult} from "@auth/Domain/ValueObjects/AuthenticationResult.ts";
+import { AuthenticateUserResponse, RegisterUserResponse } from "@/Generated/api/authentication";
+import AuthMapper from "@auth/Data/Mappers/AuthMapper.ts";
+import { RegistrationResult } from "@auth/Domain/ValueObjects/RegistrationResult.ts";
+import { AuthenticationResult } from "@auth/Domain/ValueObjects/AuthenticationResult.ts";
 
 export class AuthRepositoryImpl implements IAuthRepository {
 
-    constructor(private datasource: AuthDatasource) {
+    constructor(
+        private readonly datasource: AuthDatasource,
+        private readonly mapper: AuthMapper = new AuthMapper()
+    ) {
     }
 
     /**
@@ -26,7 +29,9 @@ export class AuthRepositoryImpl implements IAuthRepository {
      */
     public async Login(command: LoginCommand): Promise<Result<AuthenticationResult, AuthErrorCodes>> {
         const result: Result<AuthenticateUserResponse, string> = await this.datasource.Login(command);
-        return result.map<AuthenticationResult>(mapToLoginResult).mapErr(error => error as AuthErrorCodes);
+        return result
+            .map<AuthenticationResult>((response) => this.mapper.ToLoginResult(response))
+            .mapErr(error => error as AuthErrorCodes);
     }
 
     /**
@@ -48,7 +53,9 @@ export class AuthRepositoryImpl implements IAuthRepository {
      */
     public async Register(command: RegistrationCommand): Promise<Result<RegistrationResult, AuthErrorCodes>> {
         const result: Result<RegisterUserResponse, string> = await this.datasource.register(command);
-        return result.map(mapToRegistrationResult).mapErr((error) => error as AuthErrorCodes);
+        return result
+            .map((response) => this.mapper.ToRegistrationResult(response))
+            .mapErr((error) => error as AuthErrorCodes);
     }
 
     /**
@@ -83,5 +90,4 @@ export class AuthRepositoryImpl implements IAuthRepository {
         const result: Result<void, string> = await this.datasource.ConfirmForgotPassword(command);
         return result.mapErr(error => error as AuthErrorCodes);
     }
-
 }

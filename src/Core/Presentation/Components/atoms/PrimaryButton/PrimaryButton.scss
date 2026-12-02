@@ -8,15 +8,14 @@
     gap: vars.$space-2;
 
     font-family: fonts.$font-primary;
-    font-size: fonts.$font-size-base;
+    font-size: 0.96rem;
     font-weight: fonts.$font-weight-semibold;
-    letter-spacing: vars.$tracking-wider;
-    text-transform: uppercase;
+    letter-spacing: 0.02em;
     white-space: nowrap;
 
-    padding: vars.$space-3 vars.$space-8;
+    padding: 0.85rem 1.85rem;
     border-radius: vars.$radius-full;
-    border: 2px solid transparent;
+    border: 1.5px solid transparent;
     cursor: pointer;
 
     transition:
@@ -26,8 +25,12 @@
         box-shadow vars.$transition-base,
         transform vars.$transition-fast;
 
+    &:hover:not(:disabled) {
+        transform: translateY(-1px);
+    }
+
     &:active {
-        transform: translateY(1px);
+        transform: translateY(0);
     }
 
     &:focus-visible {
@@ -36,7 +39,7 @@
     }
 
     &:disabled {
-        opacity: 0.45;
+        opacity: 0.48;
         cursor: not-allowed;
         pointer-events: none;
     }
@@ -49,23 +52,26 @@
         background-color: vars.$color-primary;
         color: vars.$color-on-primary;
         border-color: vars.$color-primary;
-        box-shadow: vars.$shadow-sm;
+        box-shadow: 0 8px 22px rgba(vars.$color-primary-dark, 0.22);
 
         &:hover:not(:disabled) {
             background-color: vars.$color-primary-dark;
             border-color: vars.$color-primary-dark;
-            box-shadow: vars.$shadow-md;
+            box-shadow: 0 12px 28px rgba(vars.$color-primary-dark, 0.28);
         }
     }
 
     &--secondary {
-        background-color: vars.$color-secondary-light;
+        background-color: vars.$color-secondary;
         color: vars.$color-on-secondary;
-        border-color: vars.$color-secondary-dark;
+        border-color: rgba(vars.$color-secondary-dark, 0.35);
+        box-shadow: 0 8px 22px rgba(145, 179, 52, 0.26);
 
         &:hover:not(:disabled) {
-            background-color: vars.$color-secondary-dark;
+            background-color: vars.$color-secondary-hover;
             border-color: vars.$color-secondary-dark;
+            color: vars.$color-on-secondary;
+            box-shadow: 0 12px 26px rgba(145, 179, 52, 0.34);
         }
     }
 
@@ -75,7 +81,7 @@
         border-color: vars.$color-success;
 
         &:hover:not(:disabled) {
-            filter: brightness(0.92);
+            filter: brightness(0.94);
         }
     }
 
@@ -85,7 +91,7 @@
         border-color: vars.$color-error;
 
         &:hover:not(:disabled) {
-            filter: brightness(0.92);
+            filter: brightness(0.94);
         }
     }
 
@@ -132,33 +138,25 @@
         }
     }
 
-    &--outline {
-        background-color: transparent;
-        color: vars.$color-primary;
-        border-color: vars.$color-primary;
-
-        &:hover:not(:disabled) {
-            background-color: vars.$color-primary-alpha;
-        }
-    }
-
+    &--outline,
     &--outline-primary {
         background-color: transparent;
-        color: vars.$color-primary;
-        border-color: vars.$color-primary;
+        color: vars.$color-primary-dark;
+        border-color: rgba(vars.$color-primary, 0.45);
 
         &:hover:not(:disabled) {
             background-color: vars.$color-primary-alpha;
+            border-color: vars.$color-primary-dark;
         }
     }
 
     &--outline-secondary {
         background-color: transparent;
         color: vars.$color-secondary-dark;
-        border-color: vars.$color-secondary-dark;
+        border-color: rgba(vars.$color-secondary-dark, 0.5);
 
         &:hover:not(:disabled) {
-            background-color: rgba(vars.$color-secondary-light, 0.35);
+            background-color: rgba(vars.$color-secondary-light, 0.55);
         }
     }
 
@@ -188,7 +186,7 @@
         border-color: vars.$color-warning;
 
         &:hover:not(:disabled) {
-            background-color: rgba(vars.$color-warning, 0.2);
+            background-color: rgba(vars.$color-warning, 0.16);
         }
     }
 
@@ -218,7 +216,7 @@
         border-color: vars.$color-dark;
 
         &:hover:not(:disabled) {
-            background-color: rgba(vars.$color-dark, 0.12);
+            background-color: rgba(vars.$color-dark, 0.08);
         }
     }
 
@@ -235,14 +233,14 @@
     &--link {
         background-color: transparent;
         border-color: transparent;
-        color: vars.$color-primary;
+        color: vars.$color-primary-dark;
         text-transform: none;
         letter-spacing: vars.$tracking-normal;
         padding-inline: vars.$space-2;
         box-shadow: none;
 
         &:hover:not(:disabled) {
-            color: vars.$color-primary-dark;
+            color: vars.$color-primary;
             text-decoration: underline;
         }
     }
@@ -250,6 +248,8 @@
     &__label {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
+        text-align: center;
     }
 
     &__icon {
@@ -263,7 +263,7 @@
 @media (max-width: 768px) {
     .atom-button {
         white-space: normal;
-        overflow-wrap: anywhere;
-        word-break: break-word;
+        overflow-wrap: break-word;
+        padding: 0.85rem 1.35rem;
     }
 }

@@ -2,22 +2,39 @@
 @use "../../../../../Assets/Styles/base/fonts" as fonts;
 
 .vh-footer {
+    position: relative;
     width: 100%;
     max-width: 100vw;
     box-sizing: border-box;
     text-align: left;
-    background: vars.$color-surface;
+    background: linear-gradient(180deg, rgba(vars.$color-surface-tinted, 0.92), rgba(vars.$color-gray-100, 0.98));
     color: vars.$color-dark-muted;
-    padding-top: clamp(4rem, 8vw, 6rem);
-    padding-bottom: vars.$space-12;
-    border-top: 1px solid vars.$color-gray-200;
+    padding-top: clamp(3.5rem, 7vw, 5.5rem);
+    padding-bottom: vars.$space-10;
+    border-top: 1px solid rgba(vars.$color-primary, 0.14);
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, rgba(vars.$color-secondary, 0.55), rgba(vars.$color-primary, 0.45), rgba(vars.$color-secondary, 0.55));
+        opacity: 0.65;
+    }
 
     // ── Brand ────────────────────────────────────────
     &__brand {
+        .vh-logo {
+            padding-block: 0;
+            width: auto;
+        }
+
         &-name {
             font-family: fonts.$font-display;
             font-size: fonts.$font-size-2xl;
-            font-weight: fonts.$font-weight-bold;
+            font-weight: fonts.$font-weight-semibold;
             letter-spacing: vars.$tracking-tight;
             color: vars.$color-dark;
             line-height: 1;
@@ -25,10 +42,12 @@
     }
 
     &__tagline {
-        font-size: fonts.$font-size-md;
-        line-height: 1.6;
+        font-family: fonts.$font-display;
+        font-style: italic;
+        font-size: 1.25rem;
+        line-height: 1.55;
         color: vars.$color-dark-muted;
-        max-width: 35ch;
+        max-width: 34ch;
         margin-bottom: 0;
     }
 
@@ -40,7 +59,7 @@
         letter-spacing: vars.$tracking-widest;
         text-transform: uppercase;
         color: vars.$color-primary-dark;
-        margin-bottom: vars.$space-6;
+        margin-bottom: vars.$space-5;
     }
 
     &__links {
@@ -52,24 +71,25 @@
         gap: vars.$space-3;
 
         li a {
+            display: inline-block;
             font-family: fonts.$font-primary;
-            font-size: fonts.$font-size-md;
+            font-size: 0.96rem;
             color: vars.$color-dark-muted;
             text-decoration: none;
-            transition: all vars.$transition-fast;
+            transition: color vars.$transition-fast, transform vars.$transition-fast;
 
             &:hover {
-                color: vars.$color-primary;
-                padding-left: 4px;
+                color: vars.$color-primary-dark;
+                transform: translateX(4px);
             }
         }
     }
 
     // ── Bottom bar ───────────────────────────────────
     &__bottom {
-        margin-top: clamp(3rem, 6vw, 5rem);
-        padding-top: vars.$space-8;
-        border-top: 1px solid vars.$color-gray-200;
+        margin-top: clamp(2.5rem, 5vw, 4rem);
+        padding-top: vars.$space-6;
+        border-top: 1px solid rgba(vars.$color-primary, 0.12);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -97,7 +117,7 @@
             font-weight: fonts.$font-weight-medium;
 
             &:hover {
-                color: vars.$color-primary;
+                color: vars.$color-primary-dark;
             }
         }
 
@@ -109,6 +129,8 @@
 
 @media (max-width: 768px) {
     .vh-footer {
+        text-align: center;
+
         &__body {
             gap: vars.$space-8 !important;
         }
@@ -125,12 +147,13 @@
 
         &__bottom {
             flex-direction: column;
-            align-items: flex-start;
+            align-items: center;
             gap: vars.$space-2;
         }
 
         &__legal-links {
             flex-wrap: wrap;
+            justify-content: center;
             gap: vars.$space-2;
         }
     }

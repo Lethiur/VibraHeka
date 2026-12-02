@@ -6,15 +6,15 @@ import { ProfileErrors } from "@users/Domain/Errors/ProfileErrors";
 import ChangePasswordCommand from "@auth/Domain/Commands/ChangePasswordCommand.ts";
 import IUpdateProfileRequest from "@users/Data/Requests/IUpdateProfileRequest";
 import { IChangePasswordData } from "@users/Domain/Entities/IChangePasswordData";
-import { mapUserProfileDTO } from "@users/Data/Mappers/UserMapper";
+import UserMapper from "@users/Data/Mappers/UserMapper";
 import AuthDatasource from "@auth/Data/Datasources/AuthDatasource.ts";
 
 export default class UserProfileRepositoryImpl implements IProfileRepository {
 
-
     constructor(
         private readonly getProfileDatasource: GetProfileDatasource,
-        private readonly authDatasource: AuthDatasource
+        private readonly authDatasource: AuthDatasource,
+        private readonly mapper: UserMapper = new UserMapper()
     ) { }
 
     public async ChangePassword(data: IChangePasswordData): Promise<Result<void, ProfileErrors>> {
@@ -24,7 +24,7 @@ export default class UserProfileRepositoryImpl implements IProfileRepository {
             newPasswordConfirmation: data.NewPasswordConfirmation
         };
 
-        const result = await this.getProfileDatasource.ChangePassword(request);
+        const result = await this.authDatasource.ChangePassword(request);
         return result.mapErr(e => e as ProfileErrors);
     }
 
@@ -34,7 +34,6 @@ export default class UserProfileRepositoryImpl implements IProfileRepository {
      * @returns Resultado con el perfil del usuario o error
      */
     public async UpdateProfile(user: IUserprofile): Promise<Result<void, ProfileErrors>> {
-
         const request: IUpdateProfileRequest = {
             id: user.Id,
             firstName: user.FirstName,
@@ -58,11 +57,6 @@ export default class UserProfileRepositoryImpl implements IProfileRepository {
      */
     public async GetUserProfile(userId: string): Promise<Result<IUserprofile, ProfileErrors>> {
         const result = await this.getProfileDatasource.GetUserProfile(userId);
-        return result.map(mapUserProfileDTO).mapErr(e => e as ProfileErrors);
+        return result.map((dto) => this.mapper.ToDomain(dto)).mapErr(e => e as ProfileErrors);
     }
-
-
-
-
-
 }

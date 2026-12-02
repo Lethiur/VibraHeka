@@ -24,6 +24,7 @@ const adminNavGroups: AdminNavGroup[] = [
         items: [
             { labelKey: "pages.admin.nav.recordings", to: "/admin/recordings", emoji: "🎬" },
             { labelKey: "pages.admin.nav.events", to: "/admin/events", emoji: "📅" },
+            { labelKey: "pages.admin.nav.subscription_plans", to: "/admin/subscription-plans", emoji: "💎" },
         ],
     },
     {
@@ -61,6 +62,24 @@ export default function AdminLayout() {
                     </Navbar.Brand>
                 </Container>
             </Navbar>
+
+            <nav className="d-md-none admin-layout__mobile-nav" aria-label="Navegación de administración">
+                <NavLink to="/admin/dashboard" end className="admin-layout__mobile-pill">
+                    🏠 {t("pages.admin.nav.dashboard")}
+                </NavLink>
+                {adminNavGroups.flatMap((group) =>
+                    group.items.map((item) => (
+                        <NavLink
+                            key={item.to}
+                            to={item.to}
+                            end={item.end}
+                            className="admin-layout__mobile-pill"
+                        >
+                            {item.emoji} {t(item.labelKey)}
+                        </NavLink>
+                    ))
+                )}
+            </nav>
 
             <Container fluid className="admin-layout__content">
                 <Row className="g-0 h-100">

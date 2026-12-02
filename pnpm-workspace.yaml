@@ -6,5 +6,7 @@ overrides:
   "@tiptap/pm": "3.15.3"
 
 allowBuilds:
+  "@openapitools/openapi-generator-cli": false
+  "@parcel/watcher": false
   esbuild: true
   unrs-resolver: true

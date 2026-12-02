@@ -1,211 +1,222 @@
 @use "../../../../../../Assets/Styles/base/variables" as vars;
 @use "../../../../../../Assets/Styles/base/fonts" as fonts;
 
-.vh-calendar {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
+.vh-agenda {
+    display: flex;
+    flex-direction: column;
+    gap: vars.$space-6;
     margin-top: vars.$space-4;
-    border-radius: vars.$radius-xl;
-    box-shadow: vars.$shadow-lg;
-    background: vars.$color-surface;
-    border: 1px solid rgba(vars.$color-primary, 0.1);
-    overflow: hidden; // Ensures border radius clips inner elements
-
-    &__global-header {
-        display: flex;
-        background: vars.$color-primary-dark;
-        border-bottom: 2px solid rgba(vars.$color-on-primary, 0.1);
-
-        &-spacer {
-            width: 15rem; // Matches sidebar width
-            flex-shrink: 0;
-            background: rgba(vars.$color-on-primary, 0.05); // A little contrast
-            border-right: 1px solid rgba(vars.$color-on-primary, 0.1);
-        }
-
-        &-cell {
-            flex: 1;
-            color: vars.$color-on-primary;
-            font-weight: fonts.$font-weight-bold;
-            text-align: center;
-            padding: vars.$space-4;
-            border-right: 1px solid rgba(vars.$color-on-primary, 0.1);
-
-            &:last-child {
-                border-right: none;
-            }
-        }
-    }
 
     &__week {
-        display: flex;
-        border-bottom: 2px solid rgba(vars.$color-primary, 0.1);
-
-        &:last-child {
-            border-bottom: none;
-        }
+        padding: clamp(1.25rem, 3vw, 2rem);
+        border-radius: 26px;
+        background: rgba(vars.$color-surface, 0.94);
+        border: 1px solid rgba(vars.$color-primary, 0.14);
+        box-shadow: vars.$shadow-md;
     }
 
-    &__week-sidebar {
-        width: 15rem;
-        flex-shrink: 0;
-        background: rgba(vars.$color-primary, 0.05);
-        padding: vars.$space-4;
+    &__week-header {
         display: flex;
-        flex-direction: column;
-        justify-content: center;
         align-items: center;
-        border-right: 1px solid rgba(vars.$color-primary, 0.1);
-        text-align: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: vars.$space-3;
+        padding-bottom: vars.$space-4;
+        margin-bottom: vars.$space-5;
+        border-bottom: 1px solid rgba(vars.$color-primary, 0.12);
     }
 
-    &__week-name {
-        font-weight: fonts.$font-weight-bold;
-        color: vars.$color-primary;
-        font-size: fonts.$font-size-md;
+    &__week-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: vars.$space-3;
+    }
+
+    &__week-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.32rem 0.85rem;
+        border-radius: vars.$radius-full;
+        background: rgba(vars.$color-primary, 0.11);
+        border: 1px solid rgba(vars.$color-primary, 0.24);
+        font-family: fonts.$font-primary;
+        font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-semibold;
+        letter-spacing: vars.$tracking-widest;
+        text-transform: uppercase;
+        color: vars.$color-primary-dark;
     }
 
     &__week-theme {
-        font-style: italic;
+        font-family: fonts.$font-display;
+        font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-dark;
+        margin: 0;
+        line-height: 1.25;
+    }
+
+    &__week-count {
+        font-family: fonts.$font-primary;
         font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-semibold;
         color: vars.$color-dark-muted;
+        background: vars.$color-surface-tinted;
+        border: 1px solid vars.$color-gray-200;
+        border-radius: vars.$radius-full;
+        padding: 0.3rem 0.8rem;
     }
 
-    &__week-days {
-        display: flex;
-        flex: 1;
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: vars.$space-5;
     }
 
-    &__day-column {
-        flex: 1;
+    &__card {
         display: flex;
         flex-direction: column;
-        border-right: 1px solid rgba(vars.$color-primary, 0.1);
-
-        &:last-child {
-            border-right: none;
-        }
-    }
-
-    &__day-header {
-        background: rgba(vars.$color-primary, 0.02);
-        padding: vars.$space-2 vars.$space-4;
-        border-bottom: 1px solid rgba(vars.$color-primary, 0.05);
-        font-weight: fonts.$font-weight-bold;
-        color: vars.$color-primary-dark;
-        display: flex;
-        align-items: baseline;
-        justify-content: center;
-        gap: vars.$space-2;
-
-        &-dayname {
-            display: none; // Hidden on desktop because of global header
-            font-size: fonts.$font-size-sm;
-            text-transform: uppercase;
-        }
-
-        &-daynum {
-            font-size: fonts.$font-size-xl;
-        }
-    }
-
-    &__cell {
-        flex: 1; // Stretch to fill column height
-        padding: vars.$space-5 vars.$space-4;
-        min-height: 10rem;
-        background: vars.$color-surface;
-
-        &--empty {
-            background: vars.$color-gray-100;
-        }
-    }
-
-    &__item {
-        font-size: fonts.$font-size-sm;
-        margin-bottom: vars.$space-2;
-        line-height: 1.4;
-        color: vars.$color-dark;
-        text-align: left !important;
-        text-justify: none !important;
-
-        strong {
-            color: vars.$color-primary-dark;
-            margin-right: vars.$space-1;
-        }
-    }
-
-    &__link {
-        color: vars.$color-primary;
-        text-decoration: underline;
-        font-weight: fonts.$font-weight-semibold;
+        gap: vars.$space-4;
+        padding: vars.$space-5 vars.$space-6;
+        border-radius: 22px;
+        background: vars.$color-surface-tinted;
+        border: 1px solid rgba(vars.$color-primary, 0.12);
+        transition: transform vars.$transition-base, box-shadow vars.$transition-base, border-color vars.$transition-base;
 
         &:hover {
+            transform: translateY(-2px);
+            box-shadow: vars.$shadow-md;
+            border-color: rgba(vars.$color-primary, 0.28);
+        }
+    }
+
+    &__card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: vars.$space-2;
+    }
+
+    &__date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: fonts.$font-primary;
+        font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-dark;
+
+        svg {
             color: vars.$color-primary-dark;
         }
+    }
+
+    &__format-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.28rem 0.72rem;
+        border-radius: vars.$radius-full;
+        font-family: fonts.$font-primary;
+        font-size: 0.68rem;
+        font-weight: fonts.$font-weight-bold;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+
+        &--iris {
+            background: rgba(vars.$color-primary, 0.11);
+            color: vars.$color-primary-dark;
+            border: 1px solid rgba(vars.$color-primary, 0.2);
+        }
+
+        &--sage {
+            background: rgba(vars.$color-secondary-light, 0.85);
+            color: vars.$color-on-secondary;
+            border: 1px solid rgba(vars.$color-secondary-dark, 0.25);
+        }
+    }
+
+    &__card-title {
+        font-family: fonts.$font-display;
+        font-size: 1.4rem;
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-dark;
+        line-height: 1.25;
+        margin: 0;
+    }
+
+    &__therapist {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: fonts.$font-size-sm;
+        color: vars.$color-dark-muted;
+
+        svg {
+            color: vars.$color-primary-dark;
+            flex-shrink: 0;
+        }
+    }
+
+    &__therapist-link {
+        color: vars.$color-primary-dark;
+        font-weight: fonts.$font-weight-semibold;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+
+        &:hover {
+            color: vars.$color-primary;
+        }
+    }
+
+    &__schedule {
+        margin-top: auto;
+        padding-top: vars.$space-4;
+        border-top: 1px solid rgba(vars.$color-primary, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: vars.$space-2;
+    }
+
+    &__schedule-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.72rem;
+        font-weight: fonts.$font-weight-semibold;
+        letter-spacing: vars.$tracking-wider;
+        text-transform: uppercase;
+        color: vars.$color-gray-500;
+    }
+
+    &__time-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    &__time-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.6rem;
+        border-radius: vars.$radius-full;
+        background: vars.$color-surface;
+        border: 1px solid vars.$color-gray-200;
+        font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-medium;
+        color: vars.$color-dark;
     }
 }
 
-// Media Query para Mobile Responsive
-@media (max-width: 900px) {
-    .vh-calendar {
-        &__global-header {
-            display: none; // Hides the web global header
+@media (max-width: 576px) {
+    .vh-agenda {
+        &__grid {
+            grid-template-columns: 1fr;
         }
 
-        &__week {
-            flex-direction: column; // Stack sidebar and days vertically
-        }
-
-        &__week-sidebar {
-            width: auto;
-            box-sizing: border-box;
-            border-right: none;
-            border-bottom: 2px solid rgba(vars.$color-primary, 0.2);
-            background: vars.$color-primary; // Use stronger color to separate weeks
-            padding: vars.$space-4;
-
-            .vh-calendar__week-name {
-                color: vars.$color-on-primary;
-            }
-
-            .vh-calendar__week-theme {
-                color: rgba(vars.$color-on-primary, 0.9);
-            }
-        }
-
-        &__week-days {
-            flex-direction: column; // Stack the day columns vertically
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        &__day-column {
-            width: 100%;
-            box-sizing: border-box;
-            border-right: none;
-            border-bottom: 2px solid rgba(vars.$color-primary, 0.1);
-
-            &:last-child {
-                border-bottom: none;
-            }
-        }
-
-        &__day-header {
-            justify-content: flex-start;
-            background: rgba(vars.$color-primary, 0.05);
-
-            &-dayname {
-                display: inline; // Show the day name on mobile
-            }
-        }
-
-        &__cell {
-            width: 100%;
-            box-sizing: border-box;
-            min-height: auto; // Remove min-height constraint to keep cards neat
-            padding-bottom: vars.$space-6;
-            word-break: break-word; // Prevent long strings from overriding layout
+        &__card {
+            padding: vars.$space-4 vars.$space-5;
         }
     }
 }

@@ -2,33 +2,22 @@
 @use "./variables" as vars;
 
 :root {
-    --type-hero-title-size: clamp(1.8rem, 5vw, 3rem);
-    --type-title-size: clamp(1.95rem, 4vw, 2.7rem);
-    --type-subtitle-size: clamp(1.2rem, 2.6vw, 1.8rem);
-    --type-body-size: clamp(1.03rem, 1.8vw, 1.18rem);
-    --type-emphasis-size: clamp(1.65rem, 3vw, 1.95rem);
-    --type-caption-size: clamp(0.75rem, 1.4vw, 0.875rem);
+    --type-hero-title-size: clamp(2.2rem, 4.8vw, 3.6rem);
+    --type-title-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    --type-subtitle-size: clamp(1.1rem, 2vw, 1.45rem);
+    --type-body-size: clamp(0.98rem, 1.2vw, 1.06rem);
+    --type-emphasis-size: clamp(1.45rem, 2.6vw, 1.85rem);
+    --type-caption-size: clamp(0.75rem, 1.2vw, 0.85rem);
 }
 
 @media (max-width: 768px) {
     :root {
-        --type-hero-title-size: clamp(1.45rem, 6.6vw, 2.1rem);
-        --type-title-size: clamp(1.4rem, 6vw, 1.9rem);
-        --type-subtitle-size: clamp(1.05rem, 4.8vw, 1.35rem);
-        --type-body-size: clamp(0.98rem, 3.7vw, 1.08rem);
-        --type-emphasis-size: clamp(1.25rem, 5.2vw, 1.6rem);
-        --type-caption-size: clamp(0.72rem, 2.8vw, 0.84rem);
-    }
-}
-
-@media (max-width: 480px) {
-    :root {
-        --type-hero-title-size: clamp(1.25rem, 7vw, 1.75rem);
-        --type-title-size: clamp(1.2rem, 6.4vw, 1.55rem);
-        --type-subtitle-size: clamp(0.98rem, 4.8vw, 1.18rem);
-        --type-body-size: clamp(0.93rem, 4.2vw, 1rem);
-        --type-emphasis-size: clamp(1.1rem, 5.4vw, 1.35rem);
-        --type-caption-size: clamp(0.7rem, 3.2vw, 0.8rem);
+        --type-hero-title-size: clamp(1.9rem, 7vw, 2.6rem);
+        --type-title-size: clamp(1.55rem, 6vw, 2.15rem);
+        --type-subtitle-size: clamp(1.05rem, 4.2vw, 1.3rem);
+        --type-body-size: clamp(0.96rem, 3.4vw, 1.04rem);
+        --type-emphasis-size: clamp(1.25rem, 5vw, 1.55rem);
+        --type-caption-size: clamp(0.74rem, 2.8vw, 0.84rem);
     }
 }
 
@@ -47,28 +36,29 @@ html {
 }
 
 body {
-    &::before {
-        content: "";
-        position: fixed;
-        width: 100%;
-        height: 100%;
-        background-image: url("../Images/background.jpg");
-        background-size: cover;
-        filter: opacity(0.1);
-        z-index: -1;
-    }
-
+    position: relative;
     font-family: fonts.$font-primary;
     font-size: fonts.$font-size-base;
     font-weight: fonts.$font-weight-regular;
-    line-height: fonts.$line-height-normal;
-    letter-spacing: fonts.$tracking-wide;
-    color: vars.$color-primary;
+    line-height: 1.7;
+    letter-spacing: 0;
+    color: vars.$color-dark;
     background-color: vars.$color-background;
-    background-position: center;
-    background-repeat: no-repeat;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+
+    &::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background:
+            radial-gradient(48rem 48rem at 8% 12%, rgba(vars.$color-primary-light, 0.24), transparent 65%),
+            radial-gradient(42rem 42rem at 92% 28%, rgba(vars.$color-secondary-light, 0.48), transparent 65%),
+            radial-gradient(50rem 40rem at 50% 95%, rgba(235, 224, 206, 0.35), transparent 70%);
+    }
 }
 
 h1,
@@ -78,7 +68,7 @@ h4,
 h5,
 h6 {
     font-family: fonts.$font-display;
-    font-weight: fonts.$font-weight-regular;
+    font-weight: fonts.$font-weight-medium;
     line-height: fonts.$line-height-tight;
     letter-spacing: vars.$tracking-tight;
     color: vars.$color-dark;
@@ -112,7 +102,7 @@ h6 {
 p {
     font-family: fonts.$font-primary;
     font-size: var(--type-body-size);
-    line-height: fonts.$line-height-normal;
+    line-height: 1.75;
     color: vars.$color-dark;
     margin-bottom: vars.$space-4;
 
@@ -129,6 +119,7 @@ b {
 .type-title {
     font-family: fonts.$font-display;
     font-size: var(--type-title-size);
+    font-weight: fonts.$font-weight-medium;
     line-height: fonts.$line-height-tight;
     letter-spacing: vars.$tracking-tight;
     color: vars.$color-dark;
@@ -157,27 +148,24 @@ b {
 }
 
 .vh-surface-card {
-    background-color: rgba(vars.$color-surface, 0.94);
-    border: 1px solid vars.$color-gray-200;
-    border-radius: vars.$radius-lg;
+    background-color: rgba(vars.$color-surface, 0.96);
+    border: 1px solid rgba(vars.$color-primary, 0.12);
+    border-radius: 20px;
     box-shadow: vars.$shadow-md;
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(6px);
 }
 
 .vh-page-section {
-    padding-block: vars.$space-8 vars.$space-12;
-    min-height: calc(100vh - vars.$navbar-height);
+    padding-top: calc(vars.$navbar-height + clamp(2rem, 4vw, 3.25rem));
+    padding-bottom: clamp(3.5rem, 6vw, 5.5rem);
+    min-height: 100vh;
 }
-
-//.app-content {
-//    padding-top: vars.$navbar-height;
-//}
 
 .vh-panel {
     overflow: hidden;
 
     > .card-header {
-        background: linear-gradient(135deg, rgba(vars.$color-primary, 0.9), rgba(vars.$color-primary-light, 0.85));
+        background: linear-gradient(135deg, rgba(vars.$color-primary, 0.9), rgba(vars.$color-primary-light, 0.9));
         color: vars.$color-on-primary;
         padding: vars.$space-6;
         border-bottom: 0;
@@ -186,7 +174,7 @@ b {
         h2 {
             font-family: fonts.$font-display;
             font-size: var(--type-title-size);
-            font-weight: fonts.$font-weight-regular;
+            font-weight: fonts.$font-weight-medium;
             line-height: fonts.$line-height-tight;
             letter-spacing: vars.$tracking-tight;
             color: vars.$color-on-primary;
@@ -212,7 +200,7 @@ b {
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(vars.$color-surface, 0.55), transparent);
+    background: linear-gradient(90deg, transparent, rgba(vars.$color-surface, 0.65), transparent);
     animation: vh-skeleton-shimmer 1.2s infinite;
 }
 
@@ -260,12 +248,12 @@ b {
 }
 
 a {
-    color: vars.$color-primary;
+    color: vars.$color-primary-dark;
     text-decoration: none;
     transition: color vars.$transition-fast;
 
     &:hover {
-        color: vars.$color-primary-dark;
+        color: vars.$color-primary;
     }
 }
 
@@ -276,6 +264,17 @@ select {
     font-size: fonts.$font-size-base;
     color: vars.$color-dark;
     outline: none;
+}
+
+select.form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 img {
@@ -295,8 +294,8 @@ ol {
 }
 
 ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -312,35 +311,27 @@ ol {
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 991px) {
     .vh-page-section {
-        padding-block: vars.$space-6 vars.$space-10;
+        padding-top: calc(vars.$navbar-height-mobile + clamp(1.5rem, 4vw, 2.5rem));
+        padding-bottom: vars.$space-12;
     }
+}
 
+@media (max-width: 768px) {
     .vh-panel > .card-body {
         padding: vars.$space-6;
-    }
-
-    body {
-        text-align: justify;
-        text-justify: inter-word;
     }
 
     p,
     li,
     span,
-    small,
-    label,
     h1,
     h2,
     h3,
     h4,
     h5,
     h6 {
-        text-align: justify;
-        text-justify: inter-word;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-        hyphens: auto;
+        overflow-wrap: break-word;
     }
 }

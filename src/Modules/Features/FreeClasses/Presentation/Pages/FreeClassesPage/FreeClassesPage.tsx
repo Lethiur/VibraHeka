@@ -3,6 +3,8 @@ import Reveal from "@core/Presentation/Components/molecules/Reveal/Reveal";
 import SideImageBlock from "@core/Presentation/Components/organisms/SideImageBlock/SideImageBlock";
 import Logo from "@core/Presentation/Components/atoms/Logo/Logo";
 import { Col, Container, Row } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import "./FreeClassesPage.scss";
 
 import clasesGratuitas1 from "../../../../../../Assets/Images/clases-gratuitas-1.jpg";
@@ -21,6 +23,11 @@ export default function FreeClassesPage() {
             {/* ── Header ──────────────────────────────────────── */}
             <section className="fc-header text-center">
                 <Container className="fc-header__inner px-3 px-sm-4">
+                    <div className="mb-3">
+                        <Link to="/" className="fc-back-link">
+                            <ArrowLeft size={15} /> Volver a VibraHeka
+                        </Link>
+                    </div>
                     <Logo alt="VibraHeka Logo" width={120} height={120} />
 
                     <p className="fc-header__eyebrow mt-3 mb-0">
@@ -39,7 +46,7 @@ export default function FreeClassesPage() {
 
                     <div className="mt-4 mt-md-5">
                         <PrimaryButton
-                            label="¡Súmate a las clases Gratuitas!"
+                            label="¡Súmate a las Clases Gratuitas!"
                             variant="secondary"
                             trackId="free-classes-cta"
                             onClick={joinWhatsApp}

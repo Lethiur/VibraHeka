@@ -1,24 +1,24 @@
 ﻿import './ErrorBox.scss';
 
 interface FormAlertProps {
-    message: string | null | undefined;
+    message: string | Error | null | undefined;
     variant?: 'danger' | 'success' | 'warning';
 }
 
-/**
- * Renders an error notification box with a specified message and variant.
- *
- * @param {Object} props - The properties object.
- * @param {string} props.message - The message to display in the error box. If null or undefined, no box is rendered.
- * @param {string} props.variant - The variant of the error box, which determines the styling. Defaults to "danger".
- * @return {JSX.Element|null} The JSX markup for the error box, or null if no message is provided.
- */
 export default function ErrorBox({ message, variant = 'danger' }: FormAlertProps = { variant: "danger", message: null }) {
     if (!message) return null;
 
+    const text = typeof message === "string"
+        ? message
+        : message instanceof Error
+            ? message.message
+            : String(message);
+
+    if (!text) return null;
+
     return (
         <div className={`error-box error-box--${variant}`} role="alert">
-            <span className="error-box__message">{message}</span>
+            <span className="error-box__message">{text}</span>
         </div>
     );
 }

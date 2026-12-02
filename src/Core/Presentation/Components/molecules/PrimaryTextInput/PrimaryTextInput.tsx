@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, Form, InputGroup } from "react-bootstrap";
+import { Eye, EyeOff } from "lucide-react";
 import "./PrimaryTextInput.scss";
 
 type PrimaryTextInputProps = {
@@ -13,6 +14,7 @@ type PrimaryTextInputProps = {
     type?: string
     rows?: number
     required?: boolean
+    placeholder?: string
     className?: string
     helpText?: string
     as?: React.ElementType
@@ -43,7 +45,8 @@ export default function PrimaryTextInput({
     autoComplete,
     autoCapitalize,
     autoCorrect,
-    spellCheck
+    spellCheck,
+    placeholder
 }: PrimaryTextInputProps) {
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const canTogglePassword = type === "password" && (showPasswordToggle || showPassword);
@@ -79,14 +82,16 @@ export default function PrimaryTextInput({
                             variant="outline-secondary"
                             onClick={() => setIsPasswordVisible((visible) => !visible)}
                             disabled={disabled}
-                            aria-label={isPasswordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
+                            aria-label={isPasswordVisible ? "Ocultar clave" : "Ver clave"}
+                            title={isPasswordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
                         >
-                            {isPasswordVisible ? "Ocultar" : "Mostrar"}
+                            {isPasswordVisible ? <EyeOff size={17} /> : <Eye size={17} />}
                         </Button>
                         {error && <Form.Control.Feedback className="d-block" type="invalid">{error}</Form.Control.Feedback>}
                     </InputGroup>
                 ) : (
                     <Form.Control
+                        placeholder={placeholder}
                         as={as}
                         type={type}
                         name={name}

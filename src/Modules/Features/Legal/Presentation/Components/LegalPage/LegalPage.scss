@@ -22,8 +22,8 @@
     &__title {
         font-family: fonts.$font-display;
         font-size: var(--type-hero-title-size);
-        font-weight: fonts.$font-weight-light;
-        color: vars.$color-primary;
+        font-weight: fonts.$font-weight-medium;
+        color: vars.$color-dark;
         line-height: fonts.$line-height-tight;
         letter-spacing: vars.$tracking-tight;
         margin: 0;
@@ -35,7 +35,7 @@
             font-family: fonts.$font-display;
             font-size: var(--type-title-size);
             font-weight: fonts.$font-weight-semibold;
-            color: vars.$color-primary;
+            color: vars.$color-primary-dark;
             margin-top: vars.$space-12;
             margin-bottom: vars.$space-4;
             padding-bottom: vars.$space-3;

@@ -6,6 +6,16 @@ import InvalidEntityError from "@core/Application/Errors/InvalidEntityError";
 import GenericUseMutation from "@core/Presentation/Hooks/GenericUseMutation";
 import {AuthErrorCodes} from "@auth/Domain/Errors/AuthErrorCodes.ts";
 
+/**
+ * A hook that provides functionality to handle the "forgot password" use case.
+ *
+ * @return {Object} An object containing various states and functions to manage the "forgot password" process:
+ * - `loading` (boolean): Indicates whether the forgot password request is in progress.
+ * - `error` (AuthErrorCodes | null): Represents any error codes encountered during the process.
+ * - `success` (boolean): Indicates whether the forgot password request was successful.
+ * - `formErrors` (ValidationErrors<ForgotPasswordCommand>): Validation errors for the form data, if any.
+ * - `forgotPassword` (function(ForgotPasswordCommand): void): Function to execute the forgot password operation.
+ */
 export default function useForgotPassword() {
     const useCase = useContext(ForgotPasswordUseCaseContext);
 
@@ -13,7 +23,10 @@ export default function useForgotPassword() {
 
     const mutation = GenericUseMutation<void, AuthErrorCodes, ForgotPasswordCommand>(
         ["forgot-password"],
-        useCase.execute,
+        (data: ForgotPasswordCommand) => {
+            setFormErrors({});
+            return useCase.execute(data);
+        },
         {
             onSuccess: () => {
                 setFormErrors({});
@@ -27,16 +40,28 @@ export default function useForgotPassword() {
         }
     );
 
+    const clearFieldError = (field: keyof ForgotPasswordCommand) => {
+        setFormErrors((prev) => {
+            if (!prev[field]) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+    };
+
     const forgotPassword = (data: ForgotPasswordCommand): void => {
         setFormErrors({});
         mutation.execute(data);
     };
 
+    const error = (mutation.error as unknown) instanceof InvalidEntityError ? null : mutation.error;
+
     return {
         loading: mutation.loading,
-        error: mutation.error,
+        error,
         success: mutation.success,
         formErrors,
+        clearFieldError,
         forgotPassword
     };
 }

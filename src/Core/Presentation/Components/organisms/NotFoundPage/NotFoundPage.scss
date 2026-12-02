@@ -1,0 +1,76 @@
+@use "../../../../../Assets/Styles/base/variables" as vars;
+@use "../../../../../Assets/Styles/base/fonts" as fonts;
+
+.vh-not-found {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    padding-top: calc(vars.$navbar-height + vars.$space-8);
+    padding-bottom: vars.$space-12;
+
+    &__card {
+        max-width: 36rem;
+        margin: 0 auto;
+        text-align: center;
+        padding: clamp(2rem, 5vw, 3.25rem);
+        border-radius: 28px;
+        background:
+            radial-gradient(circle at top right, rgba(vars.$color-secondary-light, 0.35), transparent 55%),
+            vars.$color-surface;
+        border: 1px solid rgba(vars.$color-primary, 0.14);
+        box-shadow: vars.$shadow-lg;
+
+        h1 {
+            font-family: fonts.$font-display;
+            font-size: clamp(1.85rem, 3.5vw, 2.4rem);
+            color: vars.$color-dark;
+            margin-bottom: vars.$space-3;
+        }
+
+        p {
+            color: vars.$color-dark-muted;
+            line-height: 1.7;
+            margin-bottom: vars.$space-6;
+        }
+    }
+
+    &__icon {
+        width: 58px;
+        height: 58px;
+        margin: 0 auto vars.$space-4;
+        border-radius: vars.$radius-full;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, rgba(vars.$color-primary-light, 0.45), rgba(vars.$color-secondary-light, 0.72));
+        color: vars.$color-primary-dark;
+    }
+
+    &__eyebrow {
+        display: inline-block;
+        padding: 0.35rem 0.9rem;
+        border-radius: vars.$radius-full;
+        background: rgba(vars.$color-primary, 0.1);
+        border: 1px solid rgba(vars.$color-primary, 0.22);
+        color: vars.$color-primary-dark;
+        font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-semibold;
+        letter-spacing: vars.$tracking-widest;
+        text-transform: uppercase;
+        margin-bottom: vars.$space-3;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: vars.$space-3;
+
+        @media (max-width: 575px) {
+            flex-direction: column;
+
+            .atom-button {
+                width: 100%;
+            }
+        }
+    }
+}
