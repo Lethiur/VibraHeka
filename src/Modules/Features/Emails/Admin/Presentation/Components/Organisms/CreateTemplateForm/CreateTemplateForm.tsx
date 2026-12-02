@@ -4,52 +4,48 @@ import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTex
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import { useTranslation } from "react-i18next";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
-/**
- * Props for the CreateTemplateForm component.
- */
 interface CreateTemplateFormProps {
-    /**
-     * Callback function triggered when a template is successfully saved.
-     * @param templateID The ID of the newly created template.
-     */
-    onTemplateSaved: (templateID: string) => void;
+    onTemplateSaved: (templateID: string, templateName: string) => void;
 }
 
-/**
- * Form component for creating a new email template skeleton.
- * @param props The component props.
- * @returns The rendered component.
- */
 export default function CreateTemplateForm({ onTemplateSaved }: CreateTemplateFormProps) {
     const { t } = useTranslation();
     const { CreateTemplateSkeleton, loading, error, validationErrors, templateId } = UseCreateTemplateSkeleton();
+    const [templateName, setTemplateName] = useState("");
     const processedTemplateIdRef = useRef<string | null>(null);
+    const submittedNameRef = useRef<string>("");
 
     useEffect(() => {
         if (templateId && templateId !== processedTemplateIdRef.current) {
             processedTemplateIdRef.current = templateId;
-            onTemplateSaved(templateId);
+            onTemplateSaved(templateId, submittedNameRef.current);
+            setTemplateName("");
         }
     }, [templateId, onTemplateSaved]);
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-
-        const templateName = event.currentTarget.templateName.value;
-        await CreateTemplateSkeleton(templateName);
+        submittedNameRef.current = templateName.trim();
+        await CreateTemplateSkeleton(submittedNameRef.current);
     };
+
+    const nameError = validationErrors.Name
+        ? t(`errors.emails.${validationErrors.Name}`, { defaultValue: "El nombre de la plantilla es obligatorio." })
+        : undefined;
 
     return (
         <Form noValidate onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-            <ErrorBox message={error} />
+            <ErrorBox message={error ? t(`errors.emails.${error}`, { defaultValue: String(error) }) : null} />
 
             <PrimaryTextInput
                 label={t("pages.admin.emails.form.name_label")}
                 name="templateName"
+                value={templateName}
+                onChange={(e) => setTemplateName(e.target.value)}
                 disabled={loading}
-                error={validationErrors.Name?.toString()}
+                error={nameError}
             />
 
             <PrimaryButton

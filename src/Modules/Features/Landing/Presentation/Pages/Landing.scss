@@ -103,9 +103,44 @@
 
         .cta-wrapper {
             margin-top: vars.$space-6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: vars.$space-3;
 
             .atom-button {
                 min-width: min(100%, 21rem);
+            }
+        }
+
+        .landing-hero-secondary-link {
+            font-family: fonts.$font-primary;
+            font-size: fonts.$font-size-sm;
+            font-weight: fonts.$font-weight-semibold;
+            color: vars.$color-primary-dark;
+            text-decoration: none;
+            transition: color vars.$transition-fast;
+
+            &:hover {
+                color: vars.$color-primary;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+        }
+
+        .landing-hero-trust {
+            margin-top: vars.$space-4;
+            margin-bottom: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            font-size: fonts.$font-size-xs;
+            color: vars.$color-dark-muted;
+
+            svg {
+                color: vars.$color-success;
+                flex-shrink: 0;
             }
         }
 
@@ -460,22 +495,126 @@
             }
         }
     }
+    // ── Oferta y Precio Visible ──────────────────────────────────
+    .landing-offer-section {
+        padding-block: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    .landing-offer-card {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: clamp(1.75rem, 4vw, 2.75rem);
+        border-radius: 28px;
+        background:
+            radial-gradient(circle at top right, rgba(vars.$color-secondary-light, 0.44), transparent 52%),
+            linear-gradient(180deg, rgba(vars.$color-primary-light, 0.12), vars.$color-surface 42%);
+        border: 1px solid rgba(vars.$color-primary, 0.18);
+        box-shadow: vars.$shadow-xl;
+
+        &__header {
+            text-align: center;
+            margin-bottom: vars.$space-6;
+
+            h2 {
+                font-family: fonts.$font-display;
+                font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+                color: vars.$color-dark;
+                margin-bottom: vars.$space-3;
+            }
+        }
+
+        &__price {
+            margin: 0;
+            display: inline-flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.4rem;
+            color: vars.$color-dark-muted;
+            font-size: fonts.$font-size-sm;
+
+            strong {
+                font-family: fonts.$font-display;
+                font-size: clamp(2.4rem, 5vw, 3.1rem);
+                color: vars.$color-dark;
+                line-height: 1;
+            }
+        }
+
+        &__list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 vars.$space-6;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: vars.$space-3 vars.$space-5;
+
+            li {
+                display: flex;
+                align-items: flex-start;
+                gap: 0.6rem;
+                font-size: fonts.$font-size-sm;
+                line-height: 1.5;
+                color: vars.$color-dark;
+
+                svg {
+                    color: vars.$color-primary-dark;
+                    flex-shrink: 0;
+                    margin-top: 0.15rem;
+                }
+            }
+        }
+
+        &__cta {
+            max-width: 24rem;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        &__guarantee {
+            margin: vars.$space-3 0 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            font-size: fonts.$font-size-xs;
+            color: vars.$color-dark-muted;
+
+            svg {
+                color: vars.$color-success;
+            }
+        }
+    }
+
+    // ── Barra Sticky Móvil ───────────────────────────────────────
+    .landing-mobile-sticky-cta {
+        display: none;
+    }
 }
 
 @media (max-width: 991px) {
     .landing-page {
         .landing {
             padding-top: calc(vars.$navbar-height-mobile + vars.$space-6);
-            min-height: 92vh;
+            min-height: auto;
         }
     }
 }
 
 @media (max-width: 768px) {
     .landing-page {
+        padding-bottom: 5.25rem;
+
         .landing {
             .landing-inner {
                 border-radius: 24px;
+                padding: 1.75rem 1.25rem;
+            }
+
+            .landing-hero-pill {
+                font-size: 0.68rem;
+                letter-spacing: 0.08em;
+                padding: 0.35rem 0.85rem;
             }
 
             .landing-hero-pillars__dot {
@@ -487,6 +626,11 @@
             }
         }
 
+        .landing-body {
+            padding-top: 2.25rem;
+            padding-bottom: 2.25rem;
+        }
+
         .landing-copy__cta .atom-button,
         .landing .cta-wrapper .atom-button,
         .landing-attention-band .landing-band-cta .atom-button,
@@ -496,6 +640,47 @@
 
         .landing-attention-band .landing-pullquote {
             padding: vars.$space-5;
+        }
+
+        .landing-mobile-sticky-cta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: vars.$space-3;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 180;
+            padding: 0.75rem 1rem;
+            background: rgba(vars.$color-surface, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(vars.$color-primary, 0.16);
+            box-shadow: 0 -6px 24px rgba(vars.$color-dark, 0.08);
+
+            &__info {
+                display: flex;
+                flex-direction: column;
+                line-height: 1.25;
+
+                strong {
+                    font-size: 0.92rem;
+                    color: vars.$color-dark;
+                }
+
+                span {
+                    font-size: 0.74rem;
+                    color: vars.$color-dark-muted;
+                }
+            }
+
+            .atom-button {
+                padding: 0.6rem 1.05rem;
+                font-size: 0.88rem;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
         }
     }
 }

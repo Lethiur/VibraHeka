@@ -53,6 +53,8 @@
         padding: vars.$space-6;
         font-size: fonts.$font-size-md;
         color: vars.$color-dark-muted;
+        max-height: calc(100dvh - 11rem);
+        overflow-y: auto;
     }
 
     .modal-footer {

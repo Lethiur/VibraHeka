@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import ToggleSubscriptionPlanStatusContext from "@subscriptionPlans/Admin/Presentation/Context/ToggleSubscriptionPlanStatusContext";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
+import { SubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/SubscriptionPlanEntity";
 import { SUBSCRIPTION_PLANS_QUERY_KEY } from "@subscriptionPlans/Admin/Presentation/Hooks/UseGetSubscriptionPlans";
 
 export default function UseToggleSubscriptionPlanStatus() {
@@ -21,7 +22,9 @@ export default function UseToggleSubscriptionPlanStatus() {
         try {
             const result = await UseCase.Execute(id, activate);
             if (result.isOk()) {
-                await queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_PLANS_QUERY_KEY });
+                queryClient.setQueryData<SubscriptionPlanEntity[]>(SUBSCRIPTION_PLANS_QUERY_KEY, (prev) =>
+                    (prev ?? []).map((p) => (p.SubscriptionPlanID === id ? { ...p, IsActive: activate } : p))
+                );
                 return { ok: true };
             }
             setError(result.error);

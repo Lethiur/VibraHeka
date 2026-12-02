@@ -53,11 +53,23 @@ export default function useLoginUser() {
         }
     );
 
+    const clearFieldError = (field: keyof LoginCommand) => {
+        setFormErrors((prev) => {
+            if (!prev[field]) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+    };
+
+    const error = (mutation.error as unknown) instanceof InvalidEntityError ? null : mutation.error;
+
     return {
         loading: mutation.loading,
-        error: mutation.error,
+        error,
         success: mutation.success,
         formErrors,
+        clearFieldError,
         loginUser: mutation.execute
     };
 }

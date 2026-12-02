@@ -28,7 +28,10 @@ export function useRegisterUser() {
 
     const mutation = GenericUseMutation<RegistrationResult, AuthErrorCodes, RegistrationCommand>(
         ["register-user"],
-        useCase.execute,
+        (data: RegistrationCommand) => {
+            setErrors({});
+            return useCase.execute(data);
+        },
         {
             onSuccess: () => {
                 setErrors({});
@@ -42,10 +45,22 @@ export function useRegisterUser() {
         }
     );
 
+    const clearFieldError = (field: keyof RegistrationCommand) => {
+        setErrors((prev) => {
+            if (!prev[field]) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+    };
+
+    const error = (mutation.error as unknown) instanceof InvalidEntityError ? null : mutation.error;
+
     return {
         data: mutation.data,
-        error: mutation.error,
+        error,
         fromErrors: errors,
+        clearFieldError,
         loading: mutation.loading,
         success: mutation.success,
         registerUser: mutation.execute,

@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import ToggleRecordingStatusContext from "@recordings/Admin/Presentation/Context/ToggleRecordingStatusContext";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
 import { RECORDINGS_QUERY_KEY } from "@recordings/Admin/Presentation/Hooks/UseGetRecordings";
 
 export default function UseToggleRecordingStatus() {
@@ -18,7 +19,9 @@ export default function UseToggleRecordingStatus() {
         try {
             const result = await UseCase.Execute(id, activate);
             if (result.isOk()) {
-                await queryClient.invalidateQueries({ queryKey: RECORDINGS_QUERY_KEY });
+                queryClient.setQueryData<RecordingEntity[]>(RECORDINGS_QUERY_KEY, (prev) =>
+                    (prev ?? []).map((r) => (r.Id === id ? { ...r, IsActive: activate } : r))
+                );
                 return true;
             }
             setError(result.error);

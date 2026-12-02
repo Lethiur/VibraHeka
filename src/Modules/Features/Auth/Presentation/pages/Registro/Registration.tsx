@@ -34,7 +34,7 @@ export default function Registration(): JSX.Element {
 
     // Hooks
     const {t} = useTranslation();
-    const {registerUser, error, loading, fromErrors} = useRegisterUser();
+    const {registerUser, error, loading, fromErrors, clearFieldError} = useRegisterUser();
     const localStorage: LocalStorageService = useLocalStorage();
     const navigate: NavigateFunction = useNavigate();
 
@@ -72,7 +72,7 @@ export default function Registration(): JSX.Element {
 
     return (
         <AuthLayout title={t('pages.register.title')} subtitle={t('pages.register.description')}>
-            <ErrorBox message={error}/>
+            <ErrorBox message={error ? t(`errors.auth.${error}`, {defaultValue: String(error)}) : null}/>
 
             <form onSubmit={handleSubmit} noValidate>
                 <div className="auth-form__section">
@@ -83,6 +83,7 @@ export default function Registration(): JSX.Element {
                         type="email"
                         required
                         disabled={loading}
+                        onChange={() => clearFieldError('email')}
                         error={fromErrors.email ? t(`errors.auth.${fromErrors.email}`, {defaultValue: fromErrors.email.toString()}) : undefined}
                     />
                 </div>
@@ -95,6 +96,7 @@ export default function Registration(): JSX.Element {
                                 name="firstName"
                                 required
                                 disabled={loading}
+                                onChange={() => clearFieldError('firstName')}
                                 error={fromErrors.firstName ? t(`errors.auth.${fromErrors.firstName}`, {defaultValue: fromErrors.firstName.toString()}) : undefined}
                             />
                         </Col>
@@ -106,9 +108,13 @@ export default function Registration(): JSX.Element {
                         label={t("pages.register.form.password_label")}
                         name="password"
                         type="password"
+                        showPasswordToggle={true}
                         required
                         value={password}
-                        onChange={(event) => setPassword(event.target.value)}
+                        onChange={(event) => {
+                            setPassword(event.target.value);
+                            clearFieldError('password');
+                        }}
                         disabled={loading}
                         error={fromErrors.password ? t(`errors.auth.${fromErrors.password}`, {defaultValue: fromErrors.password.toString()}) : undefined}
                     />

@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import ToggleEventStatusContext from "@events/Admin/Presentation/Context/ToggleEventStatusContext";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
+import { EventEntity } from "@events/Domain/Entities/EventEntity";
 import { EVENTS_QUERY_KEY } from "@events/Admin/Presentation/Hooks/UseGetEvents";
 
 export default function UseToggleEventStatus() {
@@ -18,7 +19,9 @@ export default function UseToggleEventStatus() {
         try {
             const result = await UseCase.Execute(id, activate);
             if (result.isOk()) {
-                await queryClient.invalidateQueries({ queryKey: EVENTS_QUERY_KEY });
+                queryClient.setQueryData<EventEntity[]>(EVENTS_QUERY_KEY, (prev) =>
+                    (prev ?? []).map((e) => (e.EventID === id ? { ...e, IsActive: activate } : e))
+                );
                 return true;
             }
             setError(result.error);

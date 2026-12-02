@@ -21,7 +21,7 @@ import EmailTemplatesTable
  */
 export default function TemplateManagement(): JSX.Element {
 
-    const { templates, loading: templatesLoading, error, GetTemplates } = UseGetEmailTemplates();
+    const { templates, loading: templatesLoading, error, GetTemplates, addTemplateInMemory } = UseGetEmailTemplates();
     const { ChangeContent, loading: changeContentLoading, error: changeContentError } = UseChangeTemplateContent();
     const { AddAttachmentToTemplate, loading: addAttachmentLoading, error: addAttachmentError } = UseAddAttachmentToTemplate();
     const { ShowNotification } = UseToast();
@@ -64,15 +64,20 @@ export default function TemplateManagement(): JSX.Element {
         );
     };
 
-    const onTemplateSaved = useCallback((templateID: string) => {
-        console.log("Template created with ID: ", templateID);
+    const onTemplateSaved = useCallback((templateID: string, templateName: string) => {
+        const now = new Date().toISOString();
+        addTemplateInMemory({
+            ID: templateID,
+            Name: templateName || "Nueva plantilla",
+            Created: now,
+            LastModified: now,
+        });
         ShowNotification(
             t("pages.admin.emails.messages.created_title"),
             t("pages.admin.emails.messages.created_content"),
             NotificationVariant.Success
         );
-        GetTemplates();
-    }, [GetTemplates, ShowNotification, t]);
+    }, [addTemplateInMemory, ShowNotification, t]);
 
     const onAddAttachment = async (attachment: File): Promise<string> => {
         try {
@@ -105,13 +110,13 @@ export default function TemplateManagement(): JSX.Element {
                 <div>
                     <h1 className="mb-2">{t("pages.admin.emails.title")}</h1>
                     <p className="mb-0">
-                        Administra tus plantillas y mant�n un tono consistente en cada email transaccional.
+                        Administra tus plantillas y mantén un tono consistente en cada email transaccional.
                     </p>
                 </div>
 
                 <div className="template-management-page__status mt-3 mt-md-0">
-                    <Badge bg={isBusy ? "secondary" : "success"}>
-                        {isBusy ? t("pages.admin.emails.loading") : "Actualizado"}
+                    <Badge bg={isBusy ? "secondary" : error ? "danger" : "success"}>
+                        {isBusy ? t("pages.admin.emails.loading") : error ? "Error al cargar" : "Actualizado"}
                     </Badge>
                     <span>{t("pages.admin.emails.count_text", { count: templates.length })}</span>
                 </div>

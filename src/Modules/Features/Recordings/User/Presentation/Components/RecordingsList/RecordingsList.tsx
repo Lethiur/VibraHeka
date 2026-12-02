@@ -3,7 +3,7 @@ import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
 import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
 import RecordingCard from "../RecordingCard/RecordingCard";
 import { Row, Col } from "react-bootstrap";
-import { Compass, Film, GraduationCap, Sparkles } from "lucide-react";
+import { Compass, Film, GraduationCap, Search, Sparkles, X } from "lucide-react";
 import "./RecordingsList.scss";
 
 interface RecordingsListProps {
@@ -40,16 +40,27 @@ const RecordingsList: React.FC<RecordingsListProps> = ({
     isSubscribeLoading = false,
 }) => {
     const [selectedType, setSelectedType] = useState<number | "all">("all");
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const filteredRecordings = useMemo(() => {
+        const query = searchQuery.trim().toLowerCase();
+        if (!query) return recordings;
+        return recordings.filter(
+            (r) =>
+                r.Name.toLowerCase().includes(query) ||
+                r.Description.toLowerCase().includes(query)
+        );
+    }, [recordings, searchQuery]);
 
     const groupedRecordings = useMemo(() => {
         const groups: Record<number, RecordingEntity[]> = {};
-        recordings.forEach((recording) => {
+        filteredRecordings.forEach((recording) => {
             const key = typeof recording.Type === "string" ? parseInt(recording.Type, 10) : recording.Type;
             if (!groups[key]) groups[key] = [];
             groups[key].push(recording);
         });
         return groups;
-    }, [recordings]);
+    }, [filteredRecordings]);
 
     const groupEntries = useMemo(() => Object.entries(groupedRecordings), [groupedRecordings]);
 
@@ -76,37 +87,71 @@ const RecordingsList: React.FC<RecordingsListProps> = ({
 
     return (
         <div className="recordings-list">
-            {groupEntries.length > 1 && (
-                <div className="recordings-list__filters" role="tablist" aria-label="Filtrar grabaciones por categoría">
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected={selectedType === "all"}
-                        className={`recordings-list__filter-pill ${selectedType === "all" ? "is-active" : ""}`}
-                        onClick={() => setSelectedType("all")}
-                    >
-                        <span>Todas</span>
-                        <span className="recordings-list__filter-count">{recordings.length}</span>
-                    </button>
-                    {groupEntries.map(([type, items]) => {
-                        const typeNum = Number(type);
-                        const meta = getTypeMeta(typeNum);
-                        const isActive = selectedType === typeNum;
-                        return (
-                            <button
-                                key={type}
-                                type="button"
-                                role="tab"
-                                aria-selected={isActive}
-                                className={`recordings-list__filter-pill ${isActive ? "is-active" : ""}`}
-                                onClick={() => setSelectedType(typeNum)}
-                            >
-                                {meta.icon}
-                                <span>{meta.label}</span>
-                                <span className="recordings-list__filter-count">{items.length}</span>
-                            </button>
-                        );
-                    })}
+            <div className="recordings-list__toolbar">
+                <div className="recordings-list__search">
+                    <Search size={17} className="recordings-list__search-icon" aria-hidden="true" />
+                    <input
+                        type="search"
+                        className="recordings-list__search-input"
+                        placeholder="Buscar grabaciones por título o temática..."
+                        aria-label="Buscar grabaciones"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                    {searchQuery && (
+                        <button
+                            type="button"
+                            className="recordings-list__search-clear"
+                            aria-label="Limpiar búsqueda"
+                            onClick={() => setSearchQuery("")}
+                        >
+                            <X size={15} />
+                        </button>
+                    )}
+                </div>
+
+                {groupEntries.length > 1 && (
+                    <div className="recordings-list__filters" role="tablist" aria-label="Filtrar grabaciones por categoría">
+                        <button
+                            type="button"
+                            role="tab"
+                            aria-selected={selectedType === "all"}
+                            className={`recordings-list__filter-pill ${selectedType === "all" ? "is-active" : ""}`}
+                            onClick={() => setSelectedType("all")}
+                        >
+                            <span>Todas</span>
+                            <span className="recordings-list__filter-count">{filteredRecordings.length}</span>
+                        </button>
+                        {groupEntries.map(([type, items]) => {
+                            const typeNum = Number(type);
+                            const meta = getTypeMeta(typeNum);
+                            const isActive = selectedType === typeNum;
+                            return (
+                                <button
+                                    key={type}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isActive}
+                                    className={`recordings-list__filter-pill ${isActive ? "is-active" : ""}`}
+                                    onClick={() => setSelectedType(typeNum)}
+                                >
+                                    {meta.icon}
+                                    <span>{meta.label}</span>
+                                    <span className="recordings-list__filter-count">{items.length}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+
+            {visibleEntries.length === 0 && (
+                <div className="recordings-list__empty">
+                    <div className="recordings-list__empty-icon">
+                        <Search size={26} />
+                    </div>
+                    <h3>No encontramos coincidencias</h3>
+                    <p>Prueba con otra palabra clave o limpia el filtro de búsqueda.</p>
                 </div>
             )}
 

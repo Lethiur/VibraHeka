@@ -8,7 +8,7 @@ export default function UseGetSubscriptionPanel() {
 
     const mutation = GenericUseMutation<string, string>(
         ["subscription-panel"],
-        getSubscriptionPanelUseCase.Execute
+        () => getSubscriptionPanelUseCase.Execute()
     );
 
     return {

@@ -82,7 +82,8 @@ export default function PrimaryTextInput({
                             variant="outline-secondary"
                             onClick={() => setIsPasswordVisible((visible) => !visible)}
                             disabled={disabled}
-                            aria-label={isPasswordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
+                            aria-label={isPasswordVisible ? "Ocultar clave" : "Ver clave"}
+                            title={isPasswordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
                         >
                             {isPasswordVisible ? <EyeOff size={17} /> : <Eye size={17} />}
                         </Button>

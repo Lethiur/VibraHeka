@@ -128,6 +128,11 @@
     margin-top: vars.$space-6;
     padding-top: vars.$space-5;
     border-top: 1px solid vars.$color-gray-200;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 0.35rem;
     text-align: center;
     font-size: fonts.$font-size-sm;
     color: vars.$color-dark-muted;

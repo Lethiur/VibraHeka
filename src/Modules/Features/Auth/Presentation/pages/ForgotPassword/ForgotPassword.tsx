@@ -21,7 +21,7 @@ export default function ForgotPassword(): JSX.Element {
 
     // Hooks
     const { t } = useTranslation();
-    const { forgotPassword, formErrors, error, loading, success } = useForgotPassword();
+    const { forgotPassword, formErrors, clearFieldError, error, loading, success } = useForgotPassword();
 
     /**
      * Handles the form submission event by preventing the default behavior,
@@ -44,7 +44,7 @@ export default function ForgotPassword(): JSX.Element {
             <div className="auth-form__status-icon" aria-hidden="true">
                 <KeyRound size={24} />
             </div>
-            <ErrorBox message={error ? t(`errors.auth.${error}`) : null} variant="danger" />
+            <ErrorBox message={error ? t(`errors.auth.${error}`, { defaultValue: String(error) }) : null} variant="danger" />
             <ErrorBox message={success ? t("pages.forgot_password.form.success_message") : null} variant="success" />
 
             <form onSubmit={handleSubmit} noValidate>
@@ -53,6 +53,7 @@ export default function ForgotPassword(): JSX.Element {
                     name="email"
                     type="email"
                     disabled={loading}
+                    onChange={() => clearFieldError("Email")}
                     helpText={t("pages.forgot_password.form.email_help")}
                     error={formErrors.Email ? t(`errors.auth.${formErrors.Email}`) : undefined}
                 />

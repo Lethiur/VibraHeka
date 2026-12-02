@@ -11,6 +11,7 @@ import { EventsApplicationErrors } from "@events/Admin/Application/Errors/Events
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
 import { SubscriptionPlansApplicationErrors } from "@subscriptionPlans/Admin/Application/Errors/SubscriptionPlansApplicationErrors";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
+import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
 
 export const es = {
     translation: {
@@ -19,7 +20,7 @@ export const es = {
                 [AuthErrorCodes.USER_ALREADY_EXISTS]: "El usuario o email ya existe en el sistema.",
                 [AuthErrorCodes.INVALID_PASSWORD]: "La contraseña proporcionada no es válida.",
                 [AuthErrorCodes.INVALID_FORM]: "Los datos del formulario son inválidos.",
-                [AuthErrorCodes.USER_NOT_FOUND]: "Usuario no encontrado.",
+                [AuthErrorCodes.USER_NOT_FOUND]: "Correo electrónico o contraseña incorrectos.",
                 [AuthErrorCodes.INVALID_VERIFICATION_CODE]: "El código de verificación es inválido.",
                 [AuthErrorCodes.WRONG_VERIFICATION_CODE]: "El código de verificación es incorrecto.",
                 [AuthErrorCodes.INVALID_EMAIL]: "El formato del correo electrónico es inválido.",
@@ -81,15 +82,23 @@ export const es = {
                 [RecordingsApplicationErrors.PRICE_REQUIRED]: "El precio debe ser mayor a 0",
                 [RecordingsApplicationErrors.CURRENCY_REQUIRED]: "Selecciona una moneda válida",
             },
-            // catalog: {
-            //     [CatalogErrors.UNAUTHORIZED]: "No tienes permisos para acceder al catálogo.",
-            //     [CatalogErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
-            //     [CatalogErrors.NOT_FOUND]: "El producto no fue encontrado.",
-            //     [CatalogErrors.FETCH_FAILED]: "No se pudo cargar la información del producto.",
-            //     [CatalogErrors.CREATE_PRICE_FAILED]: "No se pudo crear el precio.",
-            //     [CatalogErrors.TOGGLE_FAILED]: "No se pudo cambiar el estado del precio.",
-            //     [CatalogErrors.GENERAL_ERROR]: "Ha ocurrido un error inesperado."
-            // },
+            catalog: {
+                [CatalogErrors.UNAUTHORIZED]: "No tienes permisos para acceder al catálogo.",
+                [CatalogErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
+                [CatalogErrors.NOT_FOUND]: "El producto no fue encontrado.",
+                [CatalogErrors.FETCH_FAILED]: "No se pudo cargar la información del producto.",
+                [CatalogErrors.CREATE_PRICE_FAILED]: "No se pudo crear el precio.",
+                [CatalogErrors.TOGGLE_FAILED]: "No se pudo cambiar el estado del precio.",
+                [CatalogErrors.GENERAL_ERROR]: "Ha ocurrido un error inesperado."
+            },
+            emails: {
+                INVALID_TEMPLATE_NAME: "El nombre de la plantilla es obligatorio.",
+                TEMPLATE_NOT_FOUND: "La plantilla no fue encontrada.",
+                GENERAL_ERROR: "Ha ocurrido un error inesperado al gestionar la plantilla."
+            },
+            therapists: {
+                GENERAL_ERROR: "No se pudo crear el terapeuta. Revisa los datos e inténtalo de nuevo."
+            },
             events: {
                 [EventsErrors.UNAUTHORIZED]: "No tienes permisos para gestionar eventos.",
                 [EventsErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
@@ -149,7 +158,7 @@ export const es = {
             disclaimers: {
                 account_required: {
                     title: "Tu espacio personal te espera",
-                    text: "Crea tu cuenta gratuita en menos de un minuto para acceder a las actividades, grabaciones y formar parte de la comunidad VibraHeka.",
+                    text: "Crea tu cuenta gratuita en menos de un minuto para explorar la plataforma y activar tus 14 días de prueba gratis de la membresía (después 22€/mes, sin permanencia).",
                     cta_register: "Crear cuenta gratis",
                     cta_login: "Iniciar sesión"
                 },
@@ -168,7 +177,7 @@ export const es = {
 
         pages: {
             activities: {
-                account_required_note: "Las sesiones en vivo son exclusivas para nuestra comunidad. Regístrate gratis para descubrir todo lo que incluye."
+                account_required_note: "Las sesiones en vivo están incluidas en la membresía (14 días de prueba gratis, después 22€/mes). Crea tu cuenta para empezar."
             },
             recordings: {
                 card: {
@@ -262,7 +271,7 @@ export const es = {
                 },
             },
             admin: {
-                title: "Panel de administracion",
+                title: "Panel de administración",
                 nav: {
                     dashboard: "Dashboard",
                     therapists: "Terapeutas",
@@ -296,7 +305,7 @@ export const es = {
                     },
                     form: {
                         create_title: "Crear plantilla",
-                        name_label: "Nombre de usuario",
+                        name_label: "Nombre de plantilla",
                         submit_button: "Crear plantilla"
                     }
                 },
@@ -567,7 +576,7 @@ export const es = {
                         middle_name_label: "Primer apellido",
                         last_name_label: "Segundo apellido",
                         email_label: "Email",
-                        phone_label: "Telefono",
+                        phone_label: "Teléfono",
                         password_label: "Contraseña",
                         timezone_label: "Zona horaria",
                         submit_button: "Crear Terapeuta",

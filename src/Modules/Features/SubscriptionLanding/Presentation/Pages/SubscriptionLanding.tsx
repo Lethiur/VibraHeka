@@ -75,13 +75,19 @@ export default function SubscriptionLanding() {
                     subtitle="Cuando vivir en tensión se vuelve normal, acabamos creyendo que siempre hemos sido así."
                     image={heroCalmPause}
                     imageAlt="Momento de calma y respiración junto a la ventana"
-                    imageBadge="Tu pausa semanal"
+                    imageBadge="14 días gratis · 22€/mes"
                     highlights={[
-                        { icon: <Wind />, label: "2 encuentros por semana" },
+                        { icon: <Wind />, label: "Encuentros semanales en vivo" },
                         { icon: <Users />, label: "Comunidad cercana" },
-                        { icon: <ShieldCheck />, label: "Sin permanencia" },
+                        { icon: <ShieldCheck />, label: "14 días gratis · Sin permanencia" },
                     ]}
-                />
+                >
+                    <PrimaryButton
+                        label="Empezar prueba de 14 días gratis"
+                        variant="primary"
+                        onClick={() => navigate("/subscripcion/como-funciona")}
+                    />
+                </PageHero>
 
                 {/* ── Composición editorial en 2 columnas ───────────────── */}
                 <section className="subscription-landing__editorial-grid">

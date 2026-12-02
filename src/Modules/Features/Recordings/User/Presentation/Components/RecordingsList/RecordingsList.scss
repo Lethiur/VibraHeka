@@ -4,7 +4,68 @@
 .recordings-list {
     display: flex;
     flex-direction: column;
-    gap: vars.$space-10;
+    gap: vars.$space-8;
+
+    &__toolbar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: vars.$space-4;
+    }
+
+    &__search {
+        position: relative;
+        width: 100%;
+        max-width: 32rem;
+    }
+
+    &__search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: vars.$color-dark-muted;
+        pointer-events: none;
+    }
+
+    &__search-input {
+        width: 100%;
+        padding: 0.72rem 2.5rem 0.72rem 2.75rem;
+        border-radius: vars.$radius-full;
+        border: 1px solid rgba(vars.$color-primary, 0.2);
+        background: vars.$color-surface;
+        color: vars.$color-dark;
+        font-family: fonts.$font-primary;
+        font-size: fonts.$font-size-sm;
+        box-shadow: vars.$shadow-sm;
+        transition: border-color vars.$transition-fast, box-shadow vars.$transition-fast;
+
+        &:focus {
+            outline: none;
+            border-color: vars.$color-primary;
+            box-shadow: 0 0 0 3px vars.$color-primary-alpha;
+        }
+    }
+
+    &__search-clear {
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 26px;
+        height: 26px;
+        border: none;
+        border-radius: vars.$radius-full;
+        background: rgba(vars.$color-primary, 0.1);
+        color: vars.$color-primary-dark;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+
+        &:hover {
+            background: rgba(vars.$color-primary, 0.18);
+        }
+    }
 
     &__filters {
         display: flex;

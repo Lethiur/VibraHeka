@@ -51,6 +51,18 @@
     border: 3px solid vars.$color-surface;
     box-shadow: vars.$shadow-md;
     background-color: vars.$color-primary-light;
+
+    &--initials {
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, vars.$color-primary, vars.$color-primary-dark);
+        color: vars.$color-on-primary;
+        font-family: fonts.$font-display;
+        font-size: 1.75rem;
+        font-weight: fonts.$font-weight-semibold;
+        letter-spacing: 0.04em;
+        user-select: none;
+    }
 }
 
 .user-details {

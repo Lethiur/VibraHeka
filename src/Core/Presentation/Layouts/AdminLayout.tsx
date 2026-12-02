@@ -63,6 +63,24 @@ export default function AdminLayout() {
                 </Container>
             </Navbar>
 
+            <nav className="d-md-none admin-layout__mobile-nav" aria-label="Navegación de administración">
+                <NavLink to="/admin/dashboard" end className="admin-layout__mobile-pill">
+                    🏠 {t("pages.admin.nav.dashboard")}
+                </NavLink>
+                {adminNavGroups.flatMap((group) =>
+                    group.items.map((item) => (
+                        <NavLink
+                            key={item.to}
+                            to={item.to}
+                            end={item.end}
+                            className="admin-layout__mobile-pill"
+                        >
+                            {item.emoji} {t(item.labelKey)}
+                        </NavLink>
+                    ))
+                )}
+            </nav>
+
             <Container fluid className="admin-layout__content">
                 <Row className="g-0 h-100">
                     <Col md={3} lg={2} className="d-none d-md-block admin-layout__sidebar">

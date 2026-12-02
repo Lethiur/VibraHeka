@@ -19,6 +19,8 @@ import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/Pri
 import PageHero from "@core/Presentation/Components/molecules/PageHero/PageHero";
 import SectionHeader from "@core/Presentation/Components/atoms/SectionHeader/SectionHeader";
 import BotanicalDivider from "@core/Presentation/Components/atoms/BotanicalDivider/BotanicalDivider";
+import TestimonialsSection from "@core/Presentation/Components/organisms/TestimonialsSection/TestimonialsSection";
+import FaqSection from "@core/Presentation/Components/organisms/FaqSection/FaqSection";
 import { isAuthenticatedAtom } from "@core/Presentation/Storage/AuthAtom.ts";
 import { SubscriptionStatus } from "@users/Domain/Enums/SubscriptionStatus";
 import UseSubscribe from "@users/Presentation/Hooks/UseSubscribe";
@@ -86,6 +88,10 @@ export default function SubscriptionLandingHowItWorks() {
         subscribe();
     };
 
+    const hasActiveMembership =
+        isAuthenticated &&
+        (subscription?.isActive() || subscription?.SubscriptionStatus === SubscriptionStatus.TO_BE_CANCELLED);
+
     const isLoading = isProcessing || subscribeLoading || (isAuthenticated && subscriptionLoading);
 
     const features = [
@@ -106,7 +112,7 @@ export default function SubscriptionLandingHowItWorks() {
         {
             icon: <Video size={20} />,
             title: "Encuentros online en directo",
-            description: "Acceso en vivo a las clases de propuestas de los miércoles y a las revisiones de los martes.",
+            description: "Acceso en vivo a las meditaciones, clases y talleres programados cada semana (de jueves a sábado).",
         },
         {
             icon: <RefreshCcw size={20} />,
@@ -147,7 +153,7 @@ export default function SubscriptionLandingHowItWorks() {
                     imageAlt="Cuaderno de práctica, té herbal y lavanda en luz de mañana"
                     imageBadge="14 días gratis"
                     highlights={[
-                        { icon: <Video />, label: "Directos martes y miércoles" },
+                        { icon: <Video />, label: "Directos semanales (Jue–Sáb)" },
                         { icon: <RefreshCcw />, label: "Grabaciones incluidas" },
                         { icon: <CheckCircle2 />, label: "14 días de prueba gratuita" },
                     ]}
@@ -243,7 +249,13 @@ export default function SubscriptionLandingHowItWorks() {
 
                             <div className="subscription-landing__pricing-card-cta">
                                 <PrimaryButton
-                                    label={isLoading ? "Iniciando proceso seguro..." : "Empezar prueba gratuita"}
+                                    label={
+                                        isLoading
+                                            ? "Comprobando tu membresía..."
+                                            : hasActiveMembership
+                                                ? "Ya tienes tu membresía activa · Ir a Mi Perfil"
+                                                : "Empezar prueba gratuita"
+                                    }
                                     variant="primary"
                                     fullWidth
                                     onClick={handleSubscribeAction}
@@ -258,6 +270,9 @@ export default function SubscriptionLandingHowItWorks() {
                     </div>
                 </section>
             </Container>
+
+            <TestimonialsSection />
+            <FaqSection />
         </div>
     );
 }

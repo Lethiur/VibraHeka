@@ -9,7 +9,7 @@ export default function UseReactivateSubscription() {
 
     const mutation = GenericUseMutation<void, SubscriptionErrors>(
         ["subscription-panel"],
-        useCase.Execute
+        () => useCase.Execute()
     );
 
     return {

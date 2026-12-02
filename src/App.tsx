@@ -1,6 +1,8 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import VHNavbar from '@core/Presentation/Components/organisms/NavBar/Navbar'
 import Footer from '@core/Presentation/Components/organisms/Footer/Footer'
+import ErrorBoundary from '@core/Presentation/Components/organisms/ErrorBoundary/ErrorBoundary'
+import NotFoundPage from '@core/Presentation/Components/organisms/NotFoundPage/NotFoundPage'
 
 
 import { isAuthenticatedAtom } from "@core/Presentation/Storage/AuthAtom";
@@ -9,7 +11,7 @@ import { useLogout } from "@auth/Presentation/Hooks/useLogout";
 import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys";
 import { lazy, Suspense, useEffect } from 'react';
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
-import { UserRoles } from './Modules/Features/Auth/Domain/Enums/UserRoles';
+import { UserRoles } from '@auth/Domain/Enums/UserRoles.ts';
 const Registro = lazy(() => import('@auth/Presentation/pages/Registro/Registration.tsx'))
 const Login = lazy(() => import("@auth/Presentation/pages/Login/Login"))
 const ForgotPassword = lazy(() => import("@auth/Presentation/pages/ForgotPassword/ForgotPassword"))
@@ -73,9 +75,10 @@ function App() {
             {!hideNavbar && <VHNavbar isAuthenticated={isAuthenticated} onLogout={logout} role={getRole()} />}
 
             <div className="app-content">
-                <Suspense fallback={<AppLoader />}>
-                  
-                    <Routes>
+                <ErrorBoundary>
+                    <Suspense fallback={<AppLoader />}>
+
+                        <Routes>
                         <Route path="/" element={<LandingPage />} />
                         {
                             !isAuthenticated && (
@@ -103,6 +106,7 @@ function App() {
                             isAdmin() && (
                                 <>
                                     <Route path="/admin" element={<AdminLayout />}>
+                                        <Route index element={<Navigate to="/admin/dashboard" replace />} />
                                         <Route path="/admin/dashboard" element={<Dashboard />} />
                                         <Route path="/admin/therapists" element={<TherapistIndex />} />
                                         <Route path="/admin/emails" element={<Emails />} />
@@ -125,8 +129,10 @@ function App() {
                         <Route path="/subscripcion" element={<SubscriptionLanding />} />
                         <Route path="/subscripcion/como-funciona" element={<SubscriptionLandingHowItWorks />} />
                         <Route path="/grabaciones" element={<UserRecordingsPage />} />
+                        <Route path="*" element={<NotFoundPage />} />
                     </Routes>
-                </Suspense>
+                    </Suspense>
+                </ErrorBoundary>
             </div>
 
             {!hideNavbar && <Footer />}

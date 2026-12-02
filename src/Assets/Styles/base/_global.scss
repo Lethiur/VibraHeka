@@ -266,6 +266,17 @@ select {
     outline: none;
 }
 
+select.form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
 img {
     max-width: 100%;
     height: auto;

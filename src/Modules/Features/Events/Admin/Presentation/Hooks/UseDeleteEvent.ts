@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import DeleteEventContext from "@events/Admin/Presentation/Context/DeleteEventContext";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
+import { EventEntity } from "@events/Domain/Entities/EventEntity";
 import { EVENTS_QUERY_KEY } from "@events/Admin/Presentation/Hooks/UseGetEvents";
 
 export default function UseDeleteEvent() {
@@ -18,7 +19,9 @@ export default function UseDeleteEvent() {
         try {
             const result = await UseCase.Execute(id);
             if (result.isOk()) {
-                await queryClient.invalidateQueries({ queryKey: EVENTS_QUERY_KEY });
+                queryClient.setQueryData<EventEntity[]>(EVENTS_QUERY_KEY, (prev) =>
+                    (prev ?? []).filter((e) => e.EventID !== id)
+                );
                 return true;
             }
             setError(result.error);

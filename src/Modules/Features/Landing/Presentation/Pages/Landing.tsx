@@ -3,22 +3,21 @@ import Reveal from "@core/Presentation/Components/molecules/Reveal/Reveal";
 import SideImageBlock from "@core/Presentation/Components/organisms/SideImageBlock/SideImageBlock";
 import BotanicalDivider from "@core/Presentation/Components/atoms/BotanicalDivider/BotanicalDivider";
 import SectionHeader from "@core/Presentation/Components/atoms/SectionHeader/SectionHeader";
-import Logo from "@core/Presentation/Components/atoms/Logo/Logo";
+import TestimonialsSection from "@core/Presentation/Components/organisms/TestimonialsSection/TestimonialsSection";
+import FaqSection from "@core/Presentation/Components/organisms/FaqSection/FaqSection";
 import { Col, Container, Row } from "react-bootstrap";
-import { Compass, Feather, HeartHandshake, Sparkles, Waves, Wind } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { CheckCircle2, Compass, Feather, HeartHandshake, ShieldCheck, Sparkles, Waves, Wind } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import "./Landing.scss";
 
 import fotoPag1 from "../../../../../Assets/Images/foto pag 1.jpg";
-import calmBreath from "../../../../../Assets/Images/calm-breath.jpg";
 import mindBodyHarmony from "../../../../../Assets/Images/mind-body-harmony.jpg";
 import communityCircle from "../../../../../Assets/Images/community-circle.jpg";
-import innerPeaceNature from "../../../../../Assets/Images/inner-peace-nature.jpg";
 import fotoPag7 from "../../../../../Assets/Images/foto pag 7.jpg";
 
 export default function LandingPage() {
     const navigate = useNavigate();
-    const ctaTarget = "/subscripcion";
+    const offerTarget = "/subscripcion/como-funciona";
 
     const bodySignals = [
         {
@@ -46,6 +45,13 @@ export default function LandingPage() {
         "Acompañamiento profesional",
     ];
 
+    const offerBenefits = [
+        "Encuentros semanales en directo (jueves a sábado)",
+        "Biblioteca completa de grabaciones bajo demanda",
+        "Grupo privado de WhatsApp con comunidad y equipo",
+        "Sin permanencia: cancela en un clic desde tu perfil",
+    ];
+
     const differenceKeys = [
         "Método claro",
         "Apoyo real",
@@ -57,28 +63,33 @@ export default function LandingPage() {
             {/* ── Hero Santuario Luminoso ─────────────────────────────── */}
             <section className="landing position-relative d-flex align-items-center justify-content-center overflow-hidden text-center">
                 <Container className="landing-inner text-center">
-                    <div className="landing-hero-logo">
-                        <Logo alt="VibraHeka Logo" width={190} height={190} />
-                    </div>
-
-                    <span className="landing-hero-pill">Tu espacio de calma y equilibrio</span>
+                    <span className="landing-hero-pill">14 días de prueba gratis · Sin permanencia</span>
 
                     <h1 className="main-headline">
                         Tu <strong>refugio online</strong> para volver a sentir paz, enfoque y energía en tu vida diaria
                     </h1>
 
                     <p className="hero-subtitle mx-auto">
-                        Baja el ruido mental, recupera tu centro y avanza con apoyo real desde el primer día.
+                        Baja el ruido mental, recupera tu centro y avanza con sesiones en directo, grabaciones y una
+                        comunidad cercana desde el primer día.
                     </p>
 
                     <div className="cta-wrapper">
                         <PrimaryButton
                             trackId="landing-hero"
-                            label="Quiero unirme a VibraHeka"
+                            label="Empezar 14 días gratis"
                             variant="secondary"
-                            onClick={() => navigate(ctaTarget)}
+                            onClick={() => navigate(offerTarget)}
                         />
+                        <Link to="/subscripcion" className="landing-hero-secondary-link">
+                            Descubrir cómo trabajamos →
+                        </Link>
                     </div>
+
+                    <p className="landing-hero-trust">
+                        <ShieldCheck size={15} aria-hidden="true" />
+                        <span>Después 22€/mes · Cancela en 1 clic cuando quieras</span>
+                    </p>
 
                     <div className="landing-hero-pillars" aria-label="Pilares de VibraHeka">
                         <span><Sparkles size={15} /> Meditaciones guiadas</span>
@@ -101,16 +112,6 @@ export default function LandingPage() {
                                 title="Cuando sostienes demasiado por dentro, tu cuerpo termina gritándolo"
                                 subtitle="Lo que no expresas, se manifiesta"
                             />
-
-                            <Row className="justify-content-center text-center">
-                                <Col lg={8}>
-                                    <p className="landing-intro__lead">
-                                        El cuerpo empieza a hablar cuando llevas demasiado tiempo acumulando tensión,
-                                        preocupaciones o emociones que no han tenido espacio para salir. Y suele
-                                        hacerlo de formas muy concretas:
-                                    </p>
-                                </Col>
-                            </Row>
 
                             <Row className="g-3 g-md-4 justify-content-center my-2">
                                 {bodySignals.map((signal) => (
@@ -199,10 +200,10 @@ export default function LandingPage() {
                                 <Col lg={12}>
                                     <div className="landing-band-cta text-center">
                                         <PrimaryButton
-                                            label="Quiero empezar mi proceso"
+                                            label="Probar 14 días gratis"
                                             trackId="landing-transformacion-energia-bienestar"
                                             variant="secondary"
-                                            onClick={() => navigate(ctaTarget)}
+                                            onClick={() => navigate(offerTarget)}
                                         />
                                     </div>
                                 </Col>
@@ -211,32 +212,8 @@ export default function LandingPage() {
                     </Container>
                 </section>
 
-                {/* ── Sección 4: Bloques Editoriales Alternados ──────────── */}
+                {/* ── Sección 4: Práctica y Comunidad ───────────────────── */}
                 <Container className="px-3 px-sm-4">
-                    <Reveal>
-                        <SideImageBlock
-                            image={calmBreath}
-                            imageAlt="Respiración consciente y calma interior"
-                            imageLeft={false}
-                            contentVerticalAlign="center"
-                        >
-                            <div className="landing-copy">
-                                <span className="landing-kicker">Da el primer paso</span>
-                                <h2>VibraHeka es para ti si quieres tomar la iniciativa para mejorar tu salud</h2>
-                                <p className="section-subtitle">
-                                    Si quieres dejar de sobrevivir en automático y volver a sentirte bien
-                                </p>
-                                <p>
-                                    Si sientes que el estrés te supera, que tus emociones impactan tu cuerpo y que
-                                    necesitas recuperar calma con apoyo real, este espacio está pensado para ti.
-                                </p>
-                                <p className="section-emphasis mb-0">Empieza hoy, y nota la diferencia en ti.</p>
-                            </div>
-                        </SideImageBlock>
-                    </Reveal>
-
-                    <BotanicalDivider />
-
                     <Reveal>
                         <SideImageBlock
                             image={mindBodyHarmony}
@@ -255,10 +232,6 @@ export default function LandingPage() {
                                     menos estrés, mejor descanso, mayor claridad mental y una reconexión real con tu
                                     energía vital.
                                 </p>
-                                <p>
-                                    <strong>Tu bienestar</strong> no es suerte: se construye cada día con intención y
-                                    dirección.
-                                </p>
                                 <p className="section-emphasis mb-0">Cuando te ordenas por dentro, todo empieza a fluir.</p>
                             </div>
                         </SideImageBlock>
@@ -266,7 +239,6 @@ export default function LandingPage() {
 
                     <BotanicalDivider variant="subtle" />
 
-                    {/* ── Sección 5: Camino y Transformación ─────────────── */}
                     <Reveal>
                         <SideImageBlock
                             image={communityCircle}
@@ -279,50 +251,16 @@ export default function LandingPage() {
                                 <h2>Tu camino empieza aquí</h2>
                                 <p className="section-subtitle">Con un proceso claro, humano y sostenible</p>
                                 <p>
-                                    En VibraHeka te ofrecemos una comunidad de apoyo donde podrás participar en
-                                    multitud de actividades con el fin de hacerte más consciente de tus emociones y
-                                    sensaciones. Además no estarás solo, recibirás acompañamiento cuando lo necesites.
-                                    Todo esto para crear e integrar nuevos hábitos que se sostengan en el tiempo.
+                                    En VibraHeka te ofrecemos una comunidad de apoyo donde participarás en sesiones en
+                                    vivo, meditaciones y talleres para integrar nuevos hábitos que se sostengan en el
+                                    tiempo — sin caminar en solitario.
                                 </p>
-                                <p className="section-emphasis">Inicia tu camino hacia la calma.</p>
                                 <div className="landing-copy__cta">
                                     <PrimaryButton
                                         label="Quiero empezar hoy"
                                         trackId="landing-empezar-hoy"
                                         variant="secondary"
-                                        onClick={() => navigate(ctaTarget)}
-                                    />
-                                </div>
-                            </div>
-                        </SideImageBlock>
-                    </Reveal>
-
-                    <BotanicalDivider />
-
-                    <Reveal>
-                        <SideImageBlock
-                            image={innerPeaceNature}
-                            imageAlt="Serenidad, equilibrio emocional y paz en la naturaleza"
-                            imageLeft={true}
-                            contentVerticalAlign="center"
-                        >
-                            <div className="landing-copy">
-                                <span className="landing-kicker">Comunidad y calma</span>
-                                <h2>Transforma tus emociones</h2>
-                                <p className="section-subtitle">
-                                    Convierte el estrés en calma y la ansiedad en confianza y dirección
-                                </p>
-                                <p>
-                                    En <strong>VibraHeka</strong> no vas solo: compartes, practicas y avanzas
-                                    junto a personas que están en un camino similar al tuyo.
-                                </p>
-                                <p className="section-emphasis">La tranquilidad que buscas puede empezar hoy.</p>
-                                <div className="landing-copy__cta">
-                                    <PrimaryButton
-                                        label="Quiero formar parte de VibraHeka"
-                                        trackId="landing-formar-parte-vibraheka"
-                                        variant="secondary"
-                                        onClick={() => navigate(ctaTarget)}
+                                        onClick={() => navigate(offerTarget)}
                                     />
                                 </div>
                             </div>
@@ -330,7 +268,50 @@ export default function LandingPage() {
                     </Reveal>
                 </Container>
 
-                {/* ── Sección 6: Banda Diferenciadora ───────────────────── */}
+                {/* ── Testimonios Reales ─────────────────────────────────── */}
+                <TestimonialsSection />
+
+                {/* ── Oferta y Precio Visible ────────────────────────────── */}
+                <section className="landing-offer-section">
+                    <Container className="px-3 px-sm-4">
+                        <Reveal>
+                            <div className="landing-offer-card">
+                                <div className="landing-offer-card__header">
+                                    <span className="landing-kicker">Membresía VibraHeka</span>
+                                    <h2>Empieza hoy con 14 días totalmente gratis</h2>
+                                    <p className="landing-offer-card__price">
+                                        <strong>22€</strong>
+                                        <span>/mes tras los 14 días de prueba · Sin permanencia</span>
+                                    </p>
+                                </div>
+
+                                <ul className="landing-offer-card__list">
+                                    {offerBenefits.map((benefit) => (
+                                        <li key={benefit}>
+                                            <CheckCircle2 size={18} aria-hidden="true" />
+                                            <span>{benefit}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+
+                                <div className="landing-offer-card__cta">
+                                    <PrimaryButton
+                                        label="Empezar mis 14 días gratis"
+                                        trackId="landing-pricing-card"
+                                        variant="primary"
+                                        fullWidth
+                                        onClick={() => navigate(offerTarget)}
+                                    />
+                                    <p className="landing-offer-card__guarantee">
+                                        <ShieldCheck size={15} aria-hidden="true" /> Pago seguro con Stripe · Cancela en 1 clic
+                                    </p>
+                                </div>
+                            </div>
+                        </Reveal>
+                    </Container>
+                </section>
+
+                {/* ── Banda Diferenciadora ───────────────────────────────── */}
                 <section className="landing-difference-band">
                     <Container className="px-3 px-sm-4">
                         <Reveal>
@@ -353,14 +334,11 @@ export default function LandingPage() {
                                         </div>
                                     ))}
                                 </div>
-                                <p className="section-emphasis landing-difference__emphasis mb-0">
-                                    Método claro + apoyo real = resultados que se sienten.
-                                </p>
                                 <div className="landing-difference__cta mt-4 d-flex justify-content-center">
                                     <PrimaryButton
                                         label="Quiero vivir la experiencia"
                                         variant="secondary"
-                                        onClick={() => navigate(ctaTarget)}
+                                        onClick={() => navigate(offerTarget)}
                                     />
                                 </div>
                             </div>
@@ -368,7 +346,10 @@ export default function LandingPage() {
                     </Container>
                 </section>
 
-                {/* ── Sección 7: Cierre Sereno ──────────────────────────── */}
+                {/* ── Preguntas Frecuentes ───────────────────────────────── */}
+                <FaqSection />
+
+                {/* ── Cierre Sereno ──────────────────────────────────────── */}
                 <Container className="px-3 px-sm-4">
                     <Reveal>
                         <SideImageBlock
@@ -384,14 +365,14 @@ export default function LandingPage() {
                                     Respira, suelta y vuelve a ti con una comunidad que te sostiene
                                 </p>
                                 <p>
-                                    Si has llegado hasta aquí, este puede ser tu momento para empezar un cambio real.
+                                    Prueba VibraHeka durante 14 días gratis, participa en los directos y siente la
+                                    diferencia en tu propia piel.
                                 </p>
-                                <p className="section-emphasis">Da el primer paso. Tu bienestar te está esperando.</p>
                                 <div className="landing-copy__cta">
                                     <PrimaryButton
-                                        label="Entrar ahora en VibraHeka"
+                                        label="Empezar 14 días gratis"
                                         variant="secondary"
-                                        onClick={() => navigate(ctaTarget)}
+                                        onClick={() => navigate(offerTarget)}
                                     />
                                 </div>
                             </div>
@@ -399,6 +380,19 @@ export default function LandingPage() {
                     </Reveal>
                 </Container>
             </section>
+
+            {/* ── Barra Sticky Móvil ──────────────────────────────────── */}
+            <div className="landing-mobile-sticky-cta">
+                <div className="landing-mobile-sticky-cta__info">
+                    <strong>14 días gratis</strong>
+                    <span>Luego 22€/mes · Sin permanencia</span>
+                </div>
+                <PrimaryButton
+                    label="Probar gratis"
+                    variant="primary"
+                    onClick={() => navigate(offerTarget)}
+                />
+            </div>
         </div>
     );
 }

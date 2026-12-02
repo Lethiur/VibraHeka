@@ -34,7 +34,7 @@ export default function Login(): JSX.Element {
     const {t} = useTranslation();
     const localStorage: LocalStorageService = useLocalStorage();
     const navigate: NavigateFunction = useNavigate();
-    const {loading, error, formErrors, loginUser} = useLoginUser();
+    const {loading, error, formErrors, clearFieldError, loginUser} = useLoginUser();
 
     /**
      * Tracks user information for analytics purposes.
@@ -115,6 +115,7 @@ export default function Login(): JSX.Element {
                     name="email"
                     type="email"
                     disabled={loading}
+                    onChange={() => clearFieldError('email')}
                     helpText={t('pages.login.form.email_help')}
                     error={formErrors.email ? t(`errors.auth.${formErrors.email}`) : undefined}
                 />
@@ -124,6 +125,7 @@ export default function Login(): JSX.Element {
                     type="password"
                     showPasswordToggle={true}
                     disabled={loading}
+                    onChange={() => clearFieldError('password')}
                     helpText={t('pages.login.form.password_help')}
                     error={formErrors.password ? t(`errors.auth.${formErrors.password}`) : undefined}
                 />

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Col, Container, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { NotificationVariant } from "@core/Domain/Notifications/INotificationProvider";
@@ -9,31 +10,51 @@ import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
 import CreateSubscriptionPlanForm from "@subscriptionPlans/Admin/Presentation/Components/CreateSubscriptionPlanForm/CreateSubscriptionPlanForm";
 import SubscriptionPlanList from "@subscriptionPlans/Admin/Presentation/Components/SubscriptionPlanList/SubscriptionPlanList";
 import UseCreateSubscriptionPlan from "@subscriptionPlans/Admin/Presentation/Hooks/UseCreateSubscriptionPlan";
-import UseGetSubscriptionPlans from "@subscriptionPlans/Admin/Presentation/Hooks/UseGetSubscriptionPlans";
+import UseGetSubscriptionPlans, { SUBSCRIPTION_PLANS_QUERY_KEY } from "@subscriptionPlans/Admin/Presentation/Hooks/UseGetSubscriptionPlans";
 import UseToggleSubscriptionPlanStatus from "@subscriptionPlans/Admin/Presentation/Hooks/UseToggleSubscriptionPlanStatus";
 import { CreateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/CreateSubscriptionPlanEntity";
+import { SubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/SubscriptionPlanEntity";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
 import "./SubscriptionPlansPage.scss";
 
 export default function SubscriptionPlansPage() {
     const { t } = useTranslation();
     const { ShowNotification } = UseToast();
+    const queryClient = useQueryClient();
     const { CreateSubscriptionPlan, createdId, loading, error, validationErrors } = UseCreateSubscriptionPlan();
-    const { plans, loading: listLoading, error: listError, refetch } = UseGetSubscriptionPlans();
+    const { plans, loading: listLoading, error: listError } = UseGetSubscriptionPlans();
     const { ToggleStatus, loading: toggleLoading } = UseToggleSubscriptionPlanStatus();
     const [showFormModal, setShowFormModal] = useState(false);
     const [toggleConfirmation, setToggleConfirmation] = useState<{ id: string; activate: boolean } | null>(null);
+    const pendingPlanRef = useRef<CreateSubscriptionPlanEntity | null>(null);
 
     useEffect(() => {
         if (!createdId) return;
         setShowFormModal(false);
+        const submitted = pendingPlanRef.current;
+        if (submitted) {
+            const now = new Date().toISOString();
+            const newPlan: SubscriptionPlanEntity = {
+                SubscriptionPlanID: createdId,
+                Name: submitted.Name,
+                Description: submitted.Description,
+                IsActive: true,
+                IncludesFullCatalog: submitted.IncludesFullCatalog,
+                CreatedAt: now,
+                LastUpdatedAt: now,
+            };
+            queryClient.setQueryData<SubscriptionPlanEntity[]>(SUBSCRIPTION_PLANS_QUERY_KEY, (prev) => [
+                newPlan,
+                ...(prev ?? []).filter((p) => p.SubscriptionPlanID !== createdId),
+            ]);
+            pendingPlanRef.current = null;
+        }
         ShowNotification(
             t("pages.admin.subscription_plans.messages.success_title"),
             t("pages.admin.subscription_plans.messages.success_content"),
             NotificationVariant.Success
         );
-        refetch();
-    }, [createdId, ShowNotification, t]);
+    }, [createdId, queryClient, ShowNotification, t]);
 
     useEffect(() => {
         if (!error) return;
@@ -45,6 +66,7 @@ export default function SubscriptionPlansPage() {
     }, [error, ShowNotification, t]);
 
     const handleSubmit = async (data: CreateSubscriptionPlanEntity): Promise<void> => {
+        pendingPlanRef.current = data;
         await CreateSubscriptionPlan(data);
     };
 

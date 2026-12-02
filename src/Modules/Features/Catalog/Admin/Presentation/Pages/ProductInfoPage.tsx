@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { Col, Container, Row, Table } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { NotificationVariant } from "@core/Domain/Notifications/INotificationProvider";
@@ -9,12 +10,13 @@ import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
-import UseGetSellableItem from "@catalog/Admin/Presentation/Hooks/UseGetSellableItem";
+import UseGetSellableItem, { SELLABLE_ITEM_QUERY_KEY } from "@catalog/Admin/Presentation/Hooks/UseGetSellableItem";
 import UseCreatePrice from "@catalog/Admin/Presentation/Hooks/UseCreatePrice";
 import UseTogglePriceActive from "@catalog/Admin/Presentation/Hooks/UseTogglePriceActive";
 import { BillingInterval } from "@catalog/Domain/Enums/BillingInterval";
 import { PriceKind } from "@catalog/Domain/Enums/PriceKind";
 import { CreateSellableItemPriceEntity } from "@catalog/Domain/Entities/CreateSellableItemPriceEntity";
+import { SellableItemEntity } from "@catalog/Domain/Entities/SellableItemEntity";
 import "./ProductInfoPage.scss";
 
 export default function ProductInfoPage() {
@@ -22,12 +24,14 @@ export default function ProductInfoPage() {
   const { t } = useTranslation();
   const { ShowNotification } = UseToast();
 
-  const { item, loading, error, refetch } = UseGetSellableItem(refId);
+  const queryClient = useQueryClient();
+  const { item, loading, error } = UseGetSellableItem(refId);
   const { CreatePrice, loading: createLoading, error: createError } = UseCreatePrice();
   const { TogglePrice, loading: toggleLoading } = UseTogglePriceActive();
 
   const [showModal, setShowModal] = useState(false);
   const [amount, setAmount] = useState("");
+  const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [currency, setCurrency] = useState("EUR");
   const [kind, setKind] = useState<PriceKind>(PriceKind.OneTime);
   const [billingInterval, setBillingInterval] = useState<BillingInterval>(BillingInterval.Month);
@@ -36,13 +40,14 @@ export default function ProductInfoPage() {
     if (!createError) return;
     ShowNotification(
       t("pages.admin.catalog.messages.error_title"),
-      t(`errors.catalog.${createError}`),
+      t(`errors.catalog.${createError}`, { defaultValue: "No se pudo crear el precio." }),
       NotificationVariant.Error,
     );
   }, [createError, ShowNotification, t]);
 
   const resetForm = () => {
     setAmount("");
+    setAmountError(undefined);
     setCurrency("EUR");
     setKind(PriceKind.OneTime);
     setBillingInterval(BillingInterval.Month);
@@ -50,7 +55,11 @@ export default function ProductInfoPage() {
 
   const handleCreatePrice = async () => {
     const parsedAmount = parseFloat(amount);
-    if (isNaN(parsedAmount) || parsedAmount <= 0) return;
+    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+      setAmountError("El importe debe ser mayor a 0.");
+      return;
+    }
+    setAmountError(undefined);
 
     const data: CreateSellableItemPriceEntity = {
       ReferenceID: item?.SellableItemID ?? refId,
@@ -62,6 +71,13 @@ export default function ProductInfoPage() {
 
     const result = await CreatePrice(data);
     if (result) {
+      queryClient.setQueryData<SellableItemEntity | null>(SELLABLE_ITEM_QUERY_KEY(refId), (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          Prices: [...prev.Prices, result],
+        };
+      });
       setShowModal(false);
       resetForm();
       ShowNotification(
@@ -69,23 +85,31 @@ export default function ProductInfoPage() {
         t("pages.admin.catalog.messages.price_created"),
         NotificationVariant.Success,
       );
-      refetch();
     }
   };
 
   const handleToggle = async (priceId: string, productId: string) => {
     const success = await TogglePrice(priceId, productId);
     if (success) {
+      queryClient.setQueryData<SellableItemEntity | null>(SELLABLE_ITEM_QUERY_KEY(refId), (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          Prices: prev.Prices.map((p) => ({
+            ...p,
+            IsActive: p.SellableItemPriceID === priceId,
+          })),
+        };
+      });
       ShowNotification(
         t("pages.admin.catalog.messages.price_toggled"),
         t("pages.admin.catalog.messages.price_toggled"),
         NotificationVariant.Success,
       );
-      refetch();
     } else {
       ShowNotification(
         t("pages.admin.catalog.messages.error_title"),
-        t(`errors.catalog.TOGGLE_FAILED`),
+        t(`errors.catalog.TOGGLE_FAILED`, { defaultValue: "No se pudo cambiar el estado del precio." }),
         NotificationVariant.Error,
       );
     }
@@ -93,7 +117,7 @@ export default function ProductInfoPage() {
 
   const getErrorMessage = (code: string | null): string | null => {
     if (!code) return null;
-    return t(`errors.catalog.${code}`);
+    return t(`errors.catalog.${code}`, { defaultValue: "Ha ocurrido un error inesperado." });
   };
 
   return (
@@ -114,7 +138,11 @@ export default function ProductInfoPage() {
             label={t("pages.admin.catalog.form.amount")}
             type="number"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            error={amountError}
+            onChange={(e) => {
+              setAmount(e.target.value);
+              if (amountError) setAmountError(undefined);
+            }}
           />
           <div className="mb-3">
             <label className="form-label">{t("pages.admin.catalog.form.currency")}</label>
@@ -216,14 +244,14 @@ export default function ProductInfoPage() {
                             </span>
                           </td>
                           <td className="product-info-page__actions">
-                            <PrimaryButton
-                              variant="dark-outline"
-                              disabled={toggleLoading}
-                              label={price.IsActive
-                                ? t("pages.admin.catalog.table.deactivate")
-                                : t("pages.admin.catalog.table.activate")}
-                              onClick={() => handleToggle(price.SellableItemPriceID, price.SellableItemID || item.SellableItemID)}
-                            />
+                            {!price.IsActive && (
+                              <PrimaryButton
+                                variant="dark-outline"
+                                disabled={toggleLoading}
+                                label={t("pages.admin.catalog.table.activate")}
+                                onClick={() => handleToggle(price.SellableItemPriceID, price.SellableItemID || item.SellableItemID)}
+                              />
+                            )}
                           </td>
                         </tr>
                       ))

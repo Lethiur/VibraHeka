@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import DeleteRecordingContext from "@recordings/Admin/Presentation/Context/DeleteRecordingContext";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
 import { RECORDINGS_QUERY_KEY } from "@recordings/Admin/Presentation/Hooks/UseGetRecordings";
 
 export default function UseDeleteRecording() {
@@ -18,7 +19,9 @@ export default function UseDeleteRecording() {
         try {
             const result = await UseCase.Execute(id);
             if (result.isOk()) {
-                await queryClient.invalidateQueries({ queryKey: RECORDINGS_QUERY_KEY });
+                queryClient.setQueryData<RecordingEntity[]>(RECORDINGS_QUERY_KEY, (prev) =>
+                    (prev ?? []).filter((r) => r.Id !== id)
+                );
                 return true;
             }
             setError(result.error);

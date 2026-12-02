@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Col, Container, Row } from "react-bootstrap";
 import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
@@ -7,9 +8,10 @@ import { useTranslation } from "react-i18next";
 import { NotificationVariant } from "@core/Domain/Notifications/INotificationProvider";
 import { UseToast } from "@core/Presentation/Hooks/UseToast";
 import { CreateEventEntity } from "@events/Domain/Entities/CreateEventEntity";
+import { EventEntity } from "@events/Domain/Entities/EventEntity";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
 import UseCreateEvent from "@events/Admin/Presentation/Hooks/UseCreateEvent";
-import UseGetEvents from "@events/Admin/Presentation/Hooks/UseGetEvents";
+import UseGetEvents, { EVENTS_QUERY_KEY } from "@events/Admin/Presentation/Hooks/UseGetEvents";
 import UseDeleteEvent from "@events/Admin/Presentation/Hooks/UseDeleteEvent";
 import UseToggleEventStatus from "@events/Admin/Presentation/Hooks/UseToggleEventStatus";
 import CreateEventForm from "@events/Admin/Presentation/Components/CreateEventForm/CreateEventForm";
@@ -19,23 +21,41 @@ import "./EventsPage.scss";
 export default function EventsPage() {
     const { t } = useTranslation();
     const { ShowNotification } = UseToast();
+    const queryClient = useQueryClient();
     const { CreateEvent, createdId, loading, error, validationErrors } = UseCreateEvent();
-    const { events, loading: listLoading, error: listError, refetch } = UseGetEvents();
+    const { events, loading: listLoading, error: listError } = UseGetEvents();
     const { DeleteEvent, loading: deleteLoading } = UseDeleteEvent();
     const { ToggleStatus, loading: toggleLoading } = UseToggleEventStatus();
     const [showFormModal, setShowFormModal] = useState(false);
     const [toggleConfirmation, setToggleConfirmation] = useState<{ id: string; activate: boolean } | null>(null);
+    const pendingEventRef = useRef<CreateEventEntity | null>(null);
 
     useEffect(() => {
         if (!createdId) return;
         setShowFormModal(false);
+        const submitted = pendingEventRef.current;
+        if (submitted) {
+            const newEvent: EventEntity = {
+                EventID: createdId,
+                EventName: submitted.EventName,
+                EventDescription: submitted.EventDescription,
+                EventDateUtc: submitted.EventDate,
+                Duration: submitted.Duration,
+                EventTimezone: submitted.EventTimezone,
+                IsActive: true,
+            };
+            queryClient.setQueryData<EventEntity[]>(EVENTS_QUERY_KEY, (prev) => [
+                newEvent,
+                ...(prev ?? []).filter((e) => e.EventID !== createdId),
+            ]);
+            pendingEventRef.current = null;
+        }
         ShowNotification(
             t("pages.admin.events.messages.success_title"),
             t("pages.admin.events.messages.success_content"),
             NotificationVariant.Success,
         );
-        refetch();
-    }, [createdId, ShowNotification, t]);
+    }, [createdId, queryClient, ShowNotification, t]);
 
     useEffect(() => {
         if (!error) return;
@@ -47,6 +67,7 @@ export default function EventsPage() {
     }, [error, ShowNotification, t]);
 
     const handleSubmit = async (data: CreateEventEntity): Promise<void> => {
+        pendingEventRef.current = data;
         await CreateEvent(data);
     };
 

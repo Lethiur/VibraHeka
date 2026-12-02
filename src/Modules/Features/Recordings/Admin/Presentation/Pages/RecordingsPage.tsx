@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Col, Container, ProgressBar, Row } from "react-bootstrap";
 import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
@@ -7,9 +8,10 @@ import { useTranslation } from "react-i18next";
 import { NotificationVariant } from "@core/Domain/Notifications/INotificationProvider";
 import { UseToast } from "@core/Presentation/Hooks/UseToast";
 import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 import UseUploadRecording from "@recordings/Admin/Presentation/Hooks/UseUploadRecording";
-import UseGetRecordings from "@recordings/Admin/Presentation/Hooks/UseGetRecordings";
+import UseGetRecordings, { RECORDINGS_QUERY_KEY } from "@recordings/Admin/Presentation/Hooks/UseGetRecordings";
 import UseDeleteRecording from "@recordings/Admin/Presentation/Hooks/UseDeleteRecording";
 import UseToggleRecordingStatus from "@recordings/Admin/Presentation/Hooks/UseToggleRecordingStatus";
 import CreateRecordingForm from "@recordings/Admin/Presentation/Components/CreateRecordingForm/CreateRecordingForm";
@@ -19,23 +21,41 @@ import "./RecordingsPage.scss";
 export default function RecordingsPage() {
     const { t } = useTranslation();
     const { ShowNotification } = UseToast();
+    const queryClient = useQueryClient();
     const { UploadRecording, recordingID, uploadProgress, loading, error, validationErrors } = UseUploadRecording();
-    const { recordings, loading: listLoading, error: listError, refetch } = UseGetRecordings();
+    const { recordings, loading: listLoading, error: listError } = UseGetRecordings();
     const { DeleteRecording, loading: deleteLoading } = UseDeleteRecording();
     const { ToggleStatus, loading: toggleLoading } = UseToggleRecordingStatus();
     const [showFormModal, setShowFormModal] = useState(false);
     const [toggleConfirmation, setToggleConfirmation] = useState<{ id: string; activate: boolean } | null>(null);
+    const pendingRecordingRef = useRef<CreateRecordingEntity | null>(null);
 
     useEffect(() => {
         if (!recordingID) return;
         setShowFormModal(false);
+        const submitted = pendingRecordingRef.current;
+        if (submitted) {
+            const newRecording: RecordingEntity = {
+                Id: recordingID,
+                Name: submitted.Name,
+                Description: submitted.Description,
+                Type: submitted.Type,
+                Tier: submitted.Tier,
+                Created: new Date().toISOString(),
+                IsActive: true,
+            };
+            queryClient.setQueryData<RecordingEntity[]>(RECORDINGS_QUERY_KEY, (prev) => [
+                newRecording,
+                ...(prev ?? []).filter((r) => r.Id !== recordingID),
+            ]);
+            pendingRecordingRef.current = null;
+        }
         ShowNotification(
             t("pages.admin.recordings.messages.success_title"),
             t("pages.admin.recordings.messages.success_content"),
             NotificationVariant.Success,
         );
-        refetch();
-    }, [recordingID, ShowNotification, t]);
+    }, [recordingID, queryClient, ShowNotification, t]);
 
     useEffect(() => {
         if (!error) return;
@@ -47,6 +67,7 @@ export default function RecordingsPage() {
     }, [error, ShowNotification, t]);
 
     const handleSubmit = async (data: CreateRecordingEntity): Promise<void> => {
+        pendingRecordingRef.current = data;
         await UploadRecording(data);
     };
 
@@ -91,7 +112,6 @@ export default function RecordingsPage() {
                 t("pages.admin.recordings.list.toggle_success_content"),
                 NotificationVariant.Success,
             );
-            refetch();
         } else {
             ShowNotification(
                 t("pages.admin.recordings.messages.error_title"),

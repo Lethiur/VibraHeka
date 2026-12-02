@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import { CalendarDays, Clock, User } from "lucide-react";
 import { ACTIVITIES_DATA, Activity, ActivityWeek } from "../../../Data/ActivitiesData";
 import "./Calendar.scss";
@@ -88,27 +87,8 @@ const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
             <div className="vh-agenda__therapist">
                 <User size={15} />
                 <span>
-                    {activity.therapistHandle ? (
-                        <Link
-                            to={`/terapeutas/${activity.therapistHandle}`}
-                            className="vh-agenda__therapist-link"
-                        >
-                            {activity.therapist}
-                        </Link>
-                    ) : (
-                        activity.therapist
-                    )}
-                    {activity.extraTherapistHandle && (
-                        <>
-                            {" y "}
-                            <Link
-                                to={`/terapeutas/${activity.extraTherapistHandle}`}
-                                className="vh-agenda__therapist-link"
-                            >
-                                Luis Galvis
-                            </Link>
-                        </>
-                    )}
+                    {activity.therapist}
+                    {activity.extraTherapist && ` y ${activity.extraTherapist}`}
                 </span>
             </div>
 

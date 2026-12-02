@@ -23,7 +23,10 @@ export default function useForgotPassword() {
 
     const mutation = GenericUseMutation<void, AuthErrorCodes, ForgotPasswordCommand>(
         ["forgot-password"],
-        useCase.execute,
+        (data: ForgotPasswordCommand) => {
+            setFormErrors({});
+            return useCase.execute(data);
+        },
         {
             onSuccess: () => {
                 setFormErrors({});
@@ -37,16 +40,28 @@ export default function useForgotPassword() {
         }
     );
 
+    const clearFieldError = (field: keyof ForgotPasswordCommand) => {
+        setFormErrors((prev) => {
+            if (!prev[field]) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+        });
+    };
+
     const forgotPassword = (data: ForgotPasswordCommand): void => {
         setFormErrors({});
         mutation.execute(data);
     };
 
+    const error = (mutation.error as unknown) instanceof InvalidEntityError ? null : mutation.error;
+
     return {
         loading: mutation.loading,
-        error: mutation.error,
+        error,
         success: mutation.success,
         formErrors,
+        clearFieldError,
         forgotPassword
     };
 }

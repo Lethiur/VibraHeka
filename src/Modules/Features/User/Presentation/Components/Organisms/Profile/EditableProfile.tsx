@@ -25,6 +25,7 @@ export default function EditableProfile({ UserID, IsOwnProfile }: ProfileProps) 
 
     const [isEditing, setIsEditing] = useState(false);
     const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
+    const [avatarLoadError, setAvatarLoadError] = useState(false);
 
 
     const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -115,15 +116,27 @@ export default function EditableProfile({ UserID, IsOwnProfile }: ProfileProps) 
                         <Row className="align-items-center mb-4">
                             <Col md={12} lg="auto">
                                 <div className="avatar-container">
-                                    <Image
-                                        src={
-                                            profile!.AvatarUrl ??
-                                            `https://ui-avatars.com/api/?name=${profile!.FirstName}+${profile!.MiddleName}+${profile!.LastName}&background=A371EE&color=ffffff&size=128`
-                                        }
-                                        roundedCircle
-                                        className="profile-avatar"
-                                        alt={t("pages.profile.avatar_alt")}
-                                    />
+                                    {profile.AvatarUrl?.trim() && !avatarLoadError ? (
+                                        <Image
+                                            src={profile.AvatarUrl}
+                                            roundedCircle
+                                            className="profile-avatar"
+                                            alt={t("pages.profile.avatar_alt")}
+                                            onError={() => setAvatarLoadError(true)}
+                                        />
+                                    ) : (
+                                        <div
+                                            className="profile-avatar profile-avatar--initials"
+                                            role="img"
+                                            aria-label={t("pages.profile.avatar_alt")}
+                                        >
+                                            {([profile.FirstName, profile.MiddleName || profile.LastName]
+                                                .filter(Boolean)
+                                                .map((part) => part.trim().charAt(0).toUpperCase())
+                                                .join("")
+                                                .slice(0, 2)) || "VH"}
+                                        </div>
+                                    )}
                                 </div>
                             </Col>
                             <Col md={12} lg className="user-details">
@@ -162,7 +175,7 @@ export default function EditableProfile({ UserID, IsOwnProfile }: ProfileProps) 
                                 </Col>
                             </Row>
                             <Row>
-                                <Col md={12} lg={4}>
+                                <Col md={6}>
                                     <EditableField
                                         label={t("pages.profile.fields.email")}
                                         name="Email"
@@ -177,14 +190,13 @@ export default function EditableProfile({ UserID, IsOwnProfile }: ProfileProps) 
                                         className="text-muted"
                                     />
                                 </Col>
-                                <Col lg={4}></Col>
-                                <Col md={12} lg={4}>
+                                <Col md={6}>
                                     <EditableField
                                         label={t("pages.profile.fields.phone")}
                                         name="Phone"
                                         value={profile.Phone}
                                         isEditing={isEditing}
-                                        type="number"
+                                        type="tel"
                                         helpText={
                                             IsOwnProfile && isEditing
                                                 ? t("pages.profile.fields.phone_help")
