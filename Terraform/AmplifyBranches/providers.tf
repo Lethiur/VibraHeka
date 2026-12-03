@@ -1,28 +1,22 @@
-﻿provider "aws" {
+provider "aws" {
   region = "eu-west-1"
+
+  default_tags {
+    tags = local.common_tags
+  }
 }
 
 terraform {
   backend "s3" {
-    bucket       = "vibraheka-tf"
-    key          = "amplify-app-branches"
-    region       = "eu-west-1"
-    encrypt      = true
-  }
-}
-
-data "terraform_remote_state" "backend" {
-  backend = "s3"
-  workspace = terraform.workspace
-  config = {
-    bucket = "vibraheka-tf"
-    key    = "registration-svc"
-    region = "eu-west-1"
+    bucket  = "vibraheka-tf"
+    key     = "amplify-app-branches"
+    region  = "eu-west-1"
+    encrypt = true
   }
 }
 
 data "terraform_remote_state" "amplify_app_state" {
-  backend = "s3"
+  backend   = "s3"
   workspace = "main"
   config = {
     bucket = "vibraheka-tf"
