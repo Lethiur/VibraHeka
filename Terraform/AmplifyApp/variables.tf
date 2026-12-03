@@ -1,3 +1,9 @@
+variable "project_name" {
+  description = "Project name used for resource tagging"
+  type        = string
+  default     = "VibraHeka"
+}
+
 variable "app_name" {
   description = "App name"
   type        = string
