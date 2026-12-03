@@ -3,6 +3,8 @@ import { Container } from "react-bootstrap";
 import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
 import { useAtomValue } from "jotai";
 import { isAuthenticatedAtom } from "@core/Presentation/Storage/AuthAtom";
+import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys";
+import { UserRoles } from "@auth/Domain/Enums/UserRoles";
 import UseGetRecordings from "@recordings/User/Presentation/Hooks/UseGetRecordings";
 import UseGetRecordingUrl from "@recordings/User/Presentation/Hooks/UseGetRecordingUrl";
 import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
@@ -33,9 +35,11 @@ const RecordingsPage: React.FC = () => {
     const { subscription } = UseGetSubscription();
     const { checkoutURL, loading: subscribeLoading, subscribe } = UseSubscribe();
 
+    const isAdmin = isAuthenticated && localStorage.getItem(STORAGE_KEYS.ROLE) === UserRoles.Admin;
     const hasActiveSubscription =
-        subscription !== null &&
-        ACTIVE_SUBSCRIPTION_STATUSES.includes(subscription.SubscriptionStatus);
+        isAdmin ||
+        (subscription !== null &&
+            ACTIVE_SUBSCRIPTION_STATUSES.includes(subscription.SubscriptionStatus));
 
     const [selectedRecording, setSelectedRecording] = useState<RecordingEntity | null>(null);
     const [videoUrl, setVideoUrl] = useState<string | null>(null);
