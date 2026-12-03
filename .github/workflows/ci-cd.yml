@@ -72,6 +72,10 @@ jobs:
         working-directory: ${{ env.TERRAFORM_DIR }}
         run: terraform init
 
+      - name: Select/Create workspace
+        working-directory: ${{ env.TERRAFORM_DIR }}
+        run: terraform workspace select -or-create "${{ needs.prepare.outputs.workspace }}"
+
       - name: Check if Amplify branch already exists
         id: branch_state
         working-directory: ${{ env.TERRAFORM_DIR }}
@@ -91,10 +95,6 @@ jobs:
           else
             echo "branch_exists=false" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Select/Create workspace
-        working-directory: ${{ env.TERRAFORM_DIR }}
-        run: terraform workspace select -or-create "${{ needs.prepare.outputs.workspace }}"
 
       - name: Terraform apply 
         working-directory: ${{ env.TERRAFORM_DIR }}
@@ -135,8 +135,7 @@ jobs:
             --app-id "$AMPLIFY_APP_ID" \
             --branch-name "$AMPLIFY_BRANCH_NAME" \
             --max-items 20 \
-            --query "length(jobSummaries[?status=='CREATED' || status=='PENDING' || status=='PROVISIONING' || status=='RUNNING'])" \
-            --output text)"
+            --output json | jq '[(.jobSummaries // [])[] | select(.status == "CREATED" or .status == "PENDING" or .status == "PROVISIONING" or .status == "RUNNING")] | length')"
           echo "active_job_count=$ACTIVE_JOB_COUNT" >> "$GITHUB_OUTPUT"
         
       - name: run amplify branch build
