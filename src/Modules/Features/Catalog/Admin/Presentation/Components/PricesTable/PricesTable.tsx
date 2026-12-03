@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Table } from "react-bootstrap";
+import { HasMultipleActiveItems } from "@core/Utils/Utils";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
@@ -8,13 +9,21 @@ import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
 
 interface PricesTableProps {
   prices: SellableItemPriceEntity[];
+  sellableItemId?: string;
   loading: boolean;
   error: CatalogErrors | null;
   activationLoading: boolean;
   onActivate: (sellableItemPriceID: string, sellableItemID: string) => void;
 }
 
-export default function PricesTable({ prices, loading, error, activationLoading, onActivate }: PricesTableProps) {
+export default function PricesTable({
+  prices,
+  sellableItemId = "",
+  loading,
+  error,
+  activationLoading,
+  onActivate,
+}: PricesTableProps) {
   const { t } = useTranslation();
 
   if (loading) {
@@ -22,8 +31,14 @@ export default function PricesTable({ prices, loading, error, activationLoading,
   }
 
   if (error) {
-    return <ErrorBox message={t(`errors.catalog.${error}`)} />;
+    return (
+      <ErrorBox
+        message={t(`errors.catalog.${error}`, { defaultValue: "Ha ocurrido un error inesperado." })}
+      />
+    );
   }
+
+  const hasMultipleActivePrices = HasMultipleActiveItems(prices);
 
   return (
     <Table responsive hover>
@@ -68,12 +83,12 @@ export default function PricesTable({ prices, loading, error, activationLoading,
               </td>
               <td>
                 <div className="product-info-page__actions">
-                  {!price.IsActive && (
+                  {(!price.IsActive || hasMultipleActivePrices) && (
                     <PrimaryButton
                       variant="dark-outline"
                       disabled={activationLoading}
                       label={t("pages.admin.catalog.table.activate")}
-                      onClick={() => onActivate(price.SellableItemPriceID, price.SellableItemID)}
+                      onClick={() => onActivate(price.SellableItemPriceID, price.SellableItemID || sellableItemId)}
                     />
                   )}
                 </div>

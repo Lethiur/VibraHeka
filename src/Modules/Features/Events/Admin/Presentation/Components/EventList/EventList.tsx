@@ -14,6 +14,7 @@ export interface EventListProps {
     error: EventsErrors | null;
     deleteLoading: boolean;
     toggleLoading: boolean;
+    onEdit: (event: EventEntity) => void;
     onDelete: (id: string) => Promise<void>;
     onToggleStatus: (id: string, activate: boolean) => Promise<void>;
 }
@@ -24,6 +25,7 @@ export default function EventList({
     error,
     deleteLoading,
     toggleLoading,
+    onEdit,
     onDelete,
     onToggleStatus,
 }: EventListProps) {
@@ -89,6 +91,11 @@ export default function EventList({
                                         </span>
                                     </td>
                                     <td className="event-list__actions">
+                                        <PrimaryButton
+                                            variant="primary-outline"
+                                            label={t("pages.admin.events.list.edit_button")}
+                                            onClick={() => onEdit(event)}
+                                        />
                                         <PrimaryButton
                                             variant="dark-outline"
                                             disabled={toggleLoading}

@@ -2,6 +2,7 @@ import { Result, ResultAsync } from "neverthrow";
 import EventsDatasource from "@events/Admin/Data/Datasources/EventsDatasource";
 import { CreateEventEntity } from "@events/Domain/Entities/CreateEventEntity";
 import { EventEntity } from "@events/Domain/Entities/EventEntity";
+import { UpdateEventEntity } from "@events/Domain/Entities/UpdateEventEntity";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
 import { IEventsRepository } from "@events/Domain/Repositories/IEventsRepository";
 import EventMapper from "@events/Admin/Data/Mappers/EventMapper";
@@ -24,6 +25,11 @@ export default class EventsRepositoryImpl implements IEventsRepository {
         return result
             .map((response) => response.id)
             .mapErr((error) => this.Mapper.ToError(error, EventsErrors.CREATE_FAILED));
+    }
+
+    public async UpdateEvent(data: UpdateEventEntity): Promise<Result<void, EventsErrors>> {
+        const result = await this.Datasource.UpdateEvent(data.EventID, this.Mapper.ToUpdateRequest(data));
+        return result.mapErr((error) => this.Mapper.ToError(error, EventsErrors.UPDATE_FAILED));
     }
 
     public async DeleteEvent(id: string): Promise<Result<void, EventsErrors>> {

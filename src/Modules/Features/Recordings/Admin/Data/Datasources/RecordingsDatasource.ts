@@ -8,6 +8,7 @@ import {
     CreateRecordingRequest,
     CreateRecordingResponse,
     ModifyRecordingVisibilityRequest,
+    UpdateRecordingRequest,
 } from "@/Generated/api/recordings";
 import { BASE_PATH } from "@/Generated/api/recordings/base.ts";
 import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys.ts";
@@ -57,5 +58,9 @@ export default class RecordingsDatasource extends BackendDatasource {
 
     public async ChangeRecordingVisibility(request: ModifyRecordingVisibilityRequest): Promise<Result<void, string>> {
         return this.PerformAndUnwrap(() => this.Api.adminUpdateRecording(request));
+    }
+
+    public async UpdateRecording(id: string, request: UpdateRecordingRequest): Promise<Result<void, string>> {
+        return this.PerformAndUnwrap(() => this.Api.adminUpdateRecordingDetails(id, request));
     }
 }

@@ -2,6 +2,7 @@ import { Result, ResultAsync } from "neverthrow";
 import RecordingsDatasource from "@recordings/Admin/Data/Datasources/RecordingsDatasource";
 import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
 import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { UpdateRecordingEntity } from "@recordings/Domain/Entities/UpdateRecordingEntity";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 import { IRecordingsRepository } from "@recordings/Domain/Repositories/IRecordingsRepository";
 import AddRecordingResponse from "@recordings/Domain/Entities/AddRecordingResponse";
@@ -33,6 +34,12 @@ export default class RecordingsRepositoryImpl implements IRecordingsRepository {
         return result
             .map((response): RecordingEntity[] => response.recordings.map((dto) => this.Mapper.ToDomain(dto)))
             .mapErr((error) => this.Mapper.ToError(error, RecordingsErrors.LIST_FAILED));
+    }
+
+    public async UpdateRecording(data: UpdateRecordingEntity): Promise<Result<void, RecordingsErrors>> {
+        const request = this.Mapper.ToUpdateRequest(data);
+        const result = await this.Datasource.UpdateRecording(data.Id, request);
+        return result.mapErr((error) => this.Mapper.ToError(error, RecordingsErrors.UPDATE_FAILED));
     }
 
     public async DeleteRecording(id: string): Promise<Result<void, RecordingsErrors>> {

@@ -8,12 +8,15 @@ import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/Pri
 import ConfirmationModal from "@core/Presentation/Components/molecules/ConfirmationModal/ConfirmationModal";
 import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
 import CreateSubscriptionPlanForm from "@subscriptionPlans/Admin/Presentation/Components/CreateSubscriptionPlanForm/CreateSubscriptionPlanForm";
+import EditSubscriptionPlanForm from "@subscriptionPlans/Admin/Presentation/Components/EditSubscriptionPlanForm/EditSubscriptionPlanForm";
 import SubscriptionPlanList from "@subscriptionPlans/Admin/Presentation/Components/SubscriptionPlanList/SubscriptionPlanList";
 import UseCreateSubscriptionPlan from "@subscriptionPlans/Admin/Presentation/Hooks/UseCreateSubscriptionPlan";
 import UseGetSubscriptionPlans, { SUBSCRIPTION_PLANS_QUERY_KEY } from "@subscriptionPlans/Admin/Presentation/Hooks/UseGetSubscriptionPlans";
 import UseToggleSubscriptionPlanStatus from "@subscriptionPlans/Admin/Presentation/Hooks/UseToggleSubscriptionPlanStatus";
+import UseUpdateSubscriptionPlan from "@subscriptionPlans/Admin/Presentation/Hooks/UseUpdateSubscriptionPlan";
 import { CreateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/CreateSubscriptionPlanEntity";
 import { SubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/SubscriptionPlanEntity";
+import { UpdateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/UpdateSubscriptionPlanEntity";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
 import "./SubscriptionPlansPage.scss";
 
@@ -24,7 +27,15 @@ export default function SubscriptionPlansPage() {
     const { CreateSubscriptionPlan, createdId, loading, error, validationErrors } = UseCreateSubscriptionPlan();
     const { plans, loading: listLoading, error: listError } = UseGetSubscriptionPlans();
     const { ToggleStatus, loading: toggleLoading } = UseToggleSubscriptionPlanStatus();
+    const {
+        UpdateSubscriptionPlan,
+        Reset: resetUpdateState,
+        loading: updateLoading,
+        error: updateError,
+        validationErrors: updateValidationErrors,
+    } = UseUpdateSubscriptionPlan();
     const [showFormModal, setShowFormModal] = useState(false);
+    const [editingPlan, setEditingPlan] = useState<SubscriptionPlanEntity | null>(null);
     const [toggleConfirmation, setToggleConfirmation] = useState<{ id: string; activate: boolean } | null>(null);
     const pendingPlanRef = useRef<CreateSubscriptionPlanEntity | null>(null);
 
@@ -68,6 +79,36 @@ export default function SubscriptionPlansPage() {
     const handleSubmit = async (data: CreateSubscriptionPlanEntity): Promise<void> => {
         pendingPlanRef.current = data;
         await CreateSubscriptionPlan(data);
+    };
+
+    const handleOpenEdit = (plan: SubscriptionPlanEntity): void => {
+        resetUpdateState();
+        setEditingPlan(plan);
+    };
+
+    const handleCloseEdit = (): void => {
+        if (updateLoading) return;
+        resetUpdateState();
+        setEditingPlan(null);
+    };
+
+    const handleEditSubmit = async (data: UpdateSubscriptionPlanEntity): Promise<void> => {
+        const result = await UpdateSubscriptionPlan(data);
+        if (result.ok) {
+            resetUpdateState();
+            setEditingPlan(null);
+            ShowNotification(
+                t("pages.admin.subscription_plans.edit_modal.success_title"),
+                t("pages.admin.subscription_plans.edit_modal.success_content"),
+                NotificationVariant.Success
+            );
+        } else if (result.error) {
+            ShowNotification(
+                t("pages.admin.subscription_plans.messages.error_title"),
+                t(`errors.subscription_plans.${result.error}`),
+                NotificationVariant.Error
+            );
+        }
     };
 
     const handleToggleStatus = async (id: string, activate: boolean): Promise<void> => {
@@ -141,6 +182,31 @@ export default function SubscriptionPlansPage() {
                 </VHModal.Body>
             </VHModal>
 
+            <VHModal
+                show={editingPlan !== null}
+                backdrop={updateLoading ? "static" : true}
+                keyboard={!updateLoading}
+                onHide={handleCloseEdit}
+                centered
+            >
+                <VHModal.Header closeButton={!updateLoading}>
+                    <VHModal.Title>{t("pages.admin.subscription_plans.edit_modal.title")}</VHModal.Title>
+                </VHModal.Header>
+                <VHModal.Body>
+                    {editingPlan && (
+                        <EditSubscriptionPlanForm
+                            key={editingPlan.SubscriptionPlanID}
+                            plan={editingPlan}
+                            onSubmit={handleEditSubmit}
+                            onCancel={handleCloseEdit}
+                            loading={updateLoading}
+                            error={updateError}
+                            validationErrors={updateValidationErrors}
+                        />
+                    )}
+                </VHModal.Body>
+            </VHModal>
+
             <Container fluid className="py-4 py-md-5 subscription-plans-page">
                 <section className="vh-surface-card mb-4 subscription-plans-page__header">
                     <div className="subscription-plans-page__header-content">
@@ -162,6 +228,7 @@ export default function SubscriptionPlansPage() {
                             loading={listLoading}
                             error={listError}
                             toggleLoading={toggleLoading}
+                            onEdit={handleOpenEdit}
                             onToggleStatus={handleToggleStatus}
                         />
                     </Col>

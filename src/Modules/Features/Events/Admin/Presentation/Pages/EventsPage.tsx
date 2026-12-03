@@ -9,12 +9,15 @@ import { NotificationVariant } from "@core/Domain/Notifications/INotificationPro
 import { UseToast } from "@core/Presentation/Hooks/UseToast";
 import { CreateEventEntity } from "@events/Domain/Entities/CreateEventEntity";
 import { EventEntity } from "@events/Domain/Entities/EventEntity";
+import { UpdateEventEntity } from "@events/Domain/Entities/UpdateEventEntity";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
 import UseCreateEvent from "@events/Admin/Presentation/Hooks/UseCreateEvent";
 import UseGetEvents, { EVENTS_QUERY_KEY } from "@events/Admin/Presentation/Hooks/UseGetEvents";
 import UseDeleteEvent from "@events/Admin/Presentation/Hooks/UseDeleteEvent";
 import UseToggleEventStatus from "@events/Admin/Presentation/Hooks/UseToggleEventStatus";
+import UseUpdateEvent from "@events/Admin/Presentation/Hooks/UseUpdateEvent";
 import CreateEventForm from "@events/Admin/Presentation/Components/CreateEventForm/CreateEventForm";
+import EditEventForm from "@events/Admin/Presentation/Components/EditEventForm/EditEventForm";
 import EventList from "@events/Admin/Presentation/Components/EventList/EventList";
 import "./EventsPage.scss";
 
@@ -26,7 +29,15 @@ export default function EventsPage() {
     const { events, loading: listLoading, error: listError } = UseGetEvents();
     const { DeleteEvent, loading: deleteLoading } = UseDeleteEvent();
     const { ToggleStatus, loading: toggleLoading } = UseToggleEventStatus();
+    const {
+        UpdateEvent,
+        Reset: resetUpdateState,
+        loading: updateLoading,
+        error: updateError,
+        validationErrors: updateValidationErrors,
+    } = UseUpdateEvent();
     const [showFormModal, setShowFormModal] = useState(false);
+    const [editingEvent, setEditingEvent] = useState<EventEntity | null>(null);
     const [toggleConfirmation, setToggleConfirmation] = useState<{ id: string; activate: boolean } | null>(null);
     const pendingEventRef = useRef<CreateEventEntity | null>(null);
 
@@ -69,6 +80,36 @@ export default function EventsPage() {
     const handleSubmit = async (data: CreateEventEntity): Promise<void> => {
         pendingEventRef.current = data;
         await CreateEvent(data);
+    };
+
+    const handleOpenEdit = (event: EventEntity): void => {
+        resetUpdateState();
+        setEditingEvent(event);
+    };
+
+    const handleCloseEdit = (): void => {
+        if (updateLoading) return;
+        resetUpdateState();
+        setEditingEvent(null);
+    };
+
+    const handleEditSubmit = async (data: UpdateEventEntity): Promise<void> => {
+        const result = await UpdateEvent(data);
+        if (result.ok) {
+            resetUpdateState();
+            setEditingEvent(null);
+            ShowNotification(
+                t("pages.admin.events.edit_modal.success_title"),
+                t("pages.admin.events.edit_modal.success_content"),
+                NotificationVariant.Success,
+            );
+        } else if (result.error) {
+            ShowNotification(
+                t("pages.admin.events.messages.error_title"),
+                t(`errors.events.${result.error}`),
+                NotificationVariant.Error,
+            );
+        }
     };
 
     const handleDelete = async (id: string): Promise<void> => {
@@ -160,6 +201,31 @@ export default function EventsPage() {
                 </VHModal.Body>
             </VHModal>
 
+            <VHModal
+                show={editingEvent !== null}
+                backdrop={updateLoading ? "static" : true}
+                keyboard={!updateLoading}
+                onHide={handleCloseEdit}
+                centered
+            >
+                <VHModal.Header closeButton={!updateLoading}>
+                    <VHModal.Title>{t("pages.admin.events.edit_modal.title")}</VHModal.Title>
+                </VHModal.Header>
+                <VHModal.Body>
+                    {editingEvent && (
+                        <EditEventForm
+                            key={editingEvent.EventID}
+                            event={editingEvent}
+                            onSubmit={handleEditSubmit}
+                            onCancel={handleCloseEdit}
+                            loading={updateLoading}
+                            error={updateError}
+                            validationErrors={updateValidationErrors}
+                        />
+                    )}
+                </VHModal.Body>
+            </VHModal>
+
             <Container fluid className="py-4 py-md-5 events-page">
                 <section className="vh-surface-card mb-4 events-page__header">
                     <div className="events-page__header-content">
@@ -182,6 +248,7 @@ export default function EventsPage() {
                             error={listError}
                             deleteLoading={deleteLoading}
                             toggleLoading={toggleLoading}
+                            onEdit={handleOpenEdit}
                             onDelete={handleDelete}
                             onToggleStatus={handleToggleStatus}
                         />

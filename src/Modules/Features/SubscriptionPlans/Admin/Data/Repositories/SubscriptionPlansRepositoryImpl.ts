@@ -3,6 +3,7 @@ import SubscriptionPlansDatasource from "@subscriptionPlans/Admin/Data/Datasourc
 import SubscriptionPlanMapper from "@subscriptionPlans/Admin/Data/Mappers/SubscriptionPlanMapper";
 import { CreateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/CreateSubscriptionPlanEntity";
 import { SubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/SubscriptionPlanEntity";
+import { UpdateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/UpdateSubscriptionPlanEntity";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
 import { ISubscriptionPlansRepository } from "@subscriptionPlans/Domain/Repositories/ISubscriptionPlansRepository";
 
@@ -24,6 +25,14 @@ export default class SubscriptionPlansRepositoryImpl implements ISubscriptionPla
         return result
             .map((response) => response.id)
             .mapErr((error) => this.Mapper.ToError(error, SubscriptionPlansErrors.CREATE_FAILED));
+    }
+
+    public async UpdateSubscriptionPlan(data: UpdateSubscriptionPlanEntity): Promise<Result<void, SubscriptionPlansErrors>> {
+        const result = await this.Datasource.UpdateSubscriptionPlan(
+            data.SubscriptionPlanID,
+            this.Mapper.ToUpdateRequest(data)
+        );
+        return result.mapErr((error) => this.Mapper.ToError(error, SubscriptionPlansErrors.UPDATE_FAILED));
     }
 
     public async ToggleSubscriptionPlanStatus(id: string, activate: boolean): Promise<Result<void, SubscriptionPlansErrors>> {

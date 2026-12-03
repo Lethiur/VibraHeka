@@ -1,12 +1,14 @@
 import { BillingInterval } from "@catalog/Domain/Enums/BillingInterval";
 import { CreateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/CreateSubscriptionPlanEntity";
 import { SubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/SubscriptionPlanEntity";
+import { UpdateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/UpdateSubscriptionPlanEntity";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
 import {
     CreateSubscriptionPlanRequest,
     CreateSubscriptionPlanRequestBillingIntervalEnum,
     GetSubscriptionPlanResponsePlansInner,
     ModifySubscriptionPlanVisibilityRequest,
+    UpdateSubscriptionPlanRequest,
 } from "@/Generated/api/subscriptionplans";
 
 export default class SubscriptionPlanMapper {
@@ -26,6 +28,7 @@ export default class SubscriptionPlanMapper {
         "CAT-013": SubscriptionPlansErrors.INVALID_CURRENCY,
         "CAT-014": SubscriptionPlansErrors.LIST_FAILED,
         "CAT-015": SubscriptionPlansErrors.TOGGLE_STATUS_FAILED,
+        "CAT-016": SubscriptionPlansErrors.UPDATE_FAILED,
     };
 
     public ToDomain(dto: GetSubscriptionPlanResponsePlansInner): SubscriptionPlanEntity {
@@ -53,6 +56,14 @@ export default class SubscriptionPlanMapper {
             price: entity.Price,
             currency: entity.CurrencyCode,
             billingInterval: this.mapBillingInterval(entity.BillingInterval),
+            includesFullCatalog: entity.IncludesFullCatalog,
+        };
+    }
+
+    public ToUpdateRequest(entity: UpdateSubscriptionPlanEntity): UpdateSubscriptionPlanRequest {
+        return {
+            name: entity.Name,
+            description: entity.Description,
             includesFullCatalog: entity.IncludesFullCatalog,
         };
     }
