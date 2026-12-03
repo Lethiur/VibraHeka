@@ -13,6 +13,7 @@ export interface SubscriptionPlanListProps {
     loading: boolean;
     error: SubscriptionPlansErrors | null;
     toggleLoading: boolean;
+    onEdit: (plan: SubscriptionPlanEntity) => void;
     onToggleStatus: (id: string, activate: boolean) => Promise<void>;
 }
 
@@ -21,6 +22,7 @@ export default function SubscriptionPlanList({
     loading,
     error,
     toggleLoading,
+    onEdit,
     onToggleStatus,
 }: SubscriptionPlanListProps) {
     const { t } = useTranslation();
@@ -95,6 +97,11 @@ export default function SubscriptionPlanList({
                                     </td>
                                     <td>{formatDate(plan.CreatedAt)}</td>
                                     <td className="subscription-plan-list__actions">
+                                        <PrimaryButton
+                                            variant="primary-outline"
+                                            label={t("pages.admin.subscription_plans.list.edit_button")}
+                                            onClick={() => onEdit(plan)}
+                                        />
                                         <PrimaryButton
                                             variant="dark-outline"
                                             disabled={toggleLoading}

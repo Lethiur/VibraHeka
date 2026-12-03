@@ -9,12 +9,15 @@ import { NotificationVariant } from "@core/Domain/Notifications/INotificationPro
 import { UseToast } from "@core/Presentation/Hooks/UseToast";
 import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
 import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { UpdateRecordingEntity } from "@recordings/Domain/Entities/UpdateRecordingEntity";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 import UseUploadRecording from "@recordings/Admin/Presentation/Hooks/UseUploadRecording";
 import UseGetRecordings, { RECORDINGS_QUERY_KEY } from "@recordings/Admin/Presentation/Hooks/UseGetRecordings";
 import UseDeleteRecording from "@recordings/Admin/Presentation/Hooks/UseDeleteRecording";
 import UseToggleRecordingStatus from "@recordings/Admin/Presentation/Hooks/UseToggleRecordingStatus";
+import UseUpdateRecording from "@recordings/Admin/Presentation/Hooks/UseUpdateRecording";
 import CreateRecordingForm from "@recordings/Admin/Presentation/Components/CreateRecordingForm/CreateRecordingForm";
+import EditRecordingForm from "@recordings/Admin/Presentation/Components/EditRecordingForm/EditRecordingForm";
 import RecordingList from "@recordings/Admin/Presentation/Components/RecordingList/RecordingList";
 import "./RecordingsPage.scss";
 
@@ -26,7 +29,15 @@ export default function RecordingsPage() {
     const { recordings, loading: listLoading, error: listError } = UseGetRecordings();
     const { DeleteRecording, loading: deleteLoading } = UseDeleteRecording();
     const { ToggleStatus, loading: toggleLoading } = UseToggleRecordingStatus();
+    const {
+        UpdateRecording,
+        Reset: resetUpdateState,
+        loading: updateLoading,
+        error: updateError,
+        validationErrors: updateValidationErrors,
+    } = UseUpdateRecording();
     const [showFormModal, setShowFormModal] = useState(false);
+    const [editingRecording, setEditingRecording] = useState<RecordingEntity | null>(null);
     const [toggleConfirmation, setToggleConfirmation] = useState<{ id: string; activate: boolean } | null>(null);
     const pendingRecordingRef = useRef<CreateRecordingEntity | null>(null);
 
@@ -69,6 +80,36 @@ export default function RecordingsPage() {
     const handleSubmit = async (data: CreateRecordingEntity): Promise<void> => {
         pendingRecordingRef.current = data;
         await UploadRecording(data);
+    };
+
+    const handleOpenEdit = (recording: RecordingEntity): void => {
+        resetUpdateState();
+        setEditingRecording(recording);
+    };
+
+    const handleCloseEdit = (): void => {
+        if (updateLoading) return;
+        resetUpdateState();
+        setEditingRecording(null);
+    };
+
+    const handleEditSubmit = async (data: UpdateRecordingEntity): Promise<void> => {
+        const result = await UpdateRecording(data);
+        if (result.ok) {
+            resetUpdateState();
+            setEditingRecording(null);
+            ShowNotification(
+                t("pages.admin.recordings.edit_modal.success_title"),
+                t("pages.admin.recordings.edit_modal.success_content"),
+                NotificationVariant.Success,
+            );
+        } else if (result.error) {
+            ShowNotification(
+                t("pages.admin.recordings.messages.error_title"),
+                t(`errors.recordings.${result.error}`),
+                NotificationVariant.Error,
+            );
+        }
     };
 
     const handleDelete = async (id: string): Promise<void> => {
@@ -166,6 +207,31 @@ export default function RecordingsPage() {
                 </VHModal.Body>
             </VHModal>
 
+            <VHModal
+                show={editingRecording !== null}
+                backdrop={updateLoading ? "static" : true}
+                keyboard={!updateLoading}
+                onHide={handleCloseEdit}
+                centered
+            >
+                <VHModal.Header closeButton={!updateLoading}>
+                    <VHModal.Title>{t("pages.admin.recordings.edit_modal.title")}</VHModal.Title>
+                </VHModal.Header>
+                <VHModal.Body>
+                    {editingRecording && (
+                        <EditRecordingForm
+                            key={editingRecording.Id}
+                            recording={editingRecording}
+                            onSubmit={handleEditSubmit}
+                            onCancel={handleCloseEdit}
+                            loading={updateLoading}
+                            error={updateError}
+                            validationErrors={updateValidationErrors}
+                        />
+                    )}
+                </VHModal.Body>
+            </VHModal>
+
             <Container fluid className="py-4 py-md-5 recordings-page">
                 <section className="vh-surface-card mb-4 recordings-page__header">
                     <div className="recordings-page__header-content">
@@ -188,6 +254,7 @@ export default function RecordingsPage() {
                             error={listError}
                             deleteLoading={deleteLoading}
                             toggleLoading={toggleLoading}
+                            onEdit={handleOpenEdit}
                             onDelete={handleDelete}
                             onToggleStatus={handleToggleStatus}
                         />

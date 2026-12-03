@@ -16,6 +16,7 @@ export interface RecordingListProps {
     error: RecordingsErrors | null;
     deleteLoading: boolean;
     toggleLoading: boolean;
+    onEdit: (recording: RecordingEntity) => void;
     onDelete: (id: string) => Promise<void>;
     onToggleStatus: (id: string, activate: boolean) => Promise<void>;
 }
@@ -43,7 +44,10 @@ export default function RecordingList({
     loading,
     error,
     deleteLoading,
+    toggleLoading,
+    onEdit,
     onDelete,
+    onToggleStatus,
 }: RecordingListProps) {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -104,6 +108,21 @@ export default function RecordingList({
                                     </td>
                                     <td>{recording.Created ? new Date(recording.Created).toLocaleDateString("es-ES") : "-"}</td>
                                     <td className="recording-list__actions">
+                                        <PrimaryButton
+                                            variant="primary-outline"
+                                            label={t("pages.admin.recordings.list.edit_button")}
+                                            onClick={() => onEdit(recording)}
+                                        />
+                                        <PrimaryButton
+                                            variant="dark-outline"
+                                            disabled={toggleLoading}
+                                            label={
+                                                recording.IsActive
+                                                    ? t("pages.admin.recordings.list.deactivate_button")
+                                                    : t("pages.admin.recordings.list.activate_button")
+                                            }
+                                            onClick={() => onToggleStatus(recording.Id, !recording.IsActive)}
+                                        />
                                         <PrimaryButton
                                             variant="dark-outline"
                                             disabled={deleteLoading}

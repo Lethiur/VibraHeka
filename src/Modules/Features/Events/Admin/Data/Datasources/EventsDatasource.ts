@@ -8,6 +8,7 @@ import {
     GetEventsRequest,
     GetEventsResponse,
     ModifyEventVisibilityRequest,
+    UpdateEventRequest,
 } from "@/Generated/api/events";
 import { BASE_PATH } from "@/Generated/api/events/base.ts";
 import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys.ts";
@@ -37,5 +38,9 @@ export default class EventsDatasource extends BackendDatasource {
 
     public async ChangeEventVisibility(request: ModifyEventVisibilityRequest): Promise<Result<void, string>> {
         return this.PerformAndUnwrap(() => this.Api.changeEventVisibility(request));
+    }
+
+    public async UpdateEvent(id: string, request: UpdateEventRequest): Promise<Result<void, string>> {
+        return this.PerformAndUnwrap(() => this.Api.updateEvent(id, request));
     }
 }

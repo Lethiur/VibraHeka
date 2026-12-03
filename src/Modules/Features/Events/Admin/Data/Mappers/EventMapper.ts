@@ -1,5 +1,6 @@
 import { CreateEventEntity } from "@events/Domain/Entities/CreateEventEntity";
 import { EventEntity } from "@events/Domain/Entities/EventEntity";
+import { UpdateEventEntity } from "@events/Domain/Entities/UpdateEventEntity";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
 import { EventsApiErrors } from "@events/Admin/Data/Errors/EventsApiErrors";
 import {
@@ -7,6 +8,7 @@ import {
   GetEventsRequest,
   GetEventsResponseEventsInner,
   ModifyEventVisibilityRequest,
+  UpdateEventRequest,
 } from "@/Generated/api/events";
 
 export default class EventMapper {
@@ -15,6 +17,17 @@ export default class EventMapper {
     [EventsApiErrors.NETWORK_ERROR]: EventsErrors.NETWORK_ERROR,
     [EventsApiErrors.INVALID_FORM]: EventsErrors.CREATE_FAILED,
     [EventsApiErrors.UNKNOWN_ERROR]: EventsErrors.GENERAL_ERROR,
+    [EventsApiErrors.NOT_FOUND]: EventsErrors.NOT_FOUND,
+    [EventsApiErrors.EVENT_NOT_FOUND]: EventsErrors.NOT_FOUND,
+    [EventsApiErrors.INVALID_EVENT_ID]: EventsErrors.UPDATE_FAILED,
+    [EventsApiErrors.FAILED_TO_UPDATE_EVENT_MEETING]: EventsErrors.ZOOM_UPDATE_FAILED,
+    [EventsApiErrors.INVALID_EVENT_NAME]: EventsErrors.INVALID_NAME,
+    [EventsApiErrors.INVALID_EVENT_DESCRIPTION]: EventsErrors.INVALID_DESCRIPTION,
+    [EventsApiErrors.INVALID_EVENT_DURATION]: EventsErrors.INVALID_DURATION,
+    [EventsApiErrors.INVALID_EVENT_TIMEZONE]: EventsErrors.INVALID_TIMEZONE,
+    [EventsApiErrors.INVALID_EVENT_DATE]: EventsErrors.INVALID_DATE,
+    [EventsApiErrors.CATALOG_NOT_FOUND]: EventsErrors.NOT_FOUND,
+    [EventsApiErrors.CATALOG_UPDATE_FAILED]: EventsErrors.UPDATE_FAILED,
   };
 
   public ToDomain(dto: GetEventsResponseEventsInner): EventEntity {
@@ -45,6 +58,16 @@ export default class EventMapper {
       timezone: entity.EventTimezone,
       price: entity.Price,
       currencyCode: entity.CurrencyCode,
+    };
+  }
+
+  public ToUpdateRequest(entity: UpdateEventEntity): UpdateEventRequest {
+    return {
+      name: entity.EventName,
+      description: entity.EventDescription,
+      startDate: entity.EventDate,
+      duration: entity.Duration,
+      timezone: entity.EventTimezone,
     };
   }
 

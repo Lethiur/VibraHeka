@@ -7,6 +7,7 @@ import {
     CreateSubscriptionPlanResponse,
     GetSubscriptionPlanResponse,
     ModifySubscriptionPlanVisibilityRequest,
+    UpdateSubscriptionPlanRequest,
 } from "@/Generated/api/subscriptionplans";
 import { BASE_PATH } from "@/Generated/api/subscriptionplans/base.ts";
 import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys.ts";
@@ -32,5 +33,9 @@ export default class SubscriptionPlansDatasource extends BackendDatasource {
 
     public async ChangeSubscriptionPlanVisibility(request: ModifySubscriptionPlanVisibilityRequest): Promise<Result<void, string>> {
         return this.PerformAndUnwrap(() => this.Api.changeSubscriptionPlanVisibility(request));
+    }
+
+    public async UpdateSubscriptionPlan(id: string, request: UpdateSubscriptionPlanRequest): Promise<Result<void, string>> {
+        return this.PerformAndUnwrap(() => this.Api.updateSubscriptionPlan(id, request));
     }
 }

@@ -1,0 +1,16 @@
+@use "../../../../../../../Assets/Styles/base/variables" as vars;
+
+.edit-recording-form {
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: vars.$space-3;
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: vars.$space-2;
+        margin-top: vars.$space-2;
+    }
+}
