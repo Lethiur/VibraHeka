@@ -161,9 +161,11 @@
                 top: vars.$navbar-height-mobile;
                 left: 0;
                 right: 0;
-                padding: vars.$space-5 vars.$space-5 vars.$space-6;
-                background-color: rgba(vars.$color-surface, 0.98);
-                backdrop-filter: blur(16px);
+                max-height: calc(100dvh - vars.$navbar-height-mobile);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding: vars.$space-5 vars.$space-5 calc(vars.$space-6 + env(safe-area-inset-bottom, 0px));
+                background-color: vars.$color-surface;
                 border-bottom: 1px solid rgba(vars.$color-primary, 0.12);
                 box-shadow: vars.$shadow-lg;
                 z-index: 199;

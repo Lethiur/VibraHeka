@@ -132,8 +132,10 @@
             margin-top: vars.$space-4;
             margin-bottom: 0;
             display: inline-flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: center;
+            text-align: center;
             gap: 0.4rem;
             font-size: fonts.$font-size-xs;
             color: vars.$color-dark-muted;
@@ -603,8 +605,6 @@
 
 @media (max-width: 768px) {
     .landing-page {
-        padding-bottom: 5.25rem;
-
         .landing {
             .landing-inner {
                 border-radius: 24px;
@@ -617,12 +617,12 @@
                 padding: 0.35rem 0.85rem;
             }
 
-            .landing-hero-pillars__dot {
-                display: none;
-            }
-
             .landing-hero-pillars {
                 gap: vars.$space-2 vars.$space-4;
+
+                .landing-hero-pillars__dot {
+                    display: none;
+                }
             }
         }
 
@@ -652,7 +652,7 @@
             right: 0;
             bottom: 0;
             z-index: 180;
-            padding: 0.75rem 1rem;
+            padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
             background: rgba(vars.$color-surface, 0.96);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
@@ -662,6 +662,7 @@
             &__info {
                 display: flex;
                 flex-direction: column;
+                min-width: 0;
                 line-height: 1.25;
 
                 strong {
@@ -680,6 +681,52 @@
                 font-size: 0.88rem;
                 white-space: nowrap;
                 flex-shrink: 0;
+            }
+        }
+    }
+
+    body:has(.landing-mobile-sticky-cta) .vh-footer {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 412px) {
+    .landing-page {
+        .landing {
+            padding-inline: vars.$space-3;
+
+            .landing-inner {
+                padding: 1.5rem 1.05rem;
+            }
+
+            .landing-hero-pill {
+                font-size: 0.64rem;
+                letter-spacing: 0.06em;
+                padding: 0.32rem 0.72rem;
+            }
+        }
+    }
+}
+
+@media (max-width: 384px) {
+    .landing-page {
+        .landing-mobile-sticky-cta {
+            gap: vars.$space-2;
+            padding-inline: 0.85rem;
+
+            &__info {
+                strong {
+                    font-size: 0.86rem;
+                }
+
+                span {
+                    font-size: 0.69rem;
+                }
+            }
+
+            .atom-button {
+                padding: 0.55rem 0.9rem;
+                font-size: 0.84rem;
             }
         }
     }

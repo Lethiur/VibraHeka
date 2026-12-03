@@ -59,7 +59,14 @@ export default function PageHero({
                 </div>
 
                 <div className="vh-page-hero__media">
-                    <img src={image} alt={imageAlt} className="vh-page-hero__image" />
+                    <img
+                        src={image}
+                        alt={imageAlt}
+                        className="vh-page-hero__image"
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                    />
                     {imageBadge && (
                         <span className="vh-page-hero__media-badge">
                             <span className="vh-page-hero__media-dot" aria-hidden="true" />

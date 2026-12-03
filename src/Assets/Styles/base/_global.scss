@@ -33,6 +33,7 @@ html {
     font-size: 16px;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
 }
 
 body {
@@ -44,7 +45,7 @@ body {
     letter-spacing: 0;
     color: vars.$color-dark;
     background-color: vars.$color-background;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 

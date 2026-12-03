@@ -79,7 +79,7 @@ export default function FreeClassesPage() {
                             </Row>
 
                             {/* Imagen izquierda + ítems derecha */}
-                            <Row className="g-5 align-items-center">
+                            <Row className="g-4 g-sm-5 align-items-center">
                                 <Col lg={5} md={12} className="fc-learn__image-col">
                                     <img
                                         className="fc-learn__image"

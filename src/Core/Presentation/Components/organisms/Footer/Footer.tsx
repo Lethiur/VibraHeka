@@ -9,7 +9,7 @@ export default function Footer() {
     return (
         <footer className="vh-footer">
             <Container className="px-3 px-sm-4">
-                <Row className="vh-footer__body g-5">
+                <Row className="vh-footer__body g-4 g-sm-5">
 
                     {/* Brand */}
                     <Col lg={5} md={12} className="vh-footer__brand">

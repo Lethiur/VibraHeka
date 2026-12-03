@@ -31,7 +31,19 @@
 
 @media (max-width: 768px) {
     .vh-reveal {
-        --vh-reveal-distance: 16px;
-        --vh-reveal-duration: 480ms;
+        --vh-reveal-distance: 10px;
+        --vh-reveal-duration: 280ms;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vh-reveal,
+    .vh-reveal[data-reveal="left"],
+    .vh-reveal[data-reveal="right"],
+    .vh-reveal[data-reveal="scale"] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        will-change: auto;
     }
 }

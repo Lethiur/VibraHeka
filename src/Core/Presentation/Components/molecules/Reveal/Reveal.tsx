@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import { Fade } from "react-bootstrap";
 import { useInView } from "react-intersection-observer";
 import "./Reveal.scss";
 
@@ -21,10 +20,9 @@ export default function Reveal({
     delay = 0,
     variant = "up",
     className = "",
-    threshold = 0.15,
-    rootMargin = "0px 0px -8% 0px",
+    threshold = 0.05,
+    rootMargin = "0px 0px -2% 0px",
     triggerOnce = true,
-    timeout = 620,
 }: RevealProps) {
     const { ref, inView } = useInView({
         triggerOnce,
@@ -33,15 +31,13 @@ export default function Reveal({
     });
 
     return (
-        <Fade in={inView} timeout={timeout}>
-            <div
-                ref={ref}
-                className={`vh-reveal ${inView ? "is-visible" : ""} ${className}`.trim()}
-                data-reveal={variant}
-                style={{ ["--vh-reveal-delay" as string]: `${delay}ms` }}
-            >
-                {children}
-            </div>
-        </Fade>
+        <div
+            ref={ref}
+            className={`vh-reveal ${inView ? "is-visible" : ""} ${className}`.trim()}
+            data-reveal={variant}
+            style={{ ["--vh-reveal-delay" as string]: `${delay}ms` }}
+        >
+            {children}
+        </div>
     );
 }
