@@ -12,6 +12,9 @@ import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
 import { SubscriptionPlansApplicationErrors } from "@subscriptionPlans/Admin/Application/Errors/SubscriptionPlansApplicationErrors";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
+import { TherapistsErrors } from "@therapist/Domain/Errors/TherapistsErrors";
+import { EmailTemplateErrors } from "@emails/Domain/Errors/EmailTemplateErrors";
+import { SubscriptionErrors } from "@users/Domain/Errors/SubscriptionErrors";
 
 export const es = {
     translation: {
@@ -28,7 +31,9 @@ export const es = {
                 [AuthErrorCodes.EXPIRED_CODE]: "El código de verificación ha expirado.",
                 [AuthErrorCodes.USER_NOT_CONFIRMED]: "La cuenta de usuario no ha sido confirmada.",
                 [AuthErrorCodes.UNEXPECTED_ERROR]: "Ha ocurrido un error inesperado, por favor intenta nuevamente.",
+                [AuthErrorCodes.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado, por favor intenta nuevamente.",
                 [AuthErrorCodes.UNKNOWN_ERROR]: "Error desconocido.",
+                [AuthErrorCodes.TOO_MANY_ATTEMPTS]: "Se han realizado demasiados intentos. Espera unos minutos antes de volver a intentarlo.",
                 [AuthApplicationErrors.FULL_NAME_NOT_PRESENT]: "El nombre es obligatorio",
                 [AuthApplicationErrors.FULL_NAME_TOO_SHORT]: "El nombre debe tener al menos 2 caracteres",
                 [AuthApplicationErrors.EMAIL_NOT_PRESENT]: "El email es obligatorio",
@@ -57,6 +62,7 @@ export const es = {
                 [ProfileErrors.NOT_AUTHORIZED]: "La contraseña actual no es válida.",
                 [ProfileErrors.RATE_LIMITED]: "Demasiados intentos. Inténtalo de nuevo en unos minutos.",
                 [ProfileErrors.GENERIC_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente.",
+                [ProfileErrors.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente.",
                 [ProfileApplicationErrors.CURRENT_PASSWORD_NOT_PRESENT]: "La contraseña actual es obligatoria.",
                 [ProfileApplicationErrors.NEW_PASSWORD_NOT_PRESENT]: "La nueva contraseña es obligatoria.",
                 [ProfileApplicationErrors.NEW_PASSWORD_TOO_SHORT]: "La nueva contraseña debe tener al menos 6 caracteres.",
@@ -81,6 +87,12 @@ export const es = {
                 [RecordingsErrors.INVALID_DESCRIPTION]: "La descripción debe tener entre 3 y 2000 caracteres.",
                 [RecordingsErrors.INVALID_TYPE]: "El tipo de grabación seleccionado no es válido.",
                 [RecordingsErrors.INVALID_TIER]: "El tier de grabación seleccionado no es válido.",
+                [RecordingsErrors.INVALID_RECORDING_ID]: "El identificador de la grabación no es válido.",
+                [RecordingsErrors.ONLY_FOR_SUBSCRIBERS]: "Necesitas una suscripción activa para acceder a esta grabación.",
+                [RecordingsErrors.PERSISTENCE_FAILED]: "No se pudo guardar la grabación.",
+                [RecordingsErrors.INVALID_FILE]: "El archivo de grabación no es válido.",
+                [RecordingsErrors.URL_GENERATION_FAILED]: "No se pudo generar la URL de descarga de la grabación.",
+                [RecordingsErrors.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente.",
                 [RecordingsApplicationErrors.NAME_REQUIRED]: "El nombre es obligatorio.",
                 [RecordingsApplicationErrors.NAME_TOO_SHORT]: "El nombre debe tener al menos 3 caracteres.",
                 [RecordingsApplicationErrors.NAME_TOO_LONG]: "El nombre no puede superar los 200 caracteres.",
@@ -105,10 +117,16 @@ export const es = {
             emails: {
                 INVALID_TEMPLATE_NAME: "El nombre de la plantilla es obligatorio.",
                 TEMPLATE_NOT_FOUND: "La plantilla no fue encontrada.",
-                GENERAL_ERROR: "Ha ocurrido un error inesperado al gestionar la plantilla."
+                GENERAL_ERROR: "Ha ocurrido un error inesperado al gestionar la plantilla.",
+                [EmailTemplateErrors.STORAGE_FAILED]: "No se pudo guardar o recuperar el archivo de la plantilla.",
+                [EmailTemplateErrors.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente."
+            },
+            subscription: {
+                [SubscriptionErrors.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente."
             },
             therapists: {
-                GENERAL_ERROR: "No se pudo crear el terapeuta. Revisa los datos e inténtalo de nuevo."
+                [TherapistsErrors.GENERAL_ERROR]: "No se pudo crear el terapeuta. Revisa los datos e inténtalo de nuevo.",
+                [TherapistsErrors.EMAIL_TOO_LONG]: "El correo electrónico no puede superar los 320 caracteres."
             },
             events: {
                 [EventsErrors.UNAUTHORIZED]: "No tienes permisos para gestionar eventos.",
@@ -123,6 +141,7 @@ export const es = {
                 [EventsErrors.INVALID_TIMEZONE]: "La zona horaria no es válida.",
                 [EventsErrors.INVALID_DATE]: "La fecha del evento no es válida.",
                 [EventsErrors.GENERAL_ERROR]: "Ha ocurrido un error inesperado.",
+                [EventsErrors.PERSISTENCE_FAILED]: "No se pudo guardar el evento.",
                 [EventsErrors.LIST_FAILED]: "No se pudo cargar el listado de eventos.",
                 [EventsErrors.DELETE_FAILED]: "No se pudo eliminar el evento.",
                 [EventsErrors.TOGGLE_STATUS_FAILED]: "No se pudo cambiar el estado del evento.",
@@ -152,6 +171,7 @@ export const es = {
                 [SubscriptionPlansErrors.CREATE_FAILED]: "No se pudo crear el plan de suscripción.",
                 [SubscriptionPlansErrors.UPDATE_FAILED]: "No se pudo actualizar el plan de suscripción.",
                 [SubscriptionPlansErrors.GENERAL_ERROR]: "Ha ocurrido un error inesperado.",
+                [SubscriptionPlansErrors.PERSISTENCE_FAILED]: "No se pudo guardar el plan de suscripción.",
                 [SubscriptionPlansErrors.LIST_FAILED]: "No se pudo cargar el listado de planes de suscripción.",
                 [SubscriptionPlansErrors.TOGGLE_STATUS_FAILED]: "No se pudo cambiar el estado del plan de suscripción.",
                 [SubscriptionPlansApplicationErrors.NAME_REQUIRED]: "El nombre es obligatorio.",

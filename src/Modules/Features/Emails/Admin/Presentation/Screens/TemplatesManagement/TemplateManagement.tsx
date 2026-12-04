@@ -34,6 +34,7 @@ export default function TemplateManagement(): JSX.Element {
     }, []);
 
     const isBusy = templatesLoading || changeContentLoading || addAttachmentLoading;
+    const displayedError = error ?? changeContentError ?? addAttachmentError;
 
     const handleEdit = (template: EmailTemplate) => {
         setEmailTemplateSelected(template);
@@ -104,7 +105,13 @@ export default function TemplateManagement(): JSX.Element {
 
     return (
         <Container fluid className="template-management-page py-4 py-md-5">
-            <ErrorBox message={error ?? changeContentError ?? addAttachmentError} />
+            <ErrorBox
+                message={displayedError
+                    ? t(`errors.emails.${displayedError}`, {
+                        defaultValue: t("errors.emails.GENERAL_ERROR"),
+                    })
+                    : null}
+            />
 
             <section className="template-management-page__header vh-surface-card mb-4 mb-md-5">
                 <div>

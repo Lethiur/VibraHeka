@@ -7,6 +7,7 @@ import { EmailTemplateForAction } from "@emails/Domain/Models/EmailTemplateForAc
 import UseGetEmailTemplatesForActions from "@emails/Admin/Presentation/Hooks/UseGetEmailTemplatesForActions";
 import { Container, Row } from "react-bootstrap";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import "./Emails.scss";
 import EmailActionTemplateSelector
     from "@emails/Admin/Presentation/Components/Molecules/EmailActionTemplateSelector/EmailActionTemplateSelector.tsx";
@@ -76,6 +77,7 @@ const actionTemplateConfigs: ActionTemplateConfig[] = [
 ];
 
 export default function EmailsConfiguration() {
+    const { t } = useTranslation();
     const { templates, loading: templatesLoading, error, GetTemplates } = UseGetEmailTemplates();
     const { SaveTemplateForAction, loading: saveLoading, error: saveError } = UseSaveEmailTemplateForAction();
     const {
@@ -134,10 +136,17 @@ export default function EmailsConfiguration() {
     }
 
     const selectorsLoading = templatesLoading || templatesForActionsLoading;
+    const displayedError = error ?? saveError ?? templatesForActionsError;
 
     return (
         <Container fluid className="emails-config-page py-4 py-md-5">
-            <ErrorBox message={error ?? saveError ?? templatesForActionsError} />
+            <ErrorBox
+                message={displayedError
+                    ? t(`errors.emails.${displayedError}`, {
+                        defaultValue: t("errors.emails.GENERAL_ERROR"),
+                    })
+                    : null}
+            />
 
             <div className="emails-config-header vh-surface-card mb-4 mb-md-5">
                 <h1 className="mb-2">Emails transaccionales</h1>

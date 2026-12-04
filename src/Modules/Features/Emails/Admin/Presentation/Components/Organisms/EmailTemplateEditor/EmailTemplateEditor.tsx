@@ -4,6 +4,7 @@ import { EmailTemplate } from "@emails/Domain/Models/EmailTemplate";
 import { UseGetEmailTemplateContent } from "@emails/Admin/Presentation/Hooks/UseGetEmailTemplateContent";
 import { useEffect } from "react";
 import Spinner from "react-bootstrap/Spinner";
+import { useTranslation } from "react-i18next";
 
 /**
  * Props for the EmailTemplateEditor component.
@@ -30,6 +31,7 @@ interface EmailTemplateEditorProps {
  */
 export default function EmailTemplateEditor({ template, onSave, onUploadMedia }: EmailTemplateEditorProps) {
     const { content, loading, error, GetContent } = UseGetEmailTemplateContent();
+    const { t } = useTranslation();
 
     useEffect(() => {
         GetContent(template.ID);
@@ -43,7 +45,11 @@ export default function EmailTemplateEditor({ template, onSave, onUploadMedia }:
 
     return (
         <>
-            <ErrorBox message={error} />
+            <ErrorBox
+                message={error
+                    ? t(`errors.emails.${error}`, { defaultValue: t("errors.emails.GENERAL_ERROR") })
+                    : null}
+            />
             <TextEditor
                 key={template.ID}
                 content={content}

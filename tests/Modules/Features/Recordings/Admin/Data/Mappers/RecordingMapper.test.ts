@@ -1,8 +1,9 @@
 import RecordingMapper from "@recordings/Admin/Data/Mappers/RecordingMapper";
-import { RecordingsApiErrors } from "@recordings/Admin/Data/Errors/RecordingsApiErrors";
+import { RecordingsApiErrors } from "@recordings/Data/Errors/RecordingsApiErrors";
 import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
 import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+import { es } from "@core/i18n/locales/es";
 import {
     UpdateRecordingRequestTierEnum,
     UpdateRecordingRequestTypeEnum,
@@ -67,13 +68,53 @@ describe("RecordingMapper", () => {
             );
         });
 
-        it("maps REC-001 and CAT-001 to RecordingsErrors.NOT_FOUND", () => {
+        it("maps 404 without an error code, REC-001, and CAT-001 to NOT_FOUND", () => {
+            expect(mapper.ToError("NOT_FOUND", RecordingsErrors.GENERAL_ERROR)).toBe(
+                RecordingsErrors.NOT_FOUND
+            );
             expect(mapper.ToError("REC-001", RecordingsErrors.GENERAL_ERROR)).toBe(
                 RecordingsErrors.NOT_FOUND
             );
             expect(mapper.ToError("CAT-001", RecordingsErrors.GENERAL_ERROR)).toBe(
                 RecordingsErrors.NOT_FOUND
             );
+        });
+
+        it("maps REC-004 to RecordingsErrors.DELETE_FAILED", () => {
+            expect(
+                mapper.ToError(
+                    RecordingsApiErrors.RECORDING_DELETE_FAILED,
+                    RecordingsErrors.GENERAL_ERROR
+                )
+            ).toBe(RecordingsErrors.DELETE_FAILED);
+        });
+
+        it.each([
+            ["REC-001", RecordingsErrors.NOT_FOUND],
+            ["REC-002", RecordingsErrors.INVALID_RECORDING_ID],
+            ["REC-003", RecordingsErrors.ONLY_FOR_SUBSCRIBERS],
+            ["REC-004", RecordingsErrors.DELETE_FAILED],
+            ["REC-005", RecordingsErrors.PERSISTENCE_FAILED],
+            ["REC-006", RecordingsErrors.INVALID_NAME],
+            ["REC-007", RecordingsErrors.INVALID_DESCRIPTION],
+            ["REC-008", RecordingsErrors.INVALID_TYPE],
+            ["REC-009", RecordingsErrors.INVALID_TIER],
+            ["REC-010", RecordingsErrors.INVALID_FILE],
+            ["REC-011", RecordingsErrors.UPLOAD_FAILED],
+            ["REC-012", RecordingsErrors.URL_GENERATION_FAILED],
+            ["E-999", RecordingsErrors.UNEXPECTED_SERVER_ERROR],
+        ])("maps %s to its domain error", (code, expectedError) => {
+            expect(mapper.ToError(code, RecordingsErrors.GENERAL_ERROR)).toBe(expectedError);
+            expect(es.translation.errors.recordings[expectedError]).toBeDefined();
+        });
+
+        it.each([
+            [RecordingsErrors.INVALID_RECORDING_ID, "El identificador de la grabación no es válido."],
+            [RecordingsErrors.ONLY_FOR_SUBSCRIBERS, "Necesitas una suscripción activa para acceder a esta grabación."],
+            [RecordingsErrors.PERSISTENCE_FAILED, "No se pudo guardar la grabación."],
+            [RecordingsErrors.INVALID_FILE, "El archivo de grabación no es válido."],
+        ])("provides a Spanish translation for %s", (code, expectedMessage) => {
+            expect(es.translation.errors.recordings[code]).toBe(expectedMessage);
         });
 
         it("returns fallback when code is unknown", () => {

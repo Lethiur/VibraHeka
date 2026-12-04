@@ -1,4 +1,5 @@
 ﻿export enum TherapistsErrors {
     NOT_AUTHORIZED = "NOT_AUTHORIZED",
+    EMAIL_TOO_LONG = "EMAIL_TOO_LONG",
     GENERAL_ERROR = "GENERAL_ERROR"
 }
