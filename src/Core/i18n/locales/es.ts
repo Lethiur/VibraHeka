@@ -19,6 +19,7 @@ import { SubscriptionErrors } from "@users/Domain/Errors/SubscriptionErrors";
 export const es = {
     translation: {
         errors: {
+            title: "Error",
             auth: {
                 [AuthErrorCodes.USER_ALREADY_EXISTS]: "El usuario o email ya existe en el sistema.",
                 [AuthErrorCodes.INVALID_PASSWORD]: "La contraseña proporcionada no es válida.",

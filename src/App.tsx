@@ -12,6 +12,9 @@ import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys";
 import { lazy, Suspense, useEffect } from 'react';
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
 import { UserRoles } from '@auth/Domain/Enums/UserRoles.ts';
+import { UseToast } from '@core/Presentation/Hooks/UseToast'
+import { handleAuthUnauthorized } from '@auth/Presentation/Utils/AuthUnauthorizedHandler'
+import { useTranslation } from 'react-i18next'
 const Registro = lazy(() => import('@auth/Presentation/pages/Registro/Registration.tsx'))
 const Login = lazy(() => import("@auth/Presentation/pages/Login/Login"))
 const ForgotPassword = lazy(() => import("@auth/Presentation/pages/ForgotPassword/ForgotPassword"))
@@ -45,6 +48,8 @@ function App() {
 
     const isAuthenticated = useAtomValue(isAuthenticatedAtom);
     const { logout } = useLogout();
+    const { ShowNotification } = UseToast();
+    const { t } = useTranslation();
     const { pathname } = useLocation();
 
     const ROUTES_WITHOUT_NAVBAR = ['/clases-gratuitas'];
@@ -56,10 +61,12 @@ function App() {
     }, [pathname]);
 
     useEffect(() => {
-        const handler = () => logout();
+        const handler = (event: Event) => {
+            handleAuthUnauthorized(event, { logout, showNotification: ShowNotification, translate: t });
+        };
         window.addEventListener("auth:unauthorized", handler);
         return () => window.removeEventListener("auth:unauthorized", handler);
-    }, [logout]);
+    }, [logout, ShowNotification, t]);
 
     function getRole(): UserRoles {
         return localStorage.getItem(STORAGE_KEYS.ROLE) as UserRoles ?? UserRoles.User;

@@ -17,6 +17,7 @@ const API_ORIGIN = !import.meta.env.DEV && /^https?:\/\//i.test(BASE_URL)
     : undefined;
 let refreshInFlight: Promise<Result<string, string>> | null = null;
 let lastUnauthorizedEventAtMs = 0;
+let lastUnauthorizedEventErrorCode: string | undefined;
 
 const UNAUTHORIZED_EVENT = "auth:unauthorized";
 const UNAUTHORIZED_EVENT_THROTTLE_MS = 1000;
@@ -106,7 +107,7 @@ export default class BackendDatasource {
                 this.StorageService.setString(STORAGE_KEYS.AUTH_TOKEN, refreshResult.value);
                 return this.AxiosInstance.request(originalRequest!);
             }
-            this.notifyUnauthorized();
+            this.notifyUnauthorized(refreshResult.isErr() ? refreshResult.error : undefined);
             throw error;
         });
     }
@@ -117,12 +118,16 @@ export default class BackendDatasource {
      *
      * @return {void} Does not return a value.
      */
-    private notifyUnauthorized(): void {
+    private notifyUnauthorized(errorCode?: string): void {
         if (typeof window === "undefined") return;
         const now = Date.now();
-        if (now - lastUnauthorizedEventAtMs < UNAUTHORIZED_EVENT_THROTTLE_MS) return;
+        if (
+            now - lastUnauthorizedEventAtMs < UNAUTHORIZED_EVENT_THROTTLE_MS
+            && (!errorCode || errorCode === lastUnauthorizedEventErrorCode)
+        ) return;
         lastUnauthorizedEventAtMs = now;
-        window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
+        lastUnauthorizedEventErrorCode = errorCode;
+        window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT, { detail: { errorCode } }));
     }
 
     /**

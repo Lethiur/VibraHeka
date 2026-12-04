@@ -47,6 +47,7 @@ export default function Verification() {
 
     // Vars
     const isSubmitting = resendingVerificationCode || loginLoading || loading;
+    const authError = verificationError || loginError || resendingError;
 
     /**
      * Tracks events for user interactions using Google Analytics via ReactGA.
@@ -106,7 +107,10 @@ export default function Verification() {
 
     return (
         <AuthLayout title={t('pages.verification.title')} subtitle={t('pages.verification.description')}>
-            <ErrorBox message={verificationError || loginError || resendingError} variant="danger"/>
+            <ErrorBox
+                message={authError ? t(`errors.auth.${authError}`, {defaultValue: String(authError)}) : null}
+                variant="danger"
+            />
             <Row className="g-3 verification-actions">
                 <Col xs={12} md={6}>
                     {(!isSubmitting || !verificationToken) && (
