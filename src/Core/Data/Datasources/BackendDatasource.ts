@@ -12,7 +12,7 @@ import {BASE_PATH} from "@/Generated/api/authentication/base.ts";
 import {BadRequestResponse} from "@/Generated/api/users";
 
 export const BASE_URL: string =   import.meta.env.VITE_API_BASE_URL || "/api/v1";
-const API_ORIGIN = /^https?:\/\//i.test(BASE_URL)
+const API_ORIGIN = !import.meta.env.DEV && /^https?:\/\//i.test(BASE_URL)
     ? new URL(BASE_URL).origin
     : undefined;
 let refreshInFlight: Promise<Result<string, string>> | null = null;
