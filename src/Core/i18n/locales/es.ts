@@ -28,6 +28,7 @@ export const es = {
                 [AuthErrorCodes.WRONG_VERIFICATION_CODE]: "El código de verificación es incorrecto.",
                 [AuthErrorCodes.INVALID_EMAIL]: "El formato del correo electrónico es inválido.",
                 [AuthErrorCodes.INVALID_FULL_NAME]: "El nombre completo no cumple con los criterios requeridos.",
+                [AuthErrorCodes.NOT_AUTHORIZED]: "No tienes autorización para realizar esta acción.",
                 [AuthErrorCodes.EXPIRED_CODE]: "El código de verificación ha expirado.",
                 [AuthErrorCodes.USER_NOT_CONFIRMED]: "La cuenta de usuario no ha sido confirmada.",
                 [AuthErrorCodes.UNEXPECTED_ERROR]: "Ha ocurrido un error inesperado, por favor intenta nuevamente.",
@@ -59,7 +60,7 @@ export const es = {
             profile: {
                 [ProfileErrors.INVALID_PROFILE_ID]: "El perfil indicado no es válido.",
                 [ProfileErrors.INVALID_PASSWORD]: "La nueva contraseña no cumple los criterios de seguridad.",
-                [ProfileErrors.NOT_AUTHORIZED]: "La contraseña actual no es válida.",
+                [ProfileErrors.NOT_AUTHORIZED]: "No tienes autorización para realizar esta acción.",
                 [ProfileErrors.RATE_LIMITED]: "Demasiados intentos. Inténtalo de nuevo en unos minutos.",
                 [ProfileErrors.GENERIC_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente.",
                 [ProfileErrors.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente.",

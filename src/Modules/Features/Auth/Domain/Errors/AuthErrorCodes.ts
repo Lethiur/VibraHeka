@@ -8,8 +8,8 @@ export enum AuthErrorCodes {
     UNEXPECTED_ERROR = 'US-005', // Note: UserException calls UnexpectedError E-005
     INVALID_EMAIL = 'US-006', // Note: UserException calls InvalidEmail E-006
     TOO_MANY_ATTEMPTS = 'US-017',
-    INVALID_FULL_NAME = 'US-007', // Note: UserException calls InvalidFullName E-007, same as NotAuthorized
-    NOT_AUTHORIZED = 'US-007',
+    INVALID_FULL_NAME = 'US-007', // Note: UserException calls InvalidFullName E-007
+    NOT_AUTHORIZED = 'US-013',
     EXPIRED_CODE = 'US-008',
     WRONG_VERIFICATION_CODE = 'US-009',
     USER_NOT_CONFIRMED = 'US-010',
