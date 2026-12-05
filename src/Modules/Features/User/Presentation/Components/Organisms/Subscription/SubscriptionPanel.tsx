@@ -52,6 +52,7 @@ export default function SubscriptionPanel({timeZone}: SubscriptionPanelProps) {
     } = UseReactivateSubscription();
 
     UseRefreshSubscription(subscription?.isPaymentPending() ?? false);
+    const displayedError = subscriptionError || cancelSubscriptionError || getSubscriptionPanelError || error || reactivateSubscriptionError;
 
     useEffect(() => {
         if (checkoutURL) {
@@ -148,7 +149,9 @@ export default function SubscriptionPanel({timeZone}: SubscriptionPanelProps) {
                 {subscriptionError !== SubscriptionErrors.SUBSCRIPTION_NOT_FOUND && (
                     <Col md={12} sm={12} lg={12}>
                         <ErrorBox
-                            message={subscriptionError || cancelSubscriptionError || getSubscriptionPanelError || error || reactivateSubscriptionError}
+                            message={displayedError
+                                ? t(`errors.subscription.${displayedError}`, { defaultValue: displayedError })
+                                : null}
                             variant="danger"
                         />
                     </Col>

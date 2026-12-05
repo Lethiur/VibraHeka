@@ -15,6 +15,10 @@ export const API_ERROR_MAP: Partial<Record<EventsApiErrors, EventsErrors>> = {
     [EventsApiErrors.INVALID_EVENT_DURATION]: EventsErrors.INVALID_DURATION,
     [EventsApiErrors.INVALID_EVENT_TIMEZONE]: EventsErrors.INVALID_TIMEZONE,
     [EventsApiErrors.INVALID_EVENT_DATE]: EventsErrors.INVALID_DATE,
+    [EventsApiErrors.EVENT_PERSISTENCE_FAILED]: EventsErrors.PERSISTENCE_FAILED,
+    [EventsApiErrors.EVENT_QUERY_FAILED]: EventsErrors.LIST_FAILED,
+    [EventsApiErrors.EVENT_UPDATE_FAILED]: EventsErrors.UPDATE_FAILED,
+    [EventsApiErrors.EVENT_DELETE_FAILED]: EventsErrors.DELETE_FAILED,
     [EventsApiErrors.CATALOG_NOT_FOUND]: EventsErrors.NOT_FOUND,
     [EventsApiErrors.CATALOG_UPDATE_FAILED]: EventsErrors.UPDATE_FAILED,
 };

@@ -14,4 +14,6 @@ export enum EmailTemplateErrors {
      * Error when the action is invalid.
      */
     INVALID_ACTION = "ET-003",
+    STORAGE_FAILED = "ET-011",
+    UNEXPECTED_SERVER_ERROR = "E-999",
 }

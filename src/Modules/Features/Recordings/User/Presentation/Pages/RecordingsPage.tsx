@@ -19,6 +19,7 @@ import { SubscriptionStatus } from "@users/Domain/Enums/SubscriptionStatus.ts";
 import PageHero from "@core/Presentation/Components/molecules/PageHero/PageHero";
 import { Clock, PlayCircle, Sparkles } from "lucide-react";
 import heroRecordings from "@/Assets/Images/hero-recordings.jpg";
+import { useTranslation } from "react-i18next";
 
 import "./RecordingsPage.scss";
 
@@ -29,6 +30,7 @@ const ACTIVE_SUBSCRIPTION_STATUSES: SubscriptionStatus[] = [
 ];
 
 const RecordingsPage: React.FC = () => {
+    const { t } = useTranslation();
     const isAuthenticated = useAtomValue(isAuthenticatedAtom);
     const { recordings, loading: recordingsLoading, error: recordingsError } = UseGetRecordings();
     const { getRecordingUrl, loading: urlLoading } = UseGetRecordingUrl();
@@ -93,7 +95,11 @@ const RecordingsPage: React.FC = () => {
                 <main className="recordings-page__content">
                     {recordingsError && (
                         <div className="mb-4">
-                            <ErrorBox message={"Error al cargar las grabaciones."} />
+                            <ErrorBox
+                                message={t(`errors.recordings.${recordingsError}`, {
+                                    defaultValue: t("errors.recordings.LIST_FAILED"),
+                                })}
+                            />
                         </div>
                     )}
 

@@ -1,6 +1,7 @@
 import EventMapper from "@events/Admin/Data/Mappers/EventMapper";
 import { EventsApiErrors } from "@events/Admin/Data/Errors/EventsApiErrors";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
+import { es } from "@core/i18n/locales/es";
 
 describe("EventMapper", () => {
     const mapper = new EventMapper();
@@ -58,6 +59,17 @@ describe("EventMapper", () => {
             expect(mapper.ToError("CAT-001", EventsErrors.GENERAL_ERROR)).toBe(
                 EventsErrors.NOT_FOUND
             );
+        });
+
+        it.each([
+            ["EV-006", EventsErrors.INVALID_NAME],
+            ["EV-014", EventsErrors.PERSISTENCE_FAILED],
+            ["EV-015", EventsErrors.LIST_FAILED],
+            ["EV-016", EventsErrors.UPDATE_FAILED],
+            ["EV-017", EventsErrors.DELETE_FAILED],
+        ])("maps individual code %s and provides a Spanish message", (code, expectedError) => {
+            expect(mapper.ToError(code, EventsErrors.GENERAL_ERROR)).toBe(expectedError);
+            expect(es.translation.errors.events[expectedError]).toBeDefined();
         });
 
         it("returns fallback when code is unknown", () => {

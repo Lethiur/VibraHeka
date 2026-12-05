@@ -2,12 +2,13 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { visualizer } from 'rollup-plugin-visualizer'
+import { resolveDevProxyTarget } from './viteProxy'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '')
     const isAnalyze = env.ANALYZE === 'true'
-    const proxyTarget = env.VITE_DEV_PROXY_TARGET || 'http://localhost:5000' //'https://cynxdwm17h.execute-api.eu-west-1.amazonaws.com'
+    const proxyTarget = resolveDevProxyTarget(env.VITE_DEV_PROXY_TARGET, env.VITE_API_BASE_URL)
     return {
         plugins: [react(), tsconfigPaths(), isAnalyze && visualizer({ open: true })].filter(Boolean),
         css: {

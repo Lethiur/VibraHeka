@@ -4,6 +4,7 @@ import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 import RecordingsDatasource from "../Datasources/RecordingsDatasource";
 import RecordingEntityMapper from "../Mappers/RecordingEntityMapper";
+import { mapRecordingsApiError } from "@recordings/Data/Mappers/RecordingsErrorMapper";
 
 export default class RecordingsRepositoryImpl implements IRecordingsRepository {
 
@@ -17,13 +18,13 @@ export default class RecordingsRepositoryImpl implements IRecordingsRepository {
         const datasourceResult = await this.Datasource.GetRecordings();
         return datasourceResult
             .map((response) => response.recordings.map((dto) => this.RecordingEntityMapper.ToDomain(dto)))
-            .mapErr((err) => err as RecordingsErrors);
+            .mapErr((error) => mapRecordingsApiError(error, RecordingsErrors.LIST_FAILED));
     }
 
     public async GetRecordingUrl(recordingId: string): Promise<Result<string, RecordingsErrors>> {
         const datasourceResult = await this.Datasource.GetRecordingUrl(recordingId);
         return datasourceResult
             .map((recordingUrl) => recordingUrl.downloadUrl)
-            .mapErr((err) => err as RecordingsErrors);
+            .mapErr((error) => mapRecordingsApiError(error, RecordingsErrors.URL_GENERATION_FAILED));
     }
 }

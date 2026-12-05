@@ -7,6 +7,7 @@ import { AdminGetAllTherapists200ResponseInner, CreateTherapistRequest } from "@
 export default class TherapistMapper {
     private readonly errorMap: Partial<Record<TherapistAPIErrors, TherapistsErrors>> = {
         [TherapistAPIErrors.NOT_AUTHORIZED]: TherapistsErrors.NOT_AUTHORIZED,
+        [TherapistAPIErrors.EMAIL_TOO_LONG]: TherapistsErrors.EMAIL_TOO_LONG,
     };
 
     public ToDomain(dto: AdminGetAllTherapists200ResponseInner): Therapist {

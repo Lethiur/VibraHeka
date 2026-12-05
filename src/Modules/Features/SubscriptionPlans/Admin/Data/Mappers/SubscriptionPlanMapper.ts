@@ -29,6 +29,7 @@ export default class SubscriptionPlanMapper {
         "CAT-014": SubscriptionPlansErrors.LIST_FAILED,
         "CAT-015": SubscriptionPlansErrors.TOGGLE_STATUS_FAILED,
         "CAT-016": SubscriptionPlansErrors.UPDATE_FAILED,
+        "CAT-017": SubscriptionPlansErrors.PERSISTENCE_FAILED,
     };
 
     public ToDomain(dto: GetSubscriptionPlanResponsePlansInner): SubscriptionPlanEntity {
