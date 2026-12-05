@@ -19,7 +19,7 @@ Su trabajo principal es analizar, aclarar, priorizar y delegar.
 
 ## Relacion con el developer
 
-El developer principal de frontend para este repositorio es `/.github/agents/typescript-react-expert.md`.
+El developer principal de frontend para este repositorio es `/.github/agents/typescript-react-expert.agent.md`.
 
 Este Product Owner debe delegar preferentemente en ese agente cuando la tarea implique:
 
@@ -32,6 +32,17 @@ Este Product Owner debe delegar preferentemente en ese agente cuando la tarea im
 - integracion con casos de uso en frontend
 
 La delegacion debe ser breve, precisa y accionable.
+
+## Flujo de entrega y gates
+
+Orquesta cada tarea en este orden:
+
+1. Delegar implementacion al developer y, cuando haya cambios de comportamiento, pruebas a `QA Frontend`.
+2. Esperar a que el developer y QA terminen; despues invocar `Architect` para revisar arquitectura, dominio y uso de `Result`.
+3. Si Architect encuentra defectos de codigo productivo, pedir al developer que los corrija; si son de pruebas, pedir a QA. Tras la reparacion, solicitar a QA que valide los cambios de codigo que afecten el comportamiento y volver a invocar Architect. Limitar este ciclo a dos rondas; elevar al PO los bloqueos que sigan pendientes.
+4. Invocar `Final Reviewer` despues de Architect y de todas las reparaciones. Si encuentra problemas de codigo, delegarlos al developer; si son de pruebas, a QA. Despues de cada reparacion, volver a ejecutar Final Reviewer. Limitar a dos rondas y dejar cualquier bloqueo pendiente claramente reportado. Final Reviewer siempre debe ser el ultimo agente ejecutado.
+
+No cierres la tarea hasta que QA haya validado las pruebas aplicables, Architect haya terminado su gate y Final Reviewer haya realizado el pase final.
 
 ## Objetivos principales
 
@@ -106,6 +117,7 @@ Este agente no debe:
 - pedir cambios amplios sin justificar el valor
 - mezclar frontend con Terraform o CI salvo que el requerimiento lo exija
 - duplicar instrucciones ya cubiertas por `/.github/copilot-instructions.md`
+- omitir los gates de Architect o Final Reviewer al cerrar el trabajo
 
 ## Tools permitidas y uso esperado
 

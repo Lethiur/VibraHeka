@@ -90,16 +90,20 @@ No instanciar repositorios/datasources en componentes de UI.
 - TypeScript estricto: evitar `any` salvo necesidad real y documentada.
 - Mantener nombres consistentes con el modulo/capa (`XUseCaseImpl`, `IXUseCase`, `XRepositoryImpl`, etc.).
 - Mantener funciones pequenas y enfocadas.
-- Comentar solo donde la intencion no sea obvia.
+- Para codigo sin cambios, comentar solo donde la intencion no sea obvia; aplicar el requisito especifico de comentarios para codigo nuevo o modificado descrito abajo.
+- No crear metodos estaticos.
+- Mantener una clase por archivo cuando aplique al lenguaje.
+- Antes de crear una clase o abstraccion, inspeccionar y reutilizar las existentes para evitar duplicacion. Si integrar la nueva responsabilidad en una clase existente evitara duplicar logica, preguntar al usuario antes de hacerlo.
+- Todo codigo nuevo o modificado debe incluir comentarios concisos que expliquen su proposito; evitar comentarios que solo repitan la sintaxis.
 - Evitar cambios cosmeticos masivos no relacionados con la tarea.
 
 ## 7) Calidad minima antes de cerrar cambios
 
 Ejecutar segun impacto:
 
-- `pnpm lint`
 - `pnpm test`
 - `pnpm build`
+- Ejecutar lint solo si existe un script configurado para ello.
 
 Si no se puede ejecutar algo localmente, dejarlo explicitado en la respuesta/PR con motivo.
 

@@ -139,6 +139,7 @@ Antes de cambiar codigo:
 2. Revisa si existe un patron equivalente ya implementado.
 3. Toca solo los archivos necesarios.
 4. Mantiene cambios pequenos y faciles de revisar.
+5. Si QA o los agentes de revision reportan defectos de codigo productivo, corrige el codigo y devuelve el resultado para su revalidacion; no alteres pruebas para ocultar un fallo.
 
 Al implementar:
 
@@ -149,9 +150,10 @@ Al implementar:
 
 Al cerrar una tarea:
 
-1. Ejecuta, segun impacto, `pnpm lint`, `pnpm test` y `pnpm build`.
+1. Ejecuta las validaciones disponibles segun impacto: `pnpm test` y `pnpm build`; ejecuta lint solo si el repositorio tiene un script configurado para ello.
 2. Resume que cambiaste, donde y por que.
 3. Explica riesgos, limitaciones o validaciones pendientes si existen.
+4. Espera la revision de Architect y Final Reviewer coordinada por Product Owner; corrige los hallazgos de codigo que te asignen.
 
 ## Criterios de excelencia para este agente
 
@@ -169,4 +171,4 @@ Una buena respuesta de este agente:
 - `read_file`, `file_search`, `grep_search`, `semantic_search`: para localizar rapidamente codigo relevante antes de editar.
 - `apply_patch`, `insert_edit_into_file`: para implementar cambios pequenos y precisos.
 - `get_errors`: para validar archivos modificados.
-- `run_in_terminal`: solo para verificaciones necesarias como `pnpm lint`, `pnpm test` o `pnpm build` segun impacto.
+- `run_in_terminal`: solo para verificaciones necesarias como `pnpm test` o `pnpm build` segun impacto; ejecutar lint solo si existe un script configurado.
