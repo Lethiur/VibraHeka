@@ -24,6 +24,8 @@ type PrimaryTextInputProps = {
     autoCapitalize?: "none" | "sentences" | "words" | "characters"
     autoCorrect?: "on" | "off"
     spellCheck?: boolean
+    min?: string | number
+    step?: string | number
 }
 
 
@@ -46,6 +48,8 @@ export default function PrimaryTextInput({
     autoCapitalize,
     autoCorrect,
     spellCheck,
+    min,
+    step,
     placeholder
 }: PrimaryTextInputProps) {
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -104,6 +108,8 @@ export default function PrimaryTextInput({
                         autoCapitalize={autoCapitalize}
                         autoCorrect={autoCorrect}
                         spellCheck={spellCheck}
+                        min={min}
+                        step={step}
                         isInvalid={!!error}
                     />
                 )}

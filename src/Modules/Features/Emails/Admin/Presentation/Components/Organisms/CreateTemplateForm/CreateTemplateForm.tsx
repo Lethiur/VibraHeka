@@ -1,16 +1,16 @@
-import { Form } from "react-bootstrap";
-import UseCreateTemplateSkeleton from "@emails/Admin/Presentation/Hooks/UseCreateTemplateSkeleton";
-import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
-import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
-import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
-import { useTranslation } from "react-i18next";
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import UseCreateTemplateSkeleton from "@emails/Admin/Presentation/Hooks/UseCreateTemplateSkeleton";
+import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
+import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
+import AdminResourceForm from "@core/Presentation/Components/organisms/AdminResourceForm/AdminResourceForm";
 
 interface CreateTemplateFormProps {
     onTemplateSaved: (templateID: string, templateName: string) => void;
+    onCancel?: () => void;
 }
 
-export default function CreateTemplateForm({ onTemplateSaved }: CreateTemplateFormProps) {
+export default function CreateTemplateForm({ onTemplateSaved, onCancel }: CreateTemplateFormProps) {
     const { t } = useTranslation();
     const { CreateTemplateSkeleton, loading, error, validationErrors, templateId } = UseCreateTemplateSkeleton();
     const [templateName, setTemplateName] = useState("");
@@ -27,6 +27,7 @@ export default function CreateTemplateForm({ onTemplateSaved }: CreateTemplateFo
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (loading) return;
         submittedNameRef.current = templateName.trim();
         await CreateTemplateSkeleton(submittedNameRef.current);
     };
@@ -36,25 +37,27 @@ export default function CreateTemplateForm({ onTemplateSaved }: CreateTemplateFo
         : undefined;
 
     return (
-        <Form noValidate onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+        <AdminResourceForm onSubmit={handleSubmit}>
             <ErrorBox message={error ? t(`errors.emails.${error}`, { defaultValue: String(error) }) : null} />
 
-            <PrimaryTextInput
-                label={t("pages.admin.emails.form.name_label")}
-                name="templateName"
-                value={templateName}
-                onChange={(e) => setTemplateName(e.target.value)}
-                disabled={loading}
-                error={nameError}
-            />
+            <AdminResourceForm.Section>
+                <PrimaryTextInput
+                    label={t("pages.admin.emails.form.name_label")}
+                    name="templateName"
+                    value={templateName}
+                    onChange={(e) => setTemplateName(e.target.value)}
+                    disabled={loading}
+                    error={nameError}
+                />
+            </AdminResourceForm.Section>
 
-            <PrimaryButton
-                label={t("pages.admin.emails.form.submit_button")}
-                type="submit"
-                variant="primary"
-                disabled={loading}
-                fullWidth={true}
+            <AdminResourceForm.Footer
+                cancelLabel={t("pages.admin.emails.form.cancel_button")}
+                onCancel={onCancel}
+                submitLabel={t("pages.admin.emails.form.submit_button")}
+                submitDisabled={loading}
+                loading={loading}
             />
-        </Form>
+        </AdminResourceForm>
     );
 }

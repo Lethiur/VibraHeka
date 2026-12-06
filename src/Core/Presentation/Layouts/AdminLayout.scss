@@ -181,11 +181,91 @@
         padding: vars.$space-5 vars.$space-5 vars.$space-8;
         min-width: 0;
 
-        table {
-            display: block;
-            width: 100%;
+        .table-responsive {
+            border: 1px solid vars.$color-gray-200;
+            border-radius: vars.$radius-lg;
+            background: vars.$color-surface;
+            box-shadow: vars.$shadow-sm;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
+        }
+
+        .table {
+            display: table;
+            width: 100%;
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+            --bs-table-bg: transparent;
+            --bs-table-color: #{vars.$color-dark};
+            --bs-table-border-color: #{vars.$color-gray-200};
+            --bs-table-hover-bg: rgba(163, 113, 238, 0.045);
+            --bs-table-hover-color: #{vars.$color-dark};
+            --bs-table-striped-bg: #{vars.$color-surface-tinted};
+            --bs-table-striped-color: #{vars.$color-dark};
+
+            thead th {
+                background-color: vars.$color-surface-tinted;
+                color: vars.$color-dark-muted;
+                font-family: fonts.$font-primary;
+                font-size: fonts.$font-size-xs;
+                font-weight: fonts.$font-weight-semibold;
+                letter-spacing: vars.$tracking-wider;
+                text-transform: uppercase;
+                padding: 0.9rem 1.15rem;
+                border-top: 0;
+                border-bottom: 1px solid vars.$color-gray-200;
+                white-space: nowrap;
+                vertical-align: middle;
+            }
+
+            tbody {
+                td {
+                    padding: 0.95rem 1.15rem;
+                    vertical-align: middle;
+                    color: vars.$color-dark;
+                    font-size: fonts.$font-size-sm;
+                    font-variant-numeric: tabular-nums;
+                    border-bottom: 1px solid vars.$color-gray-200;
+                    transition: background-color vars.$transition-fast;
+
+                    &:first-child {
+                        font-weight: fonts.$font-weight-medium;
+                    }
+
+                    &[colspan] {
+                        text-align: center;
+                        color: vars.$color-dark-muted;
+                        font-weight: fonts.$font-weight-regular;
+                        padding-block: vars.$space-8;
+                    }
+                }
+
+                tr:last-child td {
+                    border-bottom: 0;
+                }
+            }
+
+            &.table-hover tbody tr:hover > * {
+                --bs-table-bg-state: rgba(163, 113, 238, 0.045);
+                background-color: rgba(vars.$color-primary, 0.045);
+            }
+
+            &.table-striped > tbody > tr:nth-of-type(odd) > * {
+                --bs-table-bg-type: rgba(245, 241, 234, 0.7);
+                background-color: rgba(vars.$color-surface-tinted, 0.7);
+            }
+
+            &.table-bordered {
+                th,
+                td {
+                    border-right: 1px solid vars.$color-gray-200;
+
+                    &:last-child {
+                        border-right: 0;
+                    }
+                }
+            }
         }
     }
 }

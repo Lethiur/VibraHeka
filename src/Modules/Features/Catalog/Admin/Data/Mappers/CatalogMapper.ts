@@ -5,6 +5,15 @@ import { CreateSellableItemPriceEntity } from "@catalog/Domain/Entities/CreateSe
 import { SellableItemEntity } from "@catalog/Domain/Entities/SellableItemEntity";
 import { SellableItemPriceEntity } from "@catalog/Domain/Entities/SellableItemPriceEntity";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
+import { BundleComponentProductType } from "@catalog/Domain/Entities/BundleComponentEntity";
+import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
+import { CreateBundleEntity } from "@catalog/Domain/Entities/CreateBundleEntity";
+import {
+  BundleCreateRequest,
+  BundleCreateRequestComponentsInnerProductTypeEnum,
+  BundleGet200ResponseInner,
+  BundleGet200ResponseInnerComponentsInnerProductTypeEnum,
+} from "@/Generated/api/bundles";
 import {
   CreatePriceRequest,
   CreatePriceRequestBillingIntervalEnum,
@@ -124,6 +133,66 @@ export default class CatalogMapper {
       ExternalProductID: "",
       ExternalPriceID: "",
       IsActive: true,
+    };
+  }
+
+  private mapBundleComponentProductType(
+    type: BundleGet200ResponseInnerComponentsInnerProductTypeEnum
+  ): BundleComponentProductType {
+    switch (type) {
+      case BundleGet200ResponseInnerComponentsInnerProductTypeEnum.Event:
+        return "event";
+      case BundleGet200ResponseInnerComponentsInnerProductTypeEnum.SubscriptionPlan:
+        return "subscriptionPlan";
+      case BundleGet200ResponseInnerComponentsInnerProductTypeEnum.DigitalRecording:
+      default:
+        return "digitalRecording";
+    }
+  }
+
+  private mapBundleComponentProductTypeToApi(
+    type: BundleComponentProductType
+  ): BundleCreateRequestComponentsInnerProductTypeEnum {
+    switch (type) {
+      case "event":
+        return BundleCreateRequestComponentsInnerProductTypeEnum.Event;
+      case "subscriptionPlan":
+        return BundleCreateRequestComponentsInnerProductTypeEnum.SubscriptionPlan;
+      case "digitalRecording":
+      default:
+        return BundleCreateRequestComponentsInnerProductTypeEnum.DigitalRecording;
+    }
+  }
+
+  public ToBundleDomain(dto: BundleGet200ResponseInner): BundleEntity {
+    return {
+      BundleID: dto.id,
+      Name: dto.name,
+      Type: dto.type,
+      SellableItemID: dto.sellableItemId,
+      Prices: dto.prices.map((price) => ({
+        PriceID: price.id,
+        Amount: price.amount,
+        Currency: price.currency,
+      })),
+      Components: dto.components.map((component) => ({
+        ReferenceID: component.referenceId,
+        ProductType: this.mapBundleComponentProductType(component.productType),
+        Quantity: component.quantity,
+      })),
+    };
+  }
+
+  public ToCreateBundleRequest(entity: CreateBundleEntity): BundleCreateRequest {
+    return {
+      name: entity.Name,
+      price: entity.Price,
+      currency: entity.Currency,
+      components: entity.Components.map((component) => ({
+        referenceId: component.ReferenceID,
+        productType: this.mapBundleComponentProductTypeToApi(component.ProductType),
+        quantity: component.Quantity,
+      })),
     };
   }
 }

@@ -6,6 +6,8 @@ import { CreateSellableItemPriceEntity } from "@catalog/Domain/Entities/CreateSe
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
 import CatalogDatasource from "@catalog/Admin/Data/Datasources/CatalogDatasource";
 import CatalogMapper from "@catalog/Admin/Data/Mappers/CatalogMapper";
+import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
+import { CreateBundleEntity } from "@catalog/Domain/Entities/CreateBundleEntity";
 
 export default class CatalogRepositoryImpl implements ICatalogRepository {
   constructor(
@@ -31,5 +33,18 @@ export default class CatalogRepositoryImpl implements ICatalogRepository {
   public async TogglePriceActive(priceId: string, productId: string): Promise<Result<void, CatalogErrors>> {
     const result = await this.Datasource.TogglePriceActive({ priceId, productId });
     return result.mapErr((code) => this.Mapper.ToError(code, CatalogErrors.TOGGLE_FAILED));
+  }
+
+  public async GetBundles(): Promise<Result<BundleEntity[], CatalogErrors>> {
+    const result = await this.Datasource.GetBundles();
+    return result
+      .map((bundles) => bundles.map((bundle) => this.Mapper.ToBundleDomain(bundle)))
+      .mapErr((code) => this.Mapper.ToError(code, CatalogErrors.FETCH_BUNDLES_FAILED));
+  }
+
+  public async CreateBundle(data: CreateBundleEntity): Promise<Result<void, CatalogErrors>> {
+    const request = this.Mapper.ToCreateBundleRequest(data);
+    const result = await this.Datasource.CreateBundle(request);
+    return result.mapErr((code) => this.Mapper.ToError(code, CatalogErrors.CREATE_BUNDLE_FAILED));
   }
 }

@@ -163,6 +163,7 @@ export default function SubscriptionPlansPage() {
             />
             <VHModal
                 show={showFormModal}
+                size="lg"
                 backdrop={loading ? "static" : true}
                 keyboard={!loading}
                 onHide={() => { if (!loading) setShowFormModal(false); }}
@@ -173,7 +174,9 @@ export default function SubscriptionPlansPage() {
                 </VHModal.Header>
                 <VHModal.Body>
                     <CreateSubscriptionPlanForm
+                        key={showFormModal ? "open" : "closed"}
                         onSubmit={handleSubmit}
+                        onCancel={() => { if (!loading) setShowFormModal(false); }}
                         loading={loading}
                         disabled={loading}
                         error={error}

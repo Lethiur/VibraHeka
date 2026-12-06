@@ -1,9 +1,12 @@
+import { useMemo, useState } from "react";
 import { Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { ValidationErrors } from "fluentvalidation-ts";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
-import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
+import SegmentedPillSelector from "@core/Presentation/Components/molecules/SegmentedPillSelector/SegmentedPillSelector";
+import AdminResourceForm from "@core/Presentation/Components/organisms/AdminResourceForm/AdminResourceForm";
+import { FormatPrice } from "@core/Utils/Utils";
 import { BillingInterval } from "@catalog/Domain/Enums/BillingInterval";
 import { CurrencyIsoCode } from "@events/Domain/Enums/CurrencyIsoCode";
 import { CreateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/CreateSubscriptionPlanEntity";
@@ -12,14 +15,22 @@ import "./CreateSubscriptionPlanForm.scss";
 
 export interface CreateSubscriptionPlanFormProps {
     onSubmit: (plan: CreateSubscriptionPlanEntity) => Promise<void>;
+    onCancel?: () => void;
     loading: boolean;
     disabled?: boolean;
     error: SubscriptionPlansErrors | null;
     validationErrors: ValidationErrors<CreateSubscriptionPlanEntity>;
 }
 
+const CURRENCY_OPTIONS = [
+    { value: CurrencyIsoCode.EUR, label: CurrencyIsoCode.EUR },
+    { value: CurrencyIsoCode.USD, label: CurrencyIsoCode.USD },
+    { value: CurrencyIsoCode.ARS, label: CurrencyIsoCode.ARS },
+] as const;
+
 export default function CreateSubscriptionPlanForm({
     onSubmit,
+    onCancel,
     loading,
     disabled,
     error,
@@ -27,6 +38,18 @@ export default function CreateSubscriptionPlanForm({
 }: CreateSubscriptionPlanFormProps) {
     const { t } = useTranslation();
     const isDisabled = loading || disabled;
+
+    const [name, setName] = useState("");
+    const [description, setDescription] = useState("");
+    const [price, setPrice] = useState("");
+    const [currencyCode, setCurrencyCode] = useState<CurrencyIsoCode>(CurrencyIsoCode.EUR);
+    const [billingInterval, setBillingInterval] = useState<BillingInterval>(BillingInterval.Month);
+    const [includesFullCatalog, setIncludesFullCatalog] = useState(true);
+
+    const intervalOptions = useMemo(() => [
+        { value: BillingInterval.Month, label: t("pages.admin.subscription_plans.form.intervals.monthly") },
+        { value: BillingInterval.Year, label: t("pages.admin.subscription_plans.form.intervals.yearly") },
+    ], [t]);
 
     const getValidationMessage = (errorCode?: string): string | undefined => {
         if (!errorCode) return undefined;
@@ -40,131 +63,123 @@ export default function CreateSubscriptionPlanForm({
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
         e.preventDefault();
-        const formData = new FormData(e.currentTarget);
-        const rawBillingInterval = formData.get("BillingInterval") as string;
-        const parsedInterval =
-            rawBillingInterval === String(BillingInterval.Year)
-                ? BillingInterval.Year
-                : BillingInterval.Month;
+        if (isDisabled) return;
 
-        const data: CreateSubscriptionPlanEntity = {
-            Name: ((formData.get("Name") as string) ?? "").trim(),
-            Description: ((formData.get("Description") as string) ?? "").trim(),
-            Price: parseFloat(formData.get("Price") as string) || 0,
-            CurrencyCode: (formData.get("CurrencyCode") as CurrencyIsoCode) ?? CurrencyIsoCode.EUR,
-            BillingInterval: parsedInterval,
-            IncludesFullCatalog: formData.get("IncludesFullCatalog") === "on",
-        };
-
-        await onSubmit(data);
+        await onSubmit({
+            Name: name.trim(),
+            Description: description.trim(),
+            Price: parseFloat(price) || 0,
+            CurrencyCode: currencyCode,
+            BillingInterval: billingInterval,
+            IncludesFullCatalog: includesFullCatalog,
+        });
     };
 
+    const parsedPrice = parseFloat(price);
+    const hasPricePreview = price.trim() !== "" && Number.isFinite(parsedPrice) && parsedPrice > 0;
+    const intervalLabel = billingInterval === BillingInterval.Year
+        ? t("pages.admin.subscription_plans.form.intervals.yearly")
+        : t("pages.admin.subscription_plans.form.intervals.monthly");
+
     return (
-        <section className="create-subscription-plan-form">
+        <div className="create-subscription-plan-form">
             <ErrorBox message={getDomainErrorMessage(error)} />
 
-            <Form onSubmit={handleSubmit} noValidate className="create-subscription-plan-form__body">
-                <PrimaryTextInput
-                    name="Name"
-                    label={t("pages.admin.subscription_plans.form.name_label")}
-                    disabled={isDisabled}
-                    required
-                    error={getValidationMessage(validationErrors.Name?.toString())}
-                />
-
-                <PrimaryTextInput
-                    name="Description"
-                    label={t("pages.admin.subscription_plans.form.description_label")}
-                    as="textarea"
-                    rows={3}
-                    disabled={isDisabled}
-                    required
-                    error={getValidationMessage(validationErrors.Description?.toString())}
-                />
-
-                <Form.Group controlId="Price" className="mb-3">
-                    <Form.Label>{t("pages.admin.subscription_plans.form.price_label")}</Form.Label>
-                    <Form.Control
-                        name="Price"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        required
+            <AdminResourceForm onSubmit={handleSubmit}>
+                <AdminResourceForm.Section title={t("pages.admin.subscription_plans.form.sections.details")}>
+                    <PrimaryTextInput
+                        name="Name"
+                        label={t("pages.admin.subscription_plans.form.name_label")}
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
                         disabled={isDisabled}
-                        isInvalid={!!validationErrors.Price}
+                        required
+                        error={getValidationMessage(validationErrors.Name?.toString())}
                     />
-                    {validationErrors.Price && (
-                        <Form.Control.Feedback type="invalid">
-                            {getValidationMessage(validationErrors.Price?.toString())}
-                        </Form.Control.Feedback>
-                    )}
-                </Form.Group>
 
-                <Form.Group controlId="CurrencyCode" className="mb-3">
-                    <Form.Label>{t("pages.admin.subscription_plans.form.currency_label")}</Form.Label>
-                    <Form.Select
-                        name="CurrencyCode"
+                    <PrimaryTextInput
+                        name="Description"
+                        label={t("pages.admin.subscription_plans.form.description_label")}
+                        as="textarea"
+                        rows={3}
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        disabled={isDisabled}
                         required
-                        disabled={isDisabled}
-                        isInvalid={!!validationErrors.CurrencyCode}
-                        defaultValue={CurrencyIsoCode.EUR}
-                    >
-                        <option value="">{t("pages.admin.subscription_plans.form.currency_placeholder")}</option>
-                        <option value={CurrencyIsoCode.EUR}>Euro (EUR)</option>
-                        <option value={CurrencyIsoCode.USD}>Dólar (USD)</option>
-                        <option value={CurrencyIsoCode.ARS}>Peso Argentino (ARS)</option>
-                    </Form.Select>
-                    {validationErrors.CurrencyCode && (
-                        <Form.Control.Feedback type="invalid">
-                            {getValidationMessage(validationErrors.CurrencyCode?.toString())}
-                        </Form.Control.Feedback>
-                    )}
-                </Form.Group>
-
-                <Form.Group controlId="BillingInterval" className="mb-3">
-                    <Form.Label>{t("pages.admin.subscription_plans.form.billing_interval_label")}</Form.Label>
-                    <Form.Select
-                        name="BillingInterval"
-                        required
-                        disabled={isDisabled}
-                        isInvalid={!!validationErrors.BillingInterval}
-                        defaultValue={String(BillingInterval.Month)}
-                    >
-                        <option value={String(BillingInterval.Month)}>
-                            {t("pages.admin.subscription_plans.form.intervals.monthly")}
-                        </option>
-                        <option value={String(BillingInterval.Year)}>
-                            {t("pages.admin.subscription_plans.form.intervals.yearly")}
-                        </option>
-                    </Form.Select>
-                    {validationErrors.BillingInterval && (
-                        <Form.Control.Feedback type="invalid">
-                            {getValidationMessage(validationErrors.BillingInterval?.toString())}
-                        </Form.Control.Feedback>
-                    )}
-                </Form.Group>
-
-                <Form.Group controlId="IncludesFullCatalog" className="mb-3">
-                    <Form.Check
-                        type="checkbox"
-                        name="IncludesFullCatalog"
-                        label={t("pages.admin.subscription_plans.form.includes_full_catalog_label")}
-                        disabled={isDisabled}
-                        defaultChecked={true}
+                        error={getValidationMessage(validationErrors.Description?.toString())}
                     />
-                </Form.Group>
+                </AdminResourceForm.Section>
 
-                {!isDisabled && (
-                    <PrimaryButton
-                        type="submit"
+                <AdminResourceForm.Section title={t("pages.admin.subscription_plans.form.sections.pricing")}>
+                    <div className="admin-resource-form__pricing-row">
+                        <PrimaryTextInput
+                            name="Price"
+                            label={t("pages.admin.subscription_plans.form.price_label")}
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={price}
+                            onChange={(e) => setPrice(e.target.value)}
+                            disabled={isDisabled}
+                            required
+                            error={getValidationMessage(validationErrors.Price?.toString())}
+                        />
+
+                        <SegmentedPillSelector<CurrencyIsoCode>
+                            label={t("pages.admin.subscription_plans.form.currency_label")}
+                            options={CURRENCY_OPTIONS}
+                            value={currencyCode}
+                            onChange={setCurrencyCode}
+                            disabled={isDisabled}
+                            error={getValidationMessage(validationErrors.CurrencyCode?.toString())}
+                        />
+                    </div>
+
+                    <SegmentedPillSelector<BillingInterval>
+                        label={t("pages.admin.subscription_plans.form.billing_interval_label")}
+                        options={intervalOptions}
+                        value={billingInterval}
+                        onChange={setBillingInterval}
                         disabled={isDisabled}
-                        fullWidth={true}
-                        label={loading
+                        error={getValidationMessage(validationErrors.BillingInterval?.toString())}
+                    />
+
+                    <div className="admin-resource-form__toggle-card">
+                        <Form.Check
+                            type="switch"
+                            id="IncludesFullCatalog"
+                            name="IncludesFullCatalog"
+                            label={t("pages.admin.subscription_plans.form.includes_full_catalog_label")}
+                            checked={includesFullCatalog}
+                            onChange={(e) => setIncludesFullCatalog(e.target.checked)}
+                            disabled={isDisabled}
+                        />
+                    </div>
+                </AdminResourceForm.Section>
+
+                <AdminResourceForm.Footer
+                    summary={
+                        <>
+                            {hasPricePreview && (
+                                <span className="admin-resource-form__summary-price">
+                                    {t("pages.admin.subscription_plans.form.price_preview")}:{" "}
+                                    <strong>{FormatPrice(parsedPrice, currencyCode)}</strong>
+                                </span>
+                            )}
+                            <span className="admin-resource-form__summary-pill">{intervalLabel}</span>
+                        </>
+                    }
+                    cancelLabel={t("pages.admin.subscription_plans.form.cancel_button")}
+                    onCancel={onCancel}
+                    submitLabel={
+                        loading
                             ? t("pages.admin.subscription_plans.form.submitting_button")
-                            : t("pages.admin.subscription_plans.form.submit_button")}
-                    />
-                )}
-            </Form>
-        </section>
+                            : t("pages.admin.subscription_plans.form.submit_button")
+                    }
+                    submitDisabled={isDisabled}
+                    loading={isDisabled}
+                />
+            </AdminResourceForm>
+        </div>
     );
 }

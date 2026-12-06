@@ -25,6 +25,7 @@ const adminNavGroups: AdminNavGroup[] = [
             { labelKey: "pages.admin.nav.recordings", to: "/admin/recordings", emoji: "🎬" },
             { labelKey: "pages.admin.nav.events", to: "/admin/events", emoji: "📅" },
             { labelKey: "pages.admin.nav.subscription_plans", to: "/admin/subscription-plans", emoji: "💎" },
+            { labelKey: "pages.admin.nav.bundles", to: "/admin/bundles", emoji: "🎁" },
         ],
     },
     {

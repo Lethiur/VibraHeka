@@ -95,35 +95,6 @@
             padding: 0.25rem 0.625rem;
         }
     }
-
-    &__actions {
-        display: flex;
-        gap: vars.$space-2;
-        flex-wrap: wrap;
-
-        .atom-button {
-            font-size: fonts.$font-size-xs;
-            padding: 0.25rem 0.625rem;
-        }
-    }
-
-    .table {
-        margin-bottom: 0;
-        border-color: vars.$color-gray-200;
-
-        thead th {
-            font-size: var(--type-caption-size);
-            letter-spacing: vars.$tracking-wide;
-            text-transform: uppercase;
-            color: vars.$color-dark-muted;
-            background-color: vars.$color-gray-100;
-            border-bottom-width: 1px;
-        }
-
-        tbody td {
-            vertical-align: middle;
-        }
-    }
 }
 
 @media (max-width: 992px) {

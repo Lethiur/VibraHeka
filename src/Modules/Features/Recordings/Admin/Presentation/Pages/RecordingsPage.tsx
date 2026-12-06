@@ -182,6 +182,7 @@ export default function RecordingsPage() {
             />
             <VHModal
                 show={showFormModal}
+                size="lg"
                 backdrop={loading ? "static" : true}
                 keyboard={!loading}
                 onHide={() => { if (!loading) setShowFormModal(false); }}
@@ -192,7 +193,9 @@ export default function RecordingsPage() {
                 </VHModal.Header>
                 <VHModal.Body>
                     <CreateRecordingForm
+                        key={showFormModal ? "open" : "closed"}
                         onSubmit={handleSubmit}
+                        onCancel={() => { if (!loading) setShowFormModal(false); }}
                         loading={loading}
                         disabled={loading}
                         error={error}
