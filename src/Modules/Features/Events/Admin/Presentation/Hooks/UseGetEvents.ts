@@ -1,5 +1,6 @@
 import { useContext } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import GenericUseQuery from "@core/Presentation/Hooks/GenericUseQuery";
 import GetEventsContext from "@events/Admin/Presentation/Context/GetEventsContext";
 import { EventEntity } from "@events/Domain/Entities/EventEntity";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
@@ -22,24 +23,17 @@ export default function UseGetEvents() {
     const UseCase = useContext(GetEventsContext);
     const queryClient = useQueryClient();
 
-    const fromDate = getDefaultFromDate();
-    const toDate = getDefaultToDate();
-
-    const { data, isLoading, error } = useQuery<EventEntity[], EventsErrors>({
-        queryKey: EVENTS_QUERY_KEY,
-        queryFn: async () => {
-            const result = await UseCase.Execute(fromDate, toDate);
-            if (result.isErr()) throw result.error;
-            return result.value;
-        },
-    });
+    const { data, isLoading, error } = GenericUseQuery<EventEntity[], EventsErrors>(
+        EVENTS_QUERY_KEY,
+        () => UseCase.Execute(getDefaultFromDate(), getDefaultToDate()),
+    );
 
     const refetch = () => queryClient.invalidateQueries({ queryKey: EVENTS_QUERY_KEY });
 
     return {
         events: data ?? [],
         loading: isLoading,
-        error: error as EventsErrors | null,
+        error: error ?? null,
         refetch,
     };
 }

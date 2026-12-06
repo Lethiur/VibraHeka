@@ -27,21 +27,21 @@ export interface AdminResourceFormFooterProps {
   className?: string;
 }
 
-const AdminResourceFormRoot: React.FC<AdminResourceFormProps> = ({
-  id,
-  onSubmit,
-  children,
-  className,
-}) => (
-  <Form
-    id={id}
-    noValidate
-    className={`admin-resource-form ${className ?? ""}`}
-    onSubmit={onSubmit}
-  >
-    {children}
-  </Form>
+const AdminResourceFormRoot = React.forwardRef<HTMLFormElement, AdminResourceFormProps>(
+  ({ id, onSubmit, children, className }, ref) => (
+    <Form
+      ref={ref}
+      id={id}
+      noValidate
+      className={`admin-resource-form ${className ?? ""}`}
+      onSubmit={onSubmit}
+    >
+      {children}
+    </Form>
+  ),
 );
+
+AdminResourceFormRoot.displayName = "AdminResourceForm";
 
 const AdminResourceFormSection: React.FC<AdminResourceFormSectionProps> = ({
   title,

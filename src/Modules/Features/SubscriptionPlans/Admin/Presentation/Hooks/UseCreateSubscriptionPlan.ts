@@ -1,42 +1,32 @@
-import { useContext, useState } from "react";
-import { ValidationErrors } from "fluentvalidation-ts";
-import InvalidEntityError from "@core/Application/Errors/InvalidEntityError";
+import { useContext } from "react";
+import GenericUseMutation from "@core/Presentation/Hooks/GenericUseMutation";
 import CreateSubscriptionPlanContext from "@subscriptionPlans/Admin/Presentation/Context/CreateSubscriptionPlanContext";
+import { SUBSCRIPTION_PLANS_QUERY_KEY } from "@subscriptionPlans/Admin/Presentation/Hooks/UseGetSubscriptionPlans";
 import { CreateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/CreateSubscriptionPlanEntity";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
 
 export default function UseCreateSubscriptionPlan() {
     const UseCase = useContext(CreateSubscriptionPlanContext);
 
-    const [loading, setLoading] = useState<boolean>(false);
-    const [createdId, setCreatedId] = useState<string | null>(null);
-    const [error, setError] = useState<SubscriptionPlansErrors | null>(null);
-    const [validationErrors, setValidationErrors] = useState<ValidationErrors<CreateSubscriptionPlanEntity>>({});
+    const mutation = GenericUseMutation<string, SubscriptionPlansErrors, CreateSubscriptionPlanEntity>(
+        ["subscriptionPlans", "create"],
+        (data) => UseCase.Execute(data),
+        {
+            fallbackError: SubscriptionPlansErrors.GENERAL_ERROR,
+            invalidateQueryKeys: [SUBSCRIPTION_PLANS_QUERY_KEY],
+        },
+    );
 
     const CreateSubscriptionPlan = async (data: CreateSubscriptionPlanEntity): Promise<void> => {
-        setLoading(true);
-        setError(null);
-
-        try {
-            const result = await UseCase.Execute(data);
-            setValidationErrors({});
-            result.match(setCreatedId, setError);
-        } catch (e: unknown) {
-            if (e instanceof InvalidEntityError) {
-                setValidationErrors(e.fieldErrors as ValidationErrors<CreateSubscriptionPlanEntity>);
-                return;
-            }
-            setError(SubscriptionPlansErrors.GENERAL_ERROR);
-        } finally {
-            setLoading(false);
-        }
+        await mutation.executeResult(data);
     };
 
     return {
         CreateSubscriptionPlan,
-        createdId,
-        loading,
-        error,
-        validationErrors,
+        createdId: mutation.data ?? null,
+        loading: mutation.loading,
+        error: mutation.error,
+        validationErrors: mutation.validationErrors ?? {},
+        reset: mutation.reset,
     };
 }

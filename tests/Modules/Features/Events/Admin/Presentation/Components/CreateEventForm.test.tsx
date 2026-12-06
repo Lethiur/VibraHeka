@@ -5,7 +5,6 @@ import CreateEventForm from "@events/Admin/Presentation/Components/CreateEventFo
 import { EventsApplicationErrors } from "@events/Admin/Application/Errors/EventsApplicationErrors";
 import { CurrencyIsoCode } from "@events/Domain/Enums/CurrencyIsoCode";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
-import { FormatPrice } from "@core/Utils/Utils";
 
 jest.mock("react-i18next", () => ({
     useTranslation: () => ({
@@ -40,7 +39,7 @@ describe("CreateEventForm", () => {
         return { ...utils, onSubmit, onCancel };
     };
 
-    it("fills fields, selects currency via SegmentedPillSelector, previews duration and price, and submits CreateEventEntity", async () => {
+    it("fills fields, selects currency via uncontrolled SegmentedPillSelector, and submits FormData as CreateEventEntity", async () => {
         const user = userEvent.setup();
         const { onSubmit } = renderForm();
 
@@ -64,12 +63,6 @@ describe("CreateEventForm", () => {
         await user.click(usdPill);
 
         expect(usdPill).toHaveAttribute("aria-pressed", "true");
-        expect(
-            screen.getByText('pages.admin.events.form.duration_summary:{"minutes":90}')
-        ).toBeInTheDocument();
-        expect(
-            screen.getByText(FormatPrice(35.5, CurrencyIsoCode.USD).replace(/\s+/g, " "))
-        ).toBeInTheDocument();
 
         await user.click(
             screen.getByRole("button", { name: "pages.admin.events.form.submit_button" })

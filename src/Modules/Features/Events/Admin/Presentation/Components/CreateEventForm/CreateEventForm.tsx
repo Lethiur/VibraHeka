@@ -1,4 +1,3 @@
-import { useMemo, useState } from "react";
 import { Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { ValidationErrors } from "fluentvalidation-ts";
@@ -6,7 +5,10 @@ import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
 import SegmentedPillSelector from "@core/Presentation/Components/molecules/SegmentedPillSelector/SegmentedPillSelector";
 import AdminResourceForm from "@core/Presentation/Components/organisms/AdminResourceForm/AdminResourceForm";
-import { FormatPrice } from "@core/Utils/Utils";
+import {
+    DEFAULT_TIMEZONE_OPTIONS,
+    SUPPORTED_CURRENCY_OPTIONS,
+} from "@core/Utils/Utils";
 import { CreateEventEntity } from "@events/Domain/Entities/CreateEventEntity";
 import { CurrencyIsoCode } from "@events/Domain/Enums/CurrencyIsoCode";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
@@ -21,28 +23,10 @@ export interface CreateEventFormProps {
     validationErrors: ValidationErrors<CreateEventEntity>;
 }
 
-const TIMEZONE_OPTIONS = [
-    { value: "UTC", label: "UTC" },
-    { value: "America/Buenos_Aires", label: "America/Buenos_Aires (ART)" },
-    { value: "America/New_York", label: "America/New_York (ET)" },
-    { value: "America/Los_Angeles", label: "America/Los_Angeles (PT)" },
-    { value: "Europe/Madrid", label: "Europe/Madrid (CET)" },
-    { value: "Europe/London", label: "Europe/London (GMT)" },
-    { value: "America/Mexico_City", label: "America/Mexico_City (CST)" },
-    { value: "America/Bogota", label: "America/Bogota (COT)" },
-    { value: "America/Santiago", label: "America/Santiago (CLT)" },
-] as const;
-
-const CURRENCY_OPTIONS = [
-    { value: CurrencyIsoCode.EUR, label: CurrencyIsoCode.EUR },
-    { value: CurrencyIsoCode.USD, label: CurrencyIsoCode.USD },
-    { value: CurrencyIsoCode.ARS, label: CurrencyIsoCode.ARS },
-] as const;
-
 function getDefaultTimezone(): string {
     try {
         const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (TIMEZONE_OPTIONS.some((option) => option.value === localTimezone)) {
+        if (DEFAULT_TIMEZONE_OPTIONS.some((option) => option.value === localTimezone)) {
             return localTimezone;
         }
     } catch {
@@ -61,14 +45,7 @@ export default function CreateEventForm({
 }: CreateEventFormProps) {
     const { t } = useTranslation();
     const isDisabled = loading || disabled;
-
-    const [eventName, setEventName] = useState("");
-    const [eventDescription, setEventDescription] = useState("");
-    const [eventDate, setEventDate] = useState("");
-    const [duration, setDuration] = useState("");
-    const [eventTimezone, setEventTimezone] = useState<string>(() => getDefaultTimezone());
-    const [price, setPrice] = useState("");
-    const [currencyCode, setCurrencyCode] = useState<CurrencyIsoCode>(CurrencyIsoCode.EUR);
+    const defaultTimezone = getDefaultTimezone();
 
     const getValidationMessage = (errorCode?: string): string | undefined => {
         if (!errorCode) return undefined;
@@ -84,21 +61,17 @@ export default function CreateEventForm({
         e.preventDefault();
         if (isDisabled) return;
 
+        const formData = new FormData(e.currentTarget);
         await onSubmit({
-            EventName: eventName.trim(),
-            EventDescription: eventDescription.trim(),
-            EventDate: eventDate,
-            Duration: parseInt(duration, 10) || 0,
-            EventTimezone: eventTimezone,
-            Price: parseFloat(price) || 0,
-            CurrencyCode: currencyCode,
+            EventName: ((formData.get("EventName") as string) ?? "").trim(),
+            EventDescription: ((formData.get("EventDescription") as string) ?? "").trim(),
+            EventDate: (formData.get("EventDate") as string) ?? "",
+            Duration: parseInt((formData.get("Duration") as string) ?? "", 10) || 0,
+            EventTimezone: (formData.get("EventTimezone") as string) ?? "",
+            Price: parseFloat((formData.get("Price") as string) ?? "") || 0,
+            CurrencyCode: ((formData.get("CurrencyCode") as CurrencyIsoCode) || CurrencyIsoCode.EUR),
         });
     };
-
-    const parsedDuration = useMemo(() => parseInt(duration, 10), [duration]);
-    const parsedPrice = useMemo(() => parseFloat(price), [price]);
-    const hasDurationSummary = Number.isInteger(parsedDuration) && parsedDuration > 0;
-    const hasPricePreview = price.trim() !== "" && Number.isFinite(parsedPrice) && parsedPrice > 0;
 
     return (
         <div className="create-event-form">
@@ -109,8 +82,6 @@ export default function CreateEventForm({
                     <PrimaryTextInput
                         name="EventName"
                         label={t("pages.admin.events.form.name_label")}
-                        value={eventName}
-                        onChange={(e) => setEventName(e.target.value)}
                         disabled={isDisabled}
                         required
                         error={getValidationMessage(validationErrors.EventName?.toString())}
@@ -121,8 +92,6 @@ export default function CreateEventForm({
                         label={t("pages.admin.events.form.description_label")}
                         as="textarea"
                         rows={3}
-                        value={eventDescription}
-                        onChange={(e) => setEventDescription(e.target.value)}
                         disabled={isDisabled}
                         required
                         error={getValidationMessage(validationErrors.EventDescription?.toString())}
@@ -135,8 +104,6 @@ export default function CreateEventForm({
                             name="EventDate"
                             label={t("pages.admin.events.form.date_label")}
                             type="datetime-local"
-                            value={eventDate}
-                            onChange={(e) => setEventDate(e.target.value)}
                             disabled={isDisabled}
                             required
                             error={getValidationMessage(validationErrors.EventDate?.toString())}
@@ -147,8 +114,6 @@ export default function CreateEventForm({
                             label={t("pages.admin.events.form.duration_label")}
                             type="number"
                             min="1"
-                            value={duration}
-                            onChange={(e) => setDuration(e.target.value)}
                             disabled={isDisabled}
                             required
                             error={getValidationMessage(validationErrors.Duration?.toString())}
@@ -161,14 +126,13 @@ export default function CreateEventForm({
                             <Form.Select
                                 name="EventTimezone"
                                 className="admin-resource-form__select"
-                                value={eventTimezone}
-                                onChange={(e) => setEventTimezone(e.target.value)}
+                                defaultValue={defaultTimezone}
                                 required
                                 disabled={isDisabled}
                                 isInvalid={!!validationErrors.EventTimezone}
                             >
                                 <option value="">{t("pages.admin.events.form.timezone_placeholder")}</option>
-                                {TIMEZONE_OPTIONS.map((timezone) => (
+                                {DEFAULT_TIMEZONE_OPTIONS.map((timezone) => (
                                     <option key={timezone.value} value={timezone.value}>
                                         {timezone.label}
                                     </option>
@@ -191,18 +155,16 @@ export default function CreateEventForm({
                             type="number"
                             min="0"
                             step="0.01"
-                            value={price}
-                            onChange={(e) => setPrice(e.target.value)}
                             disabled={isDisabled}
                             required
                             error={getValidationMessage(validationErrors.Price?.toString())}
                         />
 
-                        <SegmentedPillSelector<CurrencyIsoCode>
+                        <SegmentedPillSelector<string>
+                            name="CurrencyCode"
                             label={t("pages.admin.events.form.currency_label")}
-                            options={CURRENCY_OPTIONS}
-                            value={currencyCode}
-                            onChange={setCurrencyCode}
+                            options={SUPPORTED_CURRENCY_OPTIONS}
+                            defaultValue={CurrencyIsoCode.EUR}
                             disabled={isDisabled}
                             error={getValidationMessage(validationErrors.CurrencyCode?.toString())}
                         />
@@ -210,21 +172,6 @@ export default function CreateEventForm({
                 </AdminResourceForm.Section>
 
                 <AdminResourceForm.Footer
-                    summary={
-                        <>
-                            {hasDurationSummary && (
-                                <span className="admin-resource-form__summary-pill">
-                                    {t("pages.admin.events.form.duration_summary", { minutes: parsedDuration })}
-                                </span>
-                            )}
-                            {hasPricePreview && (
-                                <span className="admin-resource-form__summary-price">
-                                    {t("pages.admin.events.form.price_preview")}:{" "}
-                                    <strong>{FormatPrice(parsedPrice, currencyCode)}</strong>
-                                </span>
-                            )}
-                        </>
-                    }
                     cancelLabel={t("pages.admin.events.form.cancel_button")}
                     onCancel={onCancel}
                     submitLabel={

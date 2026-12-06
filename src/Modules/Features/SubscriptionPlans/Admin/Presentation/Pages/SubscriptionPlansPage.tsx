@@ -24,7 +24,14 @@ export default function SubscriptionPlansPage() {
     const { t } = useTranslation();
     const { ShowNotification } = UseToast();
     const queryClient = useQueryClient();
-    const { CreateSubscriptionPlan, createdId, loading, error, validationErrors } = UseCreateSubscriptionPlan();
+    const {
+        CreateSubscriptionPlan,
+        createdId,
+        loading,
+        error,
+        validationErrors,
+        reset: resetCreateState,
+    } = UseCreateSubscriptionPlan();
     const { plans, loading: listLoading, error: listError } = UseGetSubscriptionPlans();
     const { ToggleStatus, loading: toggleLoading } = UseToggleSubscriptionPlanStatus();
     const {
@@ -219,7 +226,10 @@ export default function SubscriptionPlansPage() {
                         </div>
                         <PrimaryButton
                             label={t("pages.admin.subscription_plans.new_plan_button")}
-                            onClick={() => setShowFormModal(true)}
+                            onClick={() => {
+                                resetCreateState();
+                                setShowFormModal(true);
+                            }}
                         />
                     </div>
                 </section>

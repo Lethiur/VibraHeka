@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
+import StatusBadge from "@core/Presentation/Components/atoms/StatusBadge/StatusBadge";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
 import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
 import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
@@ -20,11 +21,6 @@ export interface RecordingListProps {
     onDelete: (id: string) => Promise<void>;
     onToggleStatus: (id: string, activate: boolean) => Promise<void>;
 }
-
-const STATUS_BADGE_CLASS = {
-    active: "recording-list__badge--active",
-    inactive: "recording-list__badge--inactive",
-} as const;
 
 const TYPE_BADGE_CLASS: Record<RecordingType, string> = {
     [RecordingType.MEDITACION]: "recording-list__badge--meditacion",
@@ -100,11 +96,11 @@ export default function RecordingList({
                                         </span>
                                     </td>
                                     <td>
-                                        <span className={`recording-list__badge ${recording.IsActive ? STATUS_BADGE_CLASS.active : STATUS_BADGE_CLASS.inactive}`}>
-                                            {recording.IsActive
-                                                ? t("pages.admin.recordings.status.active")
-                                                : t("pages.admin.recordings.status.inactive")}
-                                        </span>
+                                        <StatusBadge
+                                            active={Boolean(recording.IsActive)}
+                                            activeLabel={t("pages.admin.recordings.status.active")}
+                                            inactiveLabel={t("pages.admin.recordings.status.inactive")}
+                                        />
                                     </td>
                                     <td>{recording.Created ? new Date(recording.Created).toLocaleDateString("es-ES") : "-"}</td>
                                     <td className="recording-list__actions">

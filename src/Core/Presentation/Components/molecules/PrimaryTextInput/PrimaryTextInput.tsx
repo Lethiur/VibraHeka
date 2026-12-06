@@ -7,6 +7,7 @@ type PrimaryTextInputProps = {
     name: string
     label: string
     value?: string
+    defaultValue?: string
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
     disabled?: boolean
     error?: string
@@ -33,6 +34,7 @@ export default function PrimaryTextInput({
     name,
     label,
     value,
+    defaultValue,
     onChange,
     disabled,
     error,
@@ -70,6 +72,7 @@ export default function PrimaryTextInput({
                             type={inputType}
                             name={name}
                             value={value}
+                            defaultValue={defaultValue}
                             onChange={onChange}
                             disabled={disabled}
                             rows={rows}
@@ -100,6 +103,7 @@ export default function PrimaryTextInput({
                         type={type}
                         name={name}
                         value={value}
+                        defaultValue={defaultValue}
                         onChange={onChange}
                         disabled={disabled}
                         rows={rows}

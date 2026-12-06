@@ -1,9 +1,12 @@
-import { useCallback, useContext, useState } from "react";
+import { useCallback, useContext } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import GenericUseQuery from "@core/Presentation/Hooks/GenericUseQuery";
 import { GetTherapistUseCaseContext } from "@therapist/Admin/Presentation/Context/GetTherapistUseCaseContext";
 import { IGetTherapistsUseCase } from "@therapist/Admin/Application/UseCases/GetTherapist/IGetTherapistsUseCase";
 import Therapist from "@therapist/Domain/Entities/Therapist";
-import { Result } from "neverthrow";
 import { TherapistsErrors } from "@therapist/Domain/Errors/TherapistsErrors";
+
+export const THERAPISTS_QUERY_KEY = ["admin", "therapists"];
 
 interface UseTherapistReturn {
     BackendTherapistList: Therapist[] | null;
@@ -15,21 +18,33 @@ interface UseTherapistReturn {
 
 export default function UseGetTherapistUseCase(): UseTherapistReturn {
     const context: IGetTherapistsUseCase = useContext(GetTherapistUseCaseContext);
+    const queryClient = useQueryClient();
 
-    const [TherapistList, setTherapistList] = useState<Therapist[]>([]);
-    const [Loading, setLoading] = useState(false);
-    const [Error, setError] = useState<TherapistsErrors | null>(null);
+    const { data, isLoading, error } = GenericUseQuery<Therapist[], TherapistsErrors>(
+        THERAPISTS_QUERY_KEY,
+        () => context.execute(),
+    );
 
-    const GetTherapists = useCallback(async (): Promise<void> => {
-        setLoading(true);
-        const result: Result<Therapist[], TherapistsErrors> = await context.execute();
-        result.match((therapists) => setTherapistList(therapists), (err) => setError(err));
-        setLoading(false);
-    }, [context]);
+    const GetTherapists = useCallback(
+        () => queryClient.invalidateQueries({ queryKey: THERAPISTS_QUERY_KEY }),
+        [queryClient],
+    );
 
-    const AddTherapistInMemory = useCallback((therapist: Therapist): void => {
-        setTherapistList((prev) => [therapist, ...prev.filter((item) => item.Id !== therapist.Id)]);
-    }, []);
+    const AddTherapistInMemory = useCallback(
+        (therapist: Therapist): void => {
+            queryClient.setQueryData<Therapist[]>(THERAPISTS_QUERY_KEY, (prev) => [
+                therapist,
+                ...(prev ?? []).filter((item) => item.Id !== therapist.Id),
+            ]);
+        },
+        [queryClient],
+    );
 
-    return { BackendTherapistList: TherapistList, Loading, Error, GetTherapists, AddTherapistInMemory };
+    return {
+        BackendTherapistList: data ?? [],
+        Loading: isLoading,
+        Error: error ?? null,
+        GetTherapists,
+        AddTherapistInMemory,
+    };
 }

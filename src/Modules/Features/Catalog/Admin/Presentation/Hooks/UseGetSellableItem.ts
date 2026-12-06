@@ -1,5 +1,6 @@
 import { useContext } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import GenericUseQuery from "@core/Presentation/Hooks/GenericUseQuery";
 import GetSellableItemContext from "@catalog/Admin/Presentation/Context/GetSellableItemContext";
 import { SellableItemEntity } from "@catalog/Domain/Entities/SellableItemEntity";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
@@ -10,22 +11,18 @@ export default function UseGetSellableItem(refId: string) {
   const UseCase = useContext(GetSellableItemContext);
   const queryClient = useQueryClient();
 
-  const { data, isLoading, error } = useQuery<SellableItemEntity, CatalogErrors>({
-    queryKey: SELLABLE_ITEM_QUERY_KEY(refId),
-    queryFn: async () => {
-      const result = await UseCase.Execute(refId);
-      if (result.isErr()) throw result.error;
-      return result.value;
-    },
-    enabled: !!refId,
-  });
+  const { data, isLoading, error } = GenericUseQuery<SellableItemEntity, CatalogErrors>(
+    SELLABLE_ITEM_QUERY_KEY(refId),
+    () => UseCase.Execute(refId),
+    { enabled: !!refId },
+  );
 
   const refetch = () => queryClient.invalidateQueries({ queryKey: SELLABLE_ITEM_QUERY_KEY(refId) });
 
   return {
     item: data ?? null,
     loading: isLoading,
-    error: error as CatalogErrors | null,
+    error: error ?? null,
     refetch,
   };
 }

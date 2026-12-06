@@ -1,39 +1,33 @@
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import GenericUseMutation from "@core/Presentation/Hooks/GenericUseMutation";
 import DeleteRecordingContext from "@recordings/Admin/Presentation/Context/DeleteRecordingContext";
-import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
-import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
 import { RECORDINGS_QUERY_KEY } from "@recordings/Admin/Presentation/Hooks/UseGetRecordings";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
 
 export default function UseDeleteRecording() {
     const UseCase = useContext(DeleteRecordingContext);
     const queryClient = useQueryClient();
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<RecordingsErrors | null>(null);
-
-    const DeleteRecording = async (id: string): Promise<boolean> => {
-        setLoading(true);
-        setError(null);
-
-        try {
-            const result = await UseCase.Execute(id);
-            if (result.isOk()) {
+    const mutation = GenericUseMutation<void, RecordingsErrors, string>(
+        ["recordings", "delete"],
+        (id) => UseCase.Execute(id),
+        {
+            fallbackError: RecordingsErrors.DELETE_FAILED,
+            invalidateQueryKeys: [RECORDINGS_QUERY_KEY],
+            onSuccess: (_data, id) => {
                 queryClient.setQueryData<RecordingEntity[]>(RECORDINGS_QUERY_KEY, (prev) =>
                     (prev ?? []).filter((r) => r.Id !== id)
                 );
-                return true;
-            }
-            setError(result.error);
-            return false;
-        } catch {
-            setError(RecordingsErrors.DELETE_FAILED);
-            return false;
-        } finally {
-            setLoading(false);
-        }
+            },
+        },
+    );
+
+    const DeleteRecording = async (id: string): Promise<boolean> => {
+        const result = await mutation.executeResult(id);
+        return result.ok;
     };
 
-    return { DeleteRecording, loading, error };
+    return { DeleteRecording, loading: mutation.loading, error: mutation.error };
 }
-

@@ -103,3 +103,44 @@ export function FormatFileSize(bytes: number): string {
     }
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+export const SUPPORTED_CURRENCY_OPTIONS = [
+    { value: "EUR", label: "EUR" },
+    { value: "USD", label: "USD" },
+    { value: "ARS", label: "ARS" },
+] as const;
+
+export const DEFAULT_TIMEZONE_OPTIONS = [
+    { value: "UTC", label: "UTC" },
+    { value: "America/Buenos_Aires", label: "America/Buenos_Aires (ART)" },
+    { value: "America/New_York", label: "America/New_York (ET)" },
+    { value: "America/Los_Angeles", label: "America/Los_Angeles (PT)" },
+    { value: "Europe/Madrid", label: "Europe/Madrid (CET)" },
+    { value: "Europe/London", label: "Europe/London (GMT)" },
+    { value: "America/Mexico_City", label: "America/Mexico_City (CST)" },
+    { value: "America/Bogota", label: "America/Bogota (COT)" },
+    { value: "America/Santiago", label: "America/Santiago (CLT)" },
+] as const;
+
+/**
+ * Recursively extracts the first string error from a `fluentvalidation-ts`
+ * `ValidationErrors` tree.
+ * @param error Nested validation error value or map.
+ */
+export function ExtractFirstValidationError(error: unknown): string | undefined {
+    if (typeof error === "string") {
+        return error;
+    }
+    if (Array.isArray(error)) {
+        for (const nestedError of error) {
+            const message = ExtractFirstValidationError(nestedError);
+            if (message) return message;
+        }
+    } else if (error && typeof error === "object") {
+        for (const nestedError of Object.values(error)) {
+            const message = ExtractFirstValidationError(nestedError);
+            if (message) return message;
+        }
+    }
+    return undefined;
+}

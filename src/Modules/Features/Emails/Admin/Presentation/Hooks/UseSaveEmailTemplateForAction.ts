@@ -1,31 +1,33 @@
+import { useContext } from "react";
+import GenericUseMutation from "@core/Presentation/Hooks/GenericUseMutation";
 import ISaveTemplateForActionUseCase from "@emails/Admin/Application/UseCases/SaveTemplateForAction/ISaveTemplateForActionUseCase";
 import { SaveTemplateForActionContext } from "@emails/Admin/Presentation/Context/SaveTemplateForActionContex";
+import { EMAIL_TEMPLATES_FOR_ACTIONS_QUERY_KEY } from "@emails/Admin/Presentation/Hooks/UseGetEmailTemplatesForActions";
 import { EmailTemplateForAction } from "@emails/Domain/Models/EmailTemplateForAction";
 import { EmailTemplateErrors } from "@emails/Domain/Errors/EmailTemplateErrors";
 
-import { Result } from "neverthrow";
-import { useContext, useState } from "react";
-
 /**
  * Hook to save the email template for action.
- * @returns An object containing the loading state, error state, and a function to save the email template for action.
  */
 export default function UseSaveEmailTemplateForAction() {
     const usecase: ISaveTemplateForActionUseCase = useContext(SaveTemplateForActionContext);
 
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<EmailTemplateErrors | null>(null);
+    const mutation = GenericUseMutation<void, EmailTemplateErrors, EmailTemplateForAction>(
+        ["emails", "saveTemplateForAction"],
+        (template) => usecase.execute(template),
+        {
+            fallbackError: EmailTemplateErrors.UNEXPECTED_SERVER_ERROR,
+            invalidateQueryKeys: [EMAIL_TEMPLATES_FOR_ACTIONS_QUERY_KEY],
+        },
+    );
 
-    async function SaveTemplateForAction(template: EmailTemplateForAction) {
-        setLoading(true);
-        const result: Result<void, EmailTemplateErrors> = await usecase.execute(template);
-        result.match((_) => { }, (err) => setError(err));
-        setLoading(false);
-    }
+    const SaveTemplateForAction = async (template: EmailTemplateForAction): Promise<void> => {
+        await mutation.executeResult(template);
+    };
 
     return {
-        loading,
-        error,
-        SaveTemplateForAction
-    }
+        loading: mutation.loading,
+        error: mutation.error,
+        SaveTemplateForAction,
+    };
 }

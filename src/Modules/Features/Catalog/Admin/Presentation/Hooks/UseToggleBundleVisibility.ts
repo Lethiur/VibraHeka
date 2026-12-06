@@ -1,40 +1,40 @@
-import { useCallback, useContext, useRef, useState } from "react";
+import { useContext } from "react";
+import GenericUseMutation from "@core/Presentation/Hooks/GenericUseMutation";
 import ToggleBundleVisibilityContext from "@catalog/Admin/Presentation/Context/ToggleBundleVisibilityContext";
+import { BUNDLES_QUERY_KEY } from "@catalog/Admin/Presentation/Hooks/UseGetBundles";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
+
+export interface ToggleBundleVisibilityResult {
+  ok: boolean;
+  error?: CatalogErrors;
+}
+
+interface ToggleBundleVisibilityVariables {
+  bundleId: string;
+  visible: boolean;
+}
 
 export default function UseToggleBundleVisibility() {
   const UseCase = useContext(ToggleBundleVisibilityContext);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<CatalogErrors | null>(null);
-  const submittingRef = useRef(false);
+  const mutation = GenericUseMutation<void, CatalogErrors, ToggleBundleVisibilityVariables>(
+    ["catalog", "toggleBundleVisibility"],
+    ({ bundleId, visible }) => UseCase.Execute(bundleId, visible),
+    {
+      fallbackError: CatalogErrors.TOGGLE_BUNDLE_FAILED,
+      invalidateQueryKeys: [BUNDLES_QUERY_KEY],
+    },
+  );
 
-  const reset = useCallback(() => {
-    setError(null);
-  }, []);
+  const ToggleBundleVisibility = (
+    bundleId: string,
+    visible: boolean,
+  ): Promise<ToggleBundleVisibilityResult> =>
+    mutation.executeResult({ bundleId, visible });
 
-  const ToggleBundleVisibility = async (bundleId: string, visible: boolean): Promise<boolean> => {
-    if (loading || submittingRef.current) {
-      return false;
-    }
-
-    submittingRef.current = true;
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await UseCase.Execute(bundleId, visible);
-      if (result.isErr()) {
-        setError(result.error);
-        return false;
-      }
-      return true;
-    } catch {
-      setError(CatalogErrors.TOGGLE_BUNDLE_FAILED);
-      return false;
-    } finally {
-      submittingRef.current = false;
-      setLoading(false);
-    }
+  return {
+    ToggleBundleVisibility,
+    loading: mutation.loading,
+    error: mutation.error,
+    reset: mutation.reset,
   };
-
-  return { ToggleBundleVisibility, loading, error, reset };
 }

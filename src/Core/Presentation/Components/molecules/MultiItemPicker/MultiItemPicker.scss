@@ -317,60 +317,6 @@
         flex-shrink: 0;
     }
 
-    &__stepper {
-        display: inline-flex;
-        align-items: center;
-        border-radius: vars.$radius-full;
-        border: 1px solid vars.$color-gray-300;
-        background: vars.$color-surface-tinted;
-        overflow: hidden;
-    }
-
-    &__stepper-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 30px;
-        border: 0;
-        background: transparent;
-        color: vars.$color-dark;
-        cursor: pointer;
-        transition: background-color vars.$transition-fast, color vars.$transition-fast;
-
-        &:hover:not(:disabled) {
-            background: vars.$color-primary-alpha;
-            color: vars.$color-primary-dark;
-        }
-
-        &:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-    }
-
-    &__stepper-input {
-        width: 2.75rem;
-        height: 30px;
-        border: 0;
-        border-inline: 1px solid vars.$color-gray-200;
-        background: vars.$color-surface;
-        color: vars.$color-dark;
-        font-family: fonts.$font-primary;
-        font-size: fonts.$font-size-sm;
-        font-weight: fonts.$font-weight-semibold;
-        font-variant-numeric: tabular-nums;
-        text-align: center;
-        padding: 0;
-        -moz-appearance: textfield;
-
-        &::-webkit-outer-spin-button,
-        &::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-    }
-
     &__remove-btn {
         display: inline-flex;
         align-items: center;

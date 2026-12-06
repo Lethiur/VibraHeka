@@ -6,7 +6,7 @@ import { ActionType } from "@emails/Domain/Models/ActionType";
 import { EmailTemplateForAction } from "@emails/Domain/Models/EmailTemplateForAction";
 import UseGetEmailTemplatesForActions from "@emails/Admin/Presentation/Hooks/UseGetEmailTemplatesForActions";
 import { Container, Row } from "react-bootstrap";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./Emails.scss";
 import EmailActionTemplateSelector
@@ -78,13 +78,12 @@ const actionTemplateConfigs: ActionTemplateConfig[] = [
 
 export default function EmailsConfiguration() {
     const { t } = useTranslation();
-    const { templates, loading: templatesLoading, error, GetTemplates } = UseGetEmailTemplates();
+    const { templates, loading: templatesLoading, error } = UseGetEmailTemplates();
     const { SaveTemplateForAction, loading: saveLoading, error: saveError } = UseSaveEmailTemplateForAction();
     const {
         templates: templatesForActions,
         loading: templatesForActionsLoading,
         error: templatesForActionsError,
-        GetTemplatesForActions,
     } = UseGetEmailTemplatesForActions();
 
     const [selectedByActionType, setSelectedByActionType] = useState<Record<number, EmailTemplate | null>>({
@@ -92,11 +91,6 @@ export default function EmailsConfiguration() {
         [ActionType.USER_REGISTERED]: null,
         [ActionType.PASSWORD_RESET]: null,
     });
-
-    useEffect(() => {
-        GetTemplates();
-        GetTemplatesForActions();
-    }, []);
 
     function getTemplateByActionType(actionType: ActionType): EmailTemplate | null {
         const templateForAction: EmailTemplateForAction | undefined = templatesForActions.find(

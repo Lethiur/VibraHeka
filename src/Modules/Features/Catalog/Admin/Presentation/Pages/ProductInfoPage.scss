@@ -45,31 +45,6 @@
         }
     }
 
-    &__badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.2rem 0.6rem;
-        border-radius: vars.$radius-full;
-        border: 1px solid transparent;
-        font-size: fonts.$font-size-xs;
-        font-weight: fonts.$font-weight-semibold;
-        letter-spacing: 0.02em;
-        white-space: nowrap;
-
-        &--active {
-            background: rgba(vars.$color-success, 0.12);
-            color: vars.$color-success;
-            border-color: rgba(vars.$color-success, 0.25);
-        }
-
-        &--inactive {
-            background: rgba(vars.$color-error, 0.08);
-            color: vars.$color-error;
-            border-color: rgba(vars.$color-error, 0.2);
-        }
-    }
-
     &__actions {
         display: flex;
         gap: vars.$space-2;

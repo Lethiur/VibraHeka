@@ -1,5 +1,5 @@
 import UseGetEmailTemplates from "@emails/Admin/Presentation/Hooks/UseGetEmailTemplates";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import { EmailTemplate } from "@emails/Domain/Models/EmailTemplate";
 import EmailTemplateEditor from "@emails/Admin/Presentation/Components/Organisms/EmailTemplateEditor/EmailTemplateEditor";
@@ -21,17 +21,13 @@ import EmailTemplatesTable
  */
 export default function TemplateManagement(): JSX.Element {
 
-    const { templates, loading: templatesLoading, error, GetTemplates, addTemplateInMemory } = UseGetEmailTemplates();
+    const { templates, loading: templatesLoading, error, addTemplateInMemory } = UseGetEmailTemplates();
     const { ChangeContent, loading: changeContentLoading, error: changeContentError } = UseChangeTemplateContent();
     const { AddAttachmentToTemplate, loading: addAttachmentLoading, error: addAttachmentError } = UseAddAttachmentToTemplate();
     const { ShowNotification } = UseToast();
     const { t } = useTranslation();
 
     const [emailTemplateSelected, setEmailTemplateSelected] = useState<EmailTemplate | null>(null);
-
-    useEffect(() => {
-        GetTemplates();
-    }, []);
 
     const isBusy = templatesLoading || changeContentLoading || addAttachmentLoading;
     const displayedError = error ?? changeContentError ?? addAttachmentError;
@@ -49,7 +45,7 @@ export default function TemplateManagement(): JSX.Element {
 
         const result = await ChangeContent(emailTemplateSelected.ID, content);
 
-        if (result.isOk()) {
+        if (result.ok) {
             ShowNotification(
                 t("pages.admin.emails.messages.saved_title"),
                 t("pages.admin.emails.messages.saved_content"),

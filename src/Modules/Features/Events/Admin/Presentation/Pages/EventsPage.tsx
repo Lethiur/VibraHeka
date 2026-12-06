@@ -25,7 +25,14 @@ export default function EventsPage() {
     const { t } = useTranslation();
     const { ShowNotification } = UseToast();
     const queryClient = useQueryClient();
-    const { CreateEvent, createdId, loading, error, validationErrors } = UseCreateEvent();
+    const {
+        CreateEvent,
+        createdId,
+        loading,
+        error,
+        validationErrors,
+        reset: resetCreateState,
+    } = UseCreateEvent();
     const { events, loading: listLoading, error: listError } = UseGetEvents();
     const { DeleteEvent, loading: deleteLoading } = UseDeleteEvent();
     const { ToggleStatus, loading: toggleLoading } = UseToggleEventStatus();
@@ -238,7 +245,10 @@ export default function EventsPage() {
                         </div>
                         <PrimaryButton
                             label={t("pages.admin.events.new_event_button")}
-                            onClick={() => setShowFormModal(true)}
+                            onClick={() => {
+                                resetCreateState();
+                                setShowFormModal(true);
+                            }}
                         />
                     </div>
                 </section>

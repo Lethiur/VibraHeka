@@ -1,33 +1,34 @@
+import { useCallback, useContext } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import GenericUseQuery from "@core/Presentation/Hooks/GenericUseQuery";
 import { IGetTemplatesForActionUseCase } from "@emails/Admin/Application/UseCases/GetTemplatesForAction/IGetTemplatesForActionUseCase";
 import { GetEmailTemplateForActionContext } from "@emails/Admin/Presentation/Context/GetEmailTemplateForAction";
 import { EmailTemplateForAction } from "@emails/Domain/Models/EmailTemplateForAction";
 import { EmailTemplateErrors } from "@emails/Domain/Errors/EmailTemplateErrors";
 
-import { Result } from "neverthrow";
-import { useContext, useState } from "react";
+export const EMAIL_TEMPLATES_FOR_ACTIONS_QUERY_KEY = ["emails", "templatesForActions"];
 
 /**
  * Hook to get the email templates for actions.
- * @returns An object containing the email templates for actions, loading state, error state, and a function to get the email templates for actions.
  */
 export default function useGetEmailTemplatesForActions() {
-
     const usecase: IGetTemplatesForActionUseCase = useContext(GetEmailTemplateForActionContext);
+    const queryClient = useQueryClient();
 
-    const [templates, setTemplates] = useState<EmailTemplateForAction[]>([]);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<EmailTemplateErrors | null>(null);
-    async function GetTemplatesForActions() {
-        setLoading(true);
-        const result: Result<EmailTemplateForAction[], EmailTemplateErrors> = await usecase.execute();
-        result.match((templates) => setTemplates(templates), (err) => setError(err));
-        setLoading(false);
-    }
+    const { data, isLoading, error } = GenericUseQuery<EmailTemplateForAction[], EmailTemplateErrors>(
+        EMAIL_TEMPLATES_FOR_ACTIONS_QUERY_KEY,
+        () => usecase.execute(),
+    );
+
+    const GetTemplatesForActions = useCallback(
+        () => queryClient.invalidateQueries({ queryKey: EMAIL_TEMPLATES_FOR_ACTIONS_QUERY_KEY }),
+        [queryClient],
+    );
 
     return {
-        templates,
-        loading,
-        error,
-        GetTemplatesForActions
-    }
+        templates: data ?? [],
+        loading: isLoading,
+        error: error ?? null,
+        GetTemplatesForActions,
+    };
 }

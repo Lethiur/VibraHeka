@@ -11,7 +11,7 @@ type GenericUseQueryOptions = {
 
 export default function GenericUseQuery<TData, TError = string>(
     queryKey: QueryKey,
-    queryFn: () => Promise<Result<TData, string>>,
+    queryFn: () => Promise<Result<TData, TError>>,
     options: GenericUseQueryOptions = {}
 ) {
     return useQuery<TData, TError>({

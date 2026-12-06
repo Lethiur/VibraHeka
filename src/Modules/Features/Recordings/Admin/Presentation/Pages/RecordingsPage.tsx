@@ -25,7 +25,15 @@ export default function RecordingsPage() {
     const { t } = useTranslation();
     const { ShowNotification } = UseToast();
     const queryClient = useQueryClient();
-    const { UploadRecording, recordingID, uploadProgress, loading, error, validationErrors } = UseUploadRecording();
+    const {
+        UploadRecording,
+        recordingID,
+        uploadProgress,
+        loading,
+        error,
+        validationErrors,
+        reset: resetUploadState,
+    } = UseUploadRecording();
     const { recordings, loading: listLoading, error: listError } = UseGetRecordings();
     const { DeleteRecording, loading: deleteLoading } = UseDeleteRecording();
     const { ToggleStatus, loading: toggleLoading } = UseToggleRecordingStatus();
@@ -244,7 +252,10 @@ export default function RecordingsPage() {
                         </div>
                         <PrimaryButton
                             label={t("pages.admin.recordings.new_recording_button")}
-                            onClick={() => setShowFormModal(true)}
+                            onClick={() => {
+                                resetUploadState();
+                                setShowFormModal(true);
+                            }}
                         />
                     </div>
                 </section>

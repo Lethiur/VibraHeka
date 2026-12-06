@@ -1,18 +1,17 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ValidationErrors } from "fluentvalidation-ts";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
-import MultiItemPicker, {
-  MultiItemPickerCategory,
-  MultiItemPickerSelectedItem,
-} from "@core/Presentation/Components/molecules/MultiItemPicker/MultiItemPicker";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
 import AdminResourceForm from "@core/Presentation/Components/organisms/AdminResourceForm/AdminResourceForm";
-import { BundleComponentEntity, BundleComponentProductType } from "@catalog/Domain/Entities/BundleComponentEntity";
+import { ExtractFirstValidationError } from "@core/Utils/Utils";
+import { BundleComponentEntity } from "@catalog/Domain/Entities/BundleComponentEntity";
 import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
 import { UpdateBundleEntity } from "@catalog/Domain/Entities/UpdateBundleEntity";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
-import { BundleCatalogOption } from "@catalog/Admin/Presentation/Components/CreateBundleForm/CreateBundleForm";
+import BundleComponentsPicker, {
+  BundleCatalogOption,
+} from "@catalog/Admin/Presentation/Components/BundleComponentsPicker/BundleComponentsPicker";
 import "./EditBundleForm.scss";
 
 export interface EditBundleFormProps {
@@ -25,10 +24,6 @@ export interface EditBundleFormProps {
   validationErrors: ValidationErrors<UpdateBundleEntity>;
 }
 
-function optionKey(type: BundleComponentProductType, referenceId: string): string {
-  return `${type}:${referenceId}`;
-}
-
 export default function EditBundleForm({
   bundle,
   options,
@@ -39,79 +34,25 @@ export default function EditBundleForm({
   validationErrors,
 }: EditBundleFormProps) {
   const { t } = useTranslation();
-  const [name, setName] = useState(bundle.Name);
   const [components, setComponents] = useState<BundleComponentEntity[]>(
     () => bundle.Components.map((component) => ({ ...component })),
   );
 
   const getFieldError = (fieldError: unknown): string | undefined => {
-    if (typeof fieldError === "string") {
-      return t(`errors.catalog.bundle_validation.${fieldError}`, { defaultValue: fieldError });
-    }
-    if (Array.isArray(fieldError)) {
-      for (const nestedError of fieldError) {
-        const message = getFieldError(nestedError);
-        if (message) return message;
-      }
-    } else if (fieldError && typeof fieldError === "object") {
-      for (const nestedError of Object.values(fieldError)) {
-        const message = getFieldError(nestedError);
-        if (message) return message;
-      }
-    }
-    return undefined;
-  };
-
-  const pickerCategories = useMemo<MultiItemPickerCategory[]>(() => [
-    { id: "recordings", label: t("pages.admin.bundles.categories.recordings"), tone: "primary" },
-    { id: "events", label: t("pages.admin.bundles.categories.events"), tone: "secondary" },
-    { id: "subscription_plans", label: t("pages.admin.bundles.categories.subscription_plans"), tone: "earth" },
-  ], [t]);
-
-  const selectedItems = useMemo<MultiItemPickerSelectedItem[]>(
-    () => components.map((component) => ({
-      key: optionKey(component.ProductType, component.ReferenceID),
-      quantity: component.Quantity,
-    })),
-    [components],
-  );
-
-  const handleAddOption = (option: BundleCatalogOption) => {
-    const targetKey = optionKey(option.ProductType, option.ReferenceID);
-    setComponents((current) => {
-      if (current.some((component) => optionKey(component.ProductType, component.ReferenceID) === targetKey)) {
-        return current;
-      }
-      return [
-        ...current,
-        { ReferenceID: option.ReferenceID, ProductType: option.ProductType, Quantity: 1 },
-      ];
-    });
-  };
-
-  const handleRemoveComponent = (key: string) => {
-    setComponents((current) =>
-      current.filter((component) => optionKey(component.ProductType, component.ReferenceID) !== key),
-    );
-  };
-
-  const handleQuantityChange = (key: string, quantity: number) => {
-    const normalizedQuantity = Number.isInteger(quantity) && quantity >= 1 ? quantity : 1;
-    setComponents((current) =>
-      current.map((component) =>
-        optionKey(component.ProductType, component.ReferenceID) === key
-          ? { ...component, Quantity: normalizedQuantity }
-          : component,
-      ),
-    );
+    const code = ExtractFirstValidationError(fieldError);
+    return code
+      ? t(`errors.catalog.bundle_validation.${code}`, { defaultValue: code })
+      : undefined;
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (loading) return;
+
+    const formData = new FormData(event.currentTarget);
     await onSubmit({
       BundleID: bundle.BundleID,
-      Name: name.trim(),
+      Name: ((formData.get("name") as string) ?? "").trim(),
       Components: components,
     });
   };
@@ -128,11 +69,10 @@ export default function EditBundleForm({
       <AdminResourceForm onSubmit={handleSubmit}>
         <AdminResourceForm.Section>
           <PrimaryTextInput
-            name="edit-bundle-name"
+            name="name"
             label={t("pages.admin.bundles.form.name")}
             placeholder={t("pages.admin.bundles.form.name_placeholder")}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
+            defaultValue={bundle.Name}
             error={getFieldError(validationErrors.Name)}
             disabled={loading}
             required
@@ -140,37 +80,12 @@ export default function EditBundleForm({
         </AdminResourceForm.Section>
 
         <AdminResourceForm.Section title={t("pages.admin.bundles.form.components")}>
-          <MultiItemPicker<BundleCatalogOption>
-            items={options}
-            selectedItems={selectedItems}
-            getItemKey={(option) => optionKey(option.ProductType, option.ReferenceID)}
-            getItemLabel={(option) => option.Name}
-            getItemCategory={(option) => option.Category}
-            categories={pickerCategories}
-            onAdd={handleAddOption}
-            onRemove={handleRemoveComponent}
-            onQuantityChange={handleQuantityChange}
+          <BundleComponentsPicker
+            options={options}
+            components={components}
+            onChange={setComponents}
             disabled={loading}
             error={getFieldError(validationErrors.Components)}
-            labels={{
-              allCategories: t("pages.admin.bundles.form.all_categories"),
-              searchPlaceholder: t("pages.admin.bundles.form.search_placeholder"),
-              clearSearchAriaLabel: t("pages.admin.bundles.form.clear_search"),
-              addButton: t("pages.admin.bundles.form.add_button"),
-              addedButton: t("pages.admin.bundles.form.added_button"),
-              selectedTitle: (count) => t("pages.admin.bundles.form.selected_title", { count }),
-              emptySearch: t("pages.admin.bundles.form.empty_search"),
-              emptyCatalog: t("pages.admin.bundles.form.empty_catalog"),
-              emptySelected: t("pages.admin.bundles.form.empty_selected"),
-              decreaseQuantityAriaLabel: (itemName) =>
-                t("pages.admin.bundles.form.decrease_quantity", { name: itemName }),
-              increaseQuantityAriaLabel: (itemName) =>
-                t("pages.admin.bundles.form.increase_quantity", { name: itemName }),
-              quantityAriaLabel: (itemName) =>
-                `${t("pages.admin.bundles.form.quantity")} · ${itemName}`,
-              removeItemAriaLabel: (itemName) =>
-                `${t("pages.admin.bundles.form.remove_component")} · ${itemName}`,
-            }}
           />
         </AdminResourceForm.Section>
 

@@ -1,38 +1,38 @@
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import GenericUseMutation from "@core/Presentation/Hooks/GenericUseMutation";
 import ToggleRecordingStatusContext from "@recordings/Admin/Presentation/Context/ToggleRecordingStatusContext";
-import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
-import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
 import { RECORDINGS_QUERY_KEY } from "@recordings/Admin/Presentation/Hooks/UseGetRecordings";
+import { RecordingEntity } from "@recordings/Domain/Entities/RecordingEntity";
+import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
+
+interface ToggleRecordingStatusVariables {
+    id: string;
+    activate: boolean;
+}
 
 export default function UseToggleRecordingStatus() {
     const UseCase = useContext(ToggleRecordingStatusContext);
     const queryClient = useQueryClient();
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<RecordingsErrors | null>(null);
-
-    const ToggleStatus = async (id: string, activate: boolean): Promise<boolean> => {
-        setLoading(true);
-        setError(null);
-
-        try {
-            const result = await UseCase.Execute(id, activate);
-            if (result.isOk()) {
+    const mutation = GenericUseMutation<void, RecordingsErrors, ToggleRecordingStatusVariables>(
+        ["recordings", "toggleStatus"],
+        ({ id, activate }) => UseCase.Execute(id, activate),
+        {
+            fallbackError: RecordingsErrors.TOGGLE_STATUS_FAILED,
+            invalidateQueryKeys: [RECORDINGS_QUERY_KEY],
+            onSuccess: (_data, { id, activate }) => {
                 queryClient.setQueryData<RecordingEntity[]>(RECORDINGS_QUERY_KEY, (prev) =>
                     (prev ?? []).map((r) => (r.Id === id ? { ...r, IsActive: activate } : r))
                 );
-                return true;
-            }
-            setError(result.error);
-            return false;
-        } catch {
-            setError(RecordingsErrors.TOGGLE_STATUS_FAILED);
-            return false;
-        } finally {
-            setLoading(false);
-        }
+            },
+        },
+    );
+
+    const ToggleStatus = async (id: string, activate: boolean): Promise<boolean> => {
+        const result = await mutation.executeResult({ id, activate });
+        return result.ok;
     };
 
-    return { ToggleStatus, loading, error };
+    return { ToggleStatus, loading: mutation.loading, error: mutation.error };
 }

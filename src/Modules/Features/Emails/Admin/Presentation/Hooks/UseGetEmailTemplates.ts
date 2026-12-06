@@ -1,44 +1,41 @@
-import { useCallback, useContext, useRef, useState } from "react";
+import { useCallback, useContext } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import GenericUseQuery from "@core/Presentation/Hooks/GenericUseQuery";
 import { IGetAllTemplatesUseCase } from "@emails/Admin/Application/UseCases/GetAllTemplates/IGetAllTemplatesUseCase";
 import { GetEmailTemplatsContext } from "@emails/Admin/Presentation/Context/GetEmailTemplatesContext";
 import { EmailTemplate } from "@emails/Domain/Models/EmailTemplate";
 import { EmailTemplateErrors } from "@emails/Domain/Errors/EmailTemplateErrors";
-import { Result } from "neverthrow";
+
+export const EMAIL_TEMPLATES_QUERY_KEY = ["emails", "templates"];
 
 export default function UseGetEmailTemplates() {
     const UseCase: IGetAllTemplatesUseCase = useContext(GetEmailTemplatsContext);
+    const queryClient = useQueryClient();
 
-    const [templates, setTemplates] = useState<EmailTemplate[]>([]);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<EmailTemplateErrors | null>(null);
-    const inFlightRef = useRef<boolean>(false);
+    const { data, isLoading, error } = GenericUseQuery<EmailTemplate[], EmailTemplateErrors>(
+        EMAIL_TEMPLATES_QUERY_KEY,
+        () => UseCase.execute(),
+    );
 
-    const GetTemplates = useCallback(async () => {
-        if (inFlightRef.current) return;
-        inFlightRef.current = true;
-        setLoading(true);
-        setError(null);
-        try {
-            const result: Result<EmailTemplate[], EmailTemplateErrors> = await UseCase.execute();
-            result.match(
-                (items) => setTemplates(items),
-                (err) => setError(err)
-            );
-        } finally {
-            setLoading(false);
-            inFlightRef.current = false;
-        }
-    }, [UseCase]);
+    const GetTemplates = useCallback(
+        () => queryClient.invalidateQueries({ queryKey: EMAIL_TEMPLATES_QUERY_KEY }),
+        [queryClient],
+    );
 
-    const addTemplateInMemory = useCallback((template: EmailTemplate) => {
-        setTemplates((prev) => [template, ...prev.filter((t) => t.ID !== template.ID)]);
-        setError(null);
-    }, []);
+    const addTemplateInMemory = useCallback(
+        (template: EmailTemplate) => {
+            queryClient.setQueryData<EmailTemplate[]>(EMAIL_TEMPLATES_QUERY_KEY, (prev) => [
+                template,
+                ...(prev ?? []).filter((t) => t.ID !== template.ID),
+            ]);
+        },
+        [queryClient],
+    );
 
     return {
-        templates,
-        loading,
-        error,
+        templates: data ?? [],
+        loading: isLoading,
+        error: error ?? null,
         GetTemplates,
         addTemplateInMemory,
     };

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import UseCreateTemplateSkeleton from "@emails/Admin/Presentation/Hooks/UseCreateTemplateSkeleton";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
@@ -13,7 +13,7 @@ interface CreateTemplateFormProps {
 export default function CreateTemplateForm({ onTemplateSaved, onCancel }: CreateTemplateFormProps) {
     const { t } = useTranslation();
     const { CreateTemplateSkeleton, loading, error, validationErrors, templateId } = UseCreateTemplateSkeleton();
-    const [templateName, setTemplateName] = useState("");
+    const formRef = useRef<HTMLFormElement>(null);
     const processedTemplateIdRef = useRef<string | null>(null);
     const submittedNameRef = useRef<string>("");
 
@@ -21,14 +21,16 @@ export default function CreateTemplateForm({ onTemplateSaved, onCancel }: Create
         if (templateId && templateId !== processedTemplateIdRef.current) {
             processedTemplateIdRef.current = templateId;
             onTemplateSaved(templateId, submittedNameRef.current);
-            setTemplateName("");
+            formRef.current?.reset();
         }
     }, [templateId, onTemplateSaved]);
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (loading) return;
-        submittedNameRef.current = templateName.trim();
+
+        const formData = new FormData(event.currentTarget);
+        submittedNameRef.current = ((formData.get("templateName") as string) ?? "").trim();
         await CreateTemplateSkeleton(submittedNameRef.current);
     };
 
@@ -37,15 +39,13 @@ export default function CreateTemplateForm({ onTemplateSaved, onCancel }: Create
         : undefined;
 
     return (
-        <AdminResourceForm onSubmit={handleSubmit}>
+        <AdminResourceForm ref={formRef} onSubmit={handleSubmit}>
             <ErrorBox message={error ? t(`errors.emails.${error}`, { defaultValue: String(error) }) : null} />
 
             <AdminResourceForm.Section>
                 <PrimaryTextInput
                     label={t("pages.admin.emails.form.name_label")}
                     name="templateName"
-                    value={templateName}
-                    onChange={(e) => setTemplateName(e.target.value)}
                     disabled={loading}
                     error={nameError}
                 />

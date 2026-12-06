@@ -13,7 +13,6 @@ export default function TherapistIndex() {
     const { t } = useTranslation();
     const {
         BackendTherapistList,
-        GetTherapists,
         AddTherapistInMemory,
         Loading: loadingTherapists,
         Error: errorGettingTherapists,
@@ -26,15 +25,7 @@ export default function TherapistIndex() {
         therapistID,
     } = UseAddTherapistUseCase();
 
-    const isFirstRender = useRef(true);
     const pendingTherapistRef = useRef<CreateTherapistEntity | null>(null);
-
-    useEffect(() => {
-        if (isFirstRender.current) {
-            GetTherapists();
-            isFirstRender.current = false;
-        }
-    }, [GetTherapists]);
 
     useEffect(() => {
         if (therapistID && pendingTherapistRef.current) {

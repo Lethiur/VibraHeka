@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Check, Minus, Plus, Search, X } from "lucide-react";
+import { Check, Plus, Search, X } from "lucide-react";
+import QuantityStepper from "@core/Presentation/Components/molecules/QuantityStepper/QuantityStepper";
 import "./MultiItemPicker.scss";
 
 export type MultiItemPickerTone = "primary" | "secondary" | "earth" | "neutral";
@@ -70,7 +71,6 @@ export default function MultiItemPicker<T>({
 }: MultiItemPickerProps<T>) {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [quantityDrafts, setQuantityDrafts] = useState<Record<string, string>>({});
 
   const categoryMetaMap = useMemo(() => {
     const map = new Map<string, { label: string; tone: MultiItemPickerTone }>();
@@ -118,39 +118,6 @@ export default function MultiItemPicker<T>({
     });
   }, [items, activeCategory, searchQuery, getItemCategory, getItemLabel]);
 
-  const clearDraft = (key: string) => {
-    setQuantityDrafts((current) => {
-      if (!(key in current)) return current;
-      const next = { ...current };
-      delete next[key];
-      return next;
-    });
-  };
-
-  const handleStepQuantity = (key: string, nextQuantity: number) => {
-    clearDraft(key);
-    onQuantityChange(key, Math.max(1, nextQuantity));
-  };
-
-  const handleInputChange = (key: string, rawValue: string) => {
-    setQuantityDrafts((current) => ({ ...current, [key]: rawValue }));
-    if (rawValue === "") return;
-    const parsed = Number(rawValue);
-    if (Number.isInteger(parsed) && parsed >= 1) {
-      onQuantityChange(key, parsed);
-    }
-  };
-
-  const handleInputBlur = (key: string, currentQuantity: number) => {
-    const rawValue = quantityDrafts[key];
-    clearDraft(key);
-    if (rawValue === undefined) return;
-    const parsed = Number(rawValue);
-    if (!Number.isInteger(parsed) || parsed < 1) {
-      onQuantityChange(key, Math.max(1, currentQuantity));
-    }
-  };
-
   const allCategoriesLabel = labels?.allCategories ?? "Todos";
   const searchPlaceholder = labels?.searchPlaceholder ?? "Buscar por nombre...";
   const clearSearchAriaLabel = labels?.clearSearchAriaLabel ?? "Limpiar búsqueda";
@@ -166,7 +133,7 @@ export default function MultiItemPicker<T>({
   return (
     <div className={`multi-item-picker ${error ? "multi-item-picker--invalid" : ""} ${className ?? ""}`}>
       <div className="multi-item-picker__toolbar">
-        <div className="multi-item-picker__categories" role="tablist" aria-label={allCategoriesLabel}>
+        <div className="multi-item-picker__categories" role="group" aria-label={allCategoriesLabel}>
           <button
             type="button"
             className={`multi-item-picker__filter-pill ${activeCategory === "all" ? "is-active" : ""}`}
@@ -290,7 +257,6 @@ export default function MultiItemPicker<T>({
               const label = item ? getItemLabel(item) : selected.key;
               const categoryId = item ? getItemCategory(item) : "";
               const categoryMeta = categoryId ? categoryMetaMap.get(categoryId) : undefined;
-              const inputValue = quantityDrafts[selected.key] ?? String(selected.quantity);
 
               return (
                 <div key={selected.key} className="multi-item-picker__selected-row">
@@ -306,49 +272,27 @@ export default function MultiItemPicker<T>({
                   </div>
 
                   <div className="multi-item-picker__selected-controls">
-                    <div className="multi-item-picker__stepper">
-                      <button
-                        type="button"
-                        className="multi-item-picker__stepper-btn"
-                        aria-label={
-                          labels?.decreaseQuantityAriaLabel
-                            ? labels.decreaseQuantityAriaLabel(label)
-                            : `Reducir cantidad de ${label}`
-                        }
-                        disabled={disabled || selected.quantity <= 1}
-                        onClick={() => handleStepQuantity(selected.key, selected.quantity - 1)}
-                      >
-                        <Minus size={14} aria-hidden="true" />
-                      </button>
-                      <input
-                        type="number"
-                        min={1}
-                        step={1}
-                        className="multi-item-picker__stepper-input"
-                        aria-label={
-                          labels?.quantityAriaLabel
-                            ? labels.quantityAriaLabel(label)
-                            : `Cantidad de ${label}`
-                        }
-                        value={inputValue}
-                        disabled={disabled}
-                        onChange={(event) => handleInputChange(selected.key, event.target.value)}
-                        onBlur={() => handleInputBlur(selected.key, selected.quantity)}
-                      />
-                      <button
-                        type="button"
-                        className="multi-item-picker__stepper-btn"
-                        aria-label={
-                          labels?.increaseQuantityAriaLabel
-                            ? labels.increaseQuantityAriaLabel(label)
-                            : `Aumentar cantidad de ${label}`
-                        }
-                        disabled={disabled}
-                        onClick={() => handleStepQuantity(selected.key, selected.quantity + 1)}
-                      >
-                        <Plus size={14} aria-hidden="true" />
-                      </button>
-                    </div>
+                    <QuantityStepper
+                      value={selected.quantity}
+                      min={1}
+                      disabled={disabled}
+                      onChange={(nextQuantity) => onQuantityChange(selected.key, nextQuantity)}
+                      decreaseAriaLabel={
+                        labels?.decreaseQuantityAriaLabel
+                          ? labels.decreaseQuantityAriaLabel(label)
+                          : `Reducir cantidad de ${label}`
+                      }
+                      increaseAriaLabel={
+                        labels?.increaseQuantityAriaLabel
+                          ? labels.increaseQuantityAriaLabel(label)
+                          : `Aumentar cantidad de ${label}`
+                      }
+                      inputAriaLabel={
+                        labels?.quantityAriaLabel
+                          ? labels.quantityAriaLabel(label)
+                          : `Cantidad de ${label}`
+                      }
+                    />
 
                     <button
                       type="button"
@@ -359,10 +303,7 @@ export default function MultiItemPicker<T>({
                           : `Quitar ${label}`
                       }
                       disabled={disabled}
-                      onClick={() => {
-                        clearDraft(selected.key);
-                        onRemove(selected.key);
-                      }}
+                      onClick={() => onRemove(selected.key)}
                     >
                       <X size={15} aria-hidden="true" />
                     </button>
