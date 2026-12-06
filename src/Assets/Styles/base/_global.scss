@@ -10,7 +10,7 @@
     --type-caption-size: clamp(0.75rem, 1.2vw, 0.85rem);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
     :root {
         --type-hero-title-size: clamp(1.9rem, 7vw, 2.6rem);
         --type-title-size: clamp(1.55rem, 6vw, 2.15rem);
@@ -321,7 +321,7 @@ ol {
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
     .vh-panel > .card-body {
         padding: vars.$space-6;
     }
