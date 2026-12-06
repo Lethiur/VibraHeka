@@ -5,14 +5,17 @@ import { CreateSellableItemPriceEntity } from "@catalog/Domain/Entities/CreateSe
 import { SellableItemEntity } from "@catalog/Domain/Entities/SellableItemEntity";
 import { SellableItemPriceEntity } from "@catalog/Domain/Entities/SellableItemPriceEntity";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
-import { BundleComponentProductType } from "@catalog/Domain/Entities/BundleComponentEntity";
+import { BundleComponentEntity, BundleComponentProductType } from "@catalog/Domain/Entities/BundleComponentEntity";
 import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
 import { CreateBundleEntity } from "@catalog/Domain/Entities/CreateBundleEntity";
+import { UpdateBundleEntity } from "@catalog/Domain/Entities/UpdateBundleEntity";
 import {
   BundleCreateRequest,
+  BundleCreateRequestComponentsInner,
   BundleCreateRequestComponentsInnerProductTypeEnum,
   BundleGet200ResponseInner,
   BundleGet200ResponseInnerComponentsInnerProductTypeEnum,
+  UpdateBundleRequest,
 } from "@/Generated/api/bundles";
 import {
   CreatePriceRequest,
@@ -28,8 +31,10 @@ import {
 export default class CatalogMapper {
   private readonly errorMap: Record<string, CatalogErrors> = {
     UNAUTHORIZED: CatalogErrors.UNAUTHORIZED,
+    "U-002": CatalogErrors.UNAUTHORIZED,
     NETWORK_ERROR: CatalogErrors.NETWORK_ERROR,
     NOT_FOUND: CatalogErrors.NOT_FOUND,
+    "CAT-018": CatalogErrors.NOT_FOUND,
   };
 
   public ToError(code: string, fallback: CatalogErrors): CatalogErrors {
@@ -164,10 +169,21 @@ export default class CatalogMapper {
     }
   }
 
+  private mapBundleComponentsToApi(
+    components: BundleComponentEntity[]
+  ): BundleCreateRequestComponentsInner[] {
+    return components.map((component) => ({
+      referenceId: component.ReferenceID,
+      productType: this.mapBundleComponentProductTypeToApi(component.ProductType),
+      quantity: component.Quantity,
+    }));
+  }
+
   public ToBundleDomain(dto: BundleGet200ResponseInner): BundleEntity {
     return {
       BundleID: dto.id,
       Name: dto.name,
+      IsActive: dto.isActive ?? false,
       Type: dto.type,
       SellableItemID: dto.sellableItemId,
       Prices: dto.prices.map((price) => ({
@@ -188,11 +204,14 @@ export default class CatalogMapper {
       name: entity.Name,
       price: entity.Price,
       currency: entity.Currency,
-      components: entity.Components.map((component) => ({
-        referenceId: component.ReferenceID,
-        productType: this.mapBundleComponentProductTypeToApi(component.ProductType),
-        quantity: component.Quantity,
-      })),
+      components: this.mapBundleComponentsToApi(entity.Components),
+    };
+  }
+
+  public ToUpdateBundleRequest(entity: UpdateBundleEntity): UpdateBundleRequest {
+    return {
+      name: entity.Name,
+      components: this.mapBundleComponentsToApi(entity.Components),
     };
   }
 }

@@ -1,9 +1,12 @@
 import { Validator } from "fluentvalidation-ts";
 import { CreateBundleEntity } from "@catalog/Domain/Entities/CreateBundleEntity";
 import { BundleApplicationErrors } from "@catalog/Admin/Application/Errors/BundleApplicationErrors";
+import {
+  hasUniqueBundleComponents,
+  hasValidBundleComponents,
+} from "@catalog/Admin/Application/Validators/BundleComponentRules";
 
 const VALID_CURRENCIES = ["EUR", "USD", "ARS"];
-const VALID_PRODUCT_TYPES = ["digitalRecording", "subscriptionPlan", "event"];
 
 export default class CreateBundleValidator extends Validator<CreateBundleEntity> {
   constructor() {
@@ -18,17 +21,9 @@ export default class CreateBundleValidator extends Validator<CreateBundleEntity>
     this.ruleFor("Components")
       .must((components) => components.length > 0)
       .withMessage(BundleApplicationErrors.COMPONENTS_REQUIRED)
-      .must((components) => components.every((component) =>
-        Boolean(component.ReferenceID)
-        && VALID_PRODUCT_TYPES.includes(component.ProductType)
-        && Number.isInteger(component.Quantity)
-        && component.Quantity > 0
-      ))
+      .must(hasValidBundleComponents)
       .withMessage(BundleApplicationErrors.COMPONENT_INVALID)
-      .must((components) => {
-        const seen = new Set(components.map((component) => `${component.ReferenceID}\0${component.ProductType}`));
-        return seen.size === components.length;
-      })
+      .must(hasUniqueBundleComponents)
       .withMessage(BundleApplicationErrors.COMPONENT_INVALID);
   }
 }

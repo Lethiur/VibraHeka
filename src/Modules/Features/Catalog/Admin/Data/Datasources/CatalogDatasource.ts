@@ -14,6 +14,7 @@ import {
   BundleCreateRequest,
   BundleGet200ResponseInner,
   Configuration as BundlesConfiguration,
+  UpdateBundleRequest,
 } from "@/Generated/api/bundles";
 import { BASE_PATH as BUNDLES_BASE_PATH } from "@/Generated/api/bundles/base.ts";
 import { STORAGE_KEYS } from "@core/Infrastructure/Storage/StorageKeys.ts";
@@ -48,11 +49,23 @@ export default class CatalogDatasource extends BackendDatasource {
   }
 
   public async GetBundles(): Promise<Result<BundleGet200ResponseInner[], string>> {
-    return this.PerformAndUnwrap(() => this.BundleApiClient.bundleGet());
+    return this.PerformAndUnwrap(() => this.BundleApiClient.bundleAdminGetAll());
   }
 
   public async CreateBundle(data: BundleCreateRequest): Promise<Result<void, string>> {
     const result = await this.PerformAndUnwrap(() => this.BundleApiClient.bundleCreate(data));
     return result.map(() => undefined);
+  }
+
+  public async ToggleBundleVisibility(bundleId: string, visible: boolean): Promise<Result<void, string>> {
+    return this.PerformAndUnwrap(() =>
+      this.BundleApiClient.bundleChangeVisibility({ bundleId, visible }),
+    );
+  }
+
+  public async UpdateBundle(bundleId: string, data: UpdateBundleRequest): Promise<Result<void, string>> {
+    return this.PerformAndUnwrap(() =>
+      this.BundleApiClient.bundleUpdate(bundleId, data),
+    );
   }
 }

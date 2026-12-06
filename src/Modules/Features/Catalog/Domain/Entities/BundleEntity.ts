@@ -9,6 +9,7 @@ export interface BundlePriceEntity {
 export interface BundleEntity {
   BundleID: string;
   Name: string;
+  IsActive: boolean;
   Type: string;
   SellableItemID: string;
   Prices: BundlePriceEntity[];

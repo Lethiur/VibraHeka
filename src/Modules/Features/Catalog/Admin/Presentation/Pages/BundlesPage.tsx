@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { Col, Container, Row, Table } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
+import ConfirmationModal from "@core/Presentation/Components/molecules/ConfirmationModal/ConfirmationModal";
 import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
 import { NotificationVariant } from "@core/Domain/Notifications/INotificationProvider";
 import { UseToast } from "@core/Presentation/Hooks/UseToast";
@@ -13,10 +15,14 @@ import UseGetEvents from "@events/Admin/Presentation/Hooks/UseGetEvents";
 import UseGetSubscriptionPlans from "@subscriptionPlans/Admin/Presentation/Hooks/UseGetSubscriptionPlans";
 import { BundleComponentProductType } from "@catalog/Domain/Entities/BundleComponentEntity";
 import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
+import { UpdateBundleEntity } from "@catalog/Domain/Entities/UpdateBundleEntity";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
 import UseGetBundles from "@catalog/Admin/Presentation/Hooks/UseGetBundles";
 import UseCreateBundle from "@catalog/Admin/Presentation/Hooks/UseCreateBundle";
+import UseUpdateBundle from "@catalog/Admin/Presentation/Hooks/UseUpdateBundle";
+import UseToggleBundleVisibility from "@catalog/Admin/Presentation/Hooks/UseToggleBundleVisibility";
 import CreateBundleForm, { BundleCatalogOption } from "@catalog/Admin/Presentation/Components/CreateBundleForm/CreateBundleForm";
+import EditBundleForm from "@catalog/Admin/Presentation/Components/EditBundleForm/EditBundleForm";
 import "./BundlesPage.scss";
 
 function componentKey(type: BundleComponentProductType, referenceId: string): string {
@@ -25,8 +31,12 @@ function componentKey(type: BundleComponentProductType, referenceId: string): st
 
 export default function BundlesPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { ShowNotification } = UseToast();
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingBundle, setEditingBundle] = useState<BundleEntity | null>(null);
+  const [toggleConfirmation, setToggleConfirmation] = useState<{ bundle: BundleEntity; activate: boolean } | null>(null);
+
   const { bundles, loading, error: listError, refetch } = UseGetBundles();
   const {
     CreateBundle,
@@ -35,6 +45,19 @@ export default function BundlesPage() {
     validationErrors,
     reset,
   } = UseCreateBundle();
+  const {
+    UpdateBundle,
+    loading: updateLoading,
+    error: updateError,
+    validationErrors: updateValidationErrors,
+    reset: resetUpdate,
+  } = UseUpdateBundle();
+  const {
+    ToggleBundleVisibility,
+    loading: toggleLoading,
+    error: toggleError,
+  } = UseToggleBundleVisibility();
+
   const { recordings, loading: recordingsLoading, error: recordingsError } = UseGetRecordings();
   const { events, loading: eventsLoading, error: eventsError } = UseGetEvents();
   const { plans, loading: plansLoading, error: plansError } = UseGetSubscriptionPlans();
@@ -85,6 +108,17 @@ export default function BundlesPage() {
     setShowCreateModal(false);
   };
 
+  const handleOpenEdit = (bundle: BundleEntity) => {
+    resetUpdate();
+    setEditingBundle(bundle);
+  };
+
+  const handleCloseEdit = () => {
+    if (updateLoading) return;
+    resetUpdate();
+    setEditingBundle(null);
+  };
+
   const handleCreate = async (data: Parameters<typeof CreateBundle>[0]): Promise<void> => {
     const success = await CreateBundle(data);
     if (!success) return;
@@ -98,6 +132,47 @@ export default function BundlesPage() {
     );
   };
 
+  const handleUpdate = async (data: UpdateBundleEntity): Promise<void> => {
+    const success = await UpdateBundle(data);
+    if (!success) return;
+    resetUpdate();
+    setEditingBundle(null);
+    await refetch();
+    ShowNotification(
+      t("pages.admin.bundles.messages.updated"),
+      t("pages.admin.bundles.messages.updated"),
+      NotificationVariant.Success,
+    );
+  };
+
+  const handleCloseToggleConfirmation = () => {
+    if (!toggleLoading) {
+      setToggleConfirmation(null);
+    }
+  };
+
+  const handleConfirmToggleVisibility = async (): Promise<void> => {
+    if (!toggleConfirmation) return;
+    const { bundle, activate } = toggleConfirmation;
+    setToggleConfirmation(null);
+
+    const success = await ToggleBundleVisibility(bundle.BundleID, activate);
+    if (success) {
+      await refetch();
+      ShowNotification(
+        t("pages.admin.bundles.messages.visibility_updated"),
+        t("pages.admin.bundles.messages.visibility_updated"),
+        NotificationVariant.Success,
+      );
+    } else {
+      ShowNotification(
+        t("pages.admin.bundles.messages.error_title"),
+        getBundleError(toggleError ?? CatalogErrors.TOGGLE_BUNDLE_FAILED),
+        NotificationVariant.Error,
+      );
+    }
+  };
+
   const getBundleError = (errorCode: CatalogErrors): string =>
     t(`errors.catalog.${errorCode}`, { defaultValue: t("errors.catalog.GENERAL_ERROR") });
 
@@ -106,6 +181,23 @@ export default function BundlesPage() {
 
   return (
     <>
+      <ConfirmationModal
+        show={toggleConfirmation !== null}
+        title={toggleConfirmation?.activate
+          ? t("pages.admin.bundles.activation_modal.activate_title")
+          : t("pages.admin.bundles.activation_modal.deactivate_title")}
+        description={toggleConfirmation?.activate
+          ? t("pages.admin.bundles.activation_modal.activate_confirm")
+          : t("pages.admin.bundles.activation_modal.deactivate_confirm")}
+        confirmLabel={toggleConfirmation?.activate
+          ? t("pages.admin.bundles.actions.activate")
+          : t("pages.admin.bundles.actions.deactivate")}
+        cancelLabel={t("pages.admin.bundles.activation_modal.cancel_button")}
+        loading={toggleLoading}
+        onCancel={handleCloseToggleConfirmation}
+        onConfirm={handleConfirmToggleVisibility}
+      />
+
       <VHModal
         show={showCreateModal}
         size="lg"
@@ -131,6 +223,34 @@ export default function BundlesPage() {
         </VHModal.Body>
       </VHModal>
 
+      <VHModal
+        show={editingBundle !== null}
+        size="lg"
+        className="bundles-page__modal"
+        backdrop={updateLoading ? "static" : true}
+        keyboard={!updateLoading}
+        onHide={handleCloseEdit}
+        centered
+      >
+        <VHModal.Header closeButton={!updateLoading}>
+          <VHModal.Title>{t("pages.admin.bundles.edit_modal.title")}</VHModal.Title>
+        </VHModal.Header>
+        <VHModal.Body>
+          {editingBundle && (
+            <EditBundleForm
+              key={editingBundle.BundleID}
+              bundle={editingBundle}
+              options={options}
+              onSubmit={handleUpdate}
+              onCancel={handleCloseEdit}
+              loading={updateLoading}
+              error={updateError}
+              validationErrors={updateValidationErrors}
+            />
+          )}
+        </VHModal.Body>
+      </VHModal>
+
       <Container fluid className="bundles-page py-4 py-md-5">
         <section className="vh-surface-card bundles-page__hero mb-4 p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
@@ -140,7 +260,7 @@ export default function BundlesPage() {
           <PrimaryButton
             label={t("pages.admin.bundles.create")}
             onClick={openCreateModal}
-            disabled={sourcesLoading || !!sourcesError || !options.length}
+            disabled={sourcesLoading || !options.length}
           />
         </section>
         {sourcesError && (
@@ -164,6 +284,8 @@ export default function BundlesPage() {
                       <th>{t("pages.admin.bundles.columns.name")}</th>
                       <th>{t("pages.admin.bundles.columns.price")}</th>
                       <th>{t("pages.admin.bundles.columns.components")}</th>
+                      <th>{t("pages.admin.bundles.columns.status")}</th>
+                      <th>{t("pages.admin.bundles.columns.actions")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -196,6 +318,45 @@ export default function BundlesPage() {
                                 {component.Quantity}
                               </span>
                             ))}
+                          </div>
+                        </td>
+                        <td>
+                          <span
+                            className={`bundles-page__badge ${
+                              bundle.IsActive
+                                ? "bundles-page__badge--active"
+                                : "bundles-page__badge--inactive"
+                            }`}
+                          >
+                            {bundle.IsActive
+                              ? t("pages.admin.bundles.status.active")
+                              : t("pages.admin.bundles.status.inactive")}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="bundles-page__actions">
+                            <PrimaryButton
+                              variant="primary-outline"
+                              label={t("pages.admin.bundles.actions.edit")}
+                              onClick={() => handleOpenEdit(bundle)}
+                            />
+                            <PrimaryButton
+                              variant="dark-outline"
+                              disabled={toggleLoading}
+                              label={
+                                bundle.IsActive
+                                  ? t("pages.admin.bundles.actions.deactivate")
+                                  : t("pages.admin.bundles.actions.activate")
+                              }
+                              onClick={() =>
+                                setToggleConfirmation({ bundle, activate: !bundle.IsActive })
+                              }
+                            />
+                            <PrimaryButton
+                              variant="primary-outline"
+                              label={t("pages.admin.bundles.actions.manage_prices")}
+                              onClick={() => navigate(`/admin/catalog/${bundle.BundleID}`)}
+                            />
                           </div>
                         </td>
                       </tr>

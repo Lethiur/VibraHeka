@@ -8,6 +8,7 @@ import CatalogDatasource from "@catalog/Admin/Data/Datasources/CatalogDatasource
 import CatalogMapper from "@catalog/Admin/Data/Mappers/CatalogMapper";
 import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
 import { CreateBundleEntity } from "@catalog/Domain/Entities/CreateBundleEntity";
+import { UpdateBundleEntity } from "@catalog/Domain/Entities/UpdateBundleEntity";
 
 export default class CatalogRepositoryImpl implements ICatalogRepository {
   constructor(
@@ -46,5 +47,16 @@ export default class CatalogRepositoryImpl implements ICatalogRepository {
     const request = this.Mapper.ToCreateBundleRequest(data);
     const result = await this.Datasource.CreateBundle(request);
     return result.mapErr((code) => this.Mapper.ToError(code, CatalogErrors.CREATE_BUNDLE_FAILED));
+  }
+
+  public async ToggleBundleVisibility(bundleId: string, visible: boolean): Promise<Result<void, CatalogErrors>> {
+    const result = await this.Datasource.ToggleBundleVisibility(bundleId, visible);
+    return result.mapErr((code) => this.Mapper.ToError(code, CatalogErrors.TOGGLE_BUNDLE_FAILED));
+  }
+
+  public async UpdateBundle(data: UpdateBundleEntity): Promise<Result<void, CatalogErrors>> {
+    const request = this.Mapper.ToUpdateBundleRequest(data);
+    const result = await this.Datasource.UpdateBundle(data.BundleID, request);
+    return result.mapErr((code) => this.Mapper.ToError(code, CatalogErrors.UPDATE_BUNDLE_FAILED));
   }
 }

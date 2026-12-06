@@ -115,6 +115,8 @@ export const es = {
                 [CatalogErrors.FETCH_FAILED]: "No se pudo cargar la información del producto.",
                 [CatalogErrors.CREATE_PRICE_FAILED]: "No se pudo crear el precio.",
                 [CatalogErrors.CREATE_BUNDLE_FAILED]: "No se pudo crear el bundle.",
+                [CatalogErrors.UPDATE_BUNDLE_FAILED]: "No se pudo actualizar el bundle.",
+                [CatalogErrors.TOGGLE_BUNDLE_FAILED]: "No se pudo cambiar el estado del bundle.",
                 [CatalogErrors.FETCH_BUNDLES_FAILED]: "No se pudo cargar el listado de bundles.",
                 [CatalogErrors.TOGGLE_FAILED]: "No se pudo cambiar el estado del precio.",
                 [CatalogErrors.GENERAL_ERROR]: "Ha ocurrido un error inesperado.",
@@ -527,12 +529,37 @@ export const es = {
                     list_title: "Bundles disponibles",
                     loading: "Cargando bundles...",
                     loading_components: "Cargando componentes del catálogo...",
-                    catalog_load_failed: "No se pudieron cargar todas las categorías del catálogo. La creación está deshabilitada.",
+                    catalog_load_failed: "No se pudieron cargar algunas categorías del catálogo.",
                     empty: "Todavía no hay bundles configurados.",
+                    status: {
+                        active: "Activo",
+                        inactive: "Inactivo",
+                    },
                     columns: {
                         name: "Nombre",
                         price: "Precio del bundle",
                         components: "Componentes",
+                        status: "Estado",
+                        actions: "Acciones",
+                    },
+                    actions: {
+                        edit: "Editar",
+                        activate: "Activar",
+                        deactivate: "Desactivar",
+                        manage_prices: "Gestionar precios",
+                    },
+                    edit_modal: {
+                        title: "Editar bundle",
+                        submit_button: "Guardar cambios",
+                        submitting_button: "Guardando...",
+                        cancel_button: "Cancelar",
+                    },
+                    activation_modal: {
+                        activate_title: "Confirmar activación",
+                        deactivate_title: "Confirmar desactivación",
+                        activate_confirm: "¿Estás seguro de que deseas activar este bundle?",
+                        deactivate_confirm: "¿Estás seguro de que deseas desactivar este bundle?",
+                        cancel_button: "Cancelar",
                     },
                     categories: {
                         recordings: "Grabación",
@@ -572,6 +599,9 @@ export const es = {
                     },
                     messages: {
                         created: "Bundle creado correctamente.",
+                        updated: "Bundle actualizado correctamente.",
+                        visibility_updated: "Estado del bundle actualizado correctamente.",
+                        error_title: "Error",
                     },
                 },
                 events: {
