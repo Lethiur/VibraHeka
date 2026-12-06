@@ -2,7 +2,9 @@
 @use "../../../Assets/Styles/base/fonts" as fonts;
 
 .admin-layout {
+    // Keep the legacy viewport fallback, then follow the visible mobile viewport.
     min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -32,8 +34,11 @@
         background: rgba(vars.$color-surface, 0.86);
         border-right: 1px solid vars.$color-gray-200;
         padding: vars.$space-6 vars.$space-4;
+        // Keep the sticky sidebar sized to the visible viewport.
         min-height: 100vh;
+        min-height: 100dvh;
         height: 100vh;
+        height: 100dvh;
         position: sticky;
         top: 0;
         overflow-y: auto;

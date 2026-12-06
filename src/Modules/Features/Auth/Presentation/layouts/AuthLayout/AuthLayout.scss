@@ -10,6 +10,9 @@
     padding-bottom: vars.$space-12;
 
     &__row {
+        // Keep the legacy viewport fallback, then follow the visible mobile viewport.
+        // The mobile override below uses the matching navigation-bar height.
+        min-height: calc(100vh - vars.$navbar-height - vars.$space-16);
         min-height: calc(100dvh - vars.$navbar-height - vars.$space-16);
     }
 
@@ -153,8 +156,13 @@
     }
 }
 
-@media (max-width: 991px) {
+@media (max-width: 991.98px) {
     .auth-layout {
         padding-top: calc(vars.$navbar-height-mobile + vars.$space-6);
+
+        &__row {
+            min-height: calc(100vh - vars.$navbar-height-mobile - vars.$space-16);
+            min-height: calc(100dvh - vars.$navbar-height-mobile - vars.$space-16);
+        }
     }
 }

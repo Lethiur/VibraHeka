@@ -4,7 +4,9 @@
 .landing-page {
     // ── Hero Santuario Luminoso ───────────────────────────────────
     .landing {
+        // Keep the legacy viewport fallback, then follow the visible mobile viewport.
         min-height: 100vh;
+        min-height: 100dvh;
         padding-top: calc(vars.$navbar-height + clamp(1.5rem, 3vw, 2.75rem));
         padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
         padding-inline: vars.$space-4;
@@ -594,7 +596,7 @@
     }
 }
 
-@media (max-width: 991px) {
+@media (max-width: 991.98px) {
     .landing-page {
         .landing {
             padding-top: calc(vars.$navbar-height-mobile + vars.$space-6);
