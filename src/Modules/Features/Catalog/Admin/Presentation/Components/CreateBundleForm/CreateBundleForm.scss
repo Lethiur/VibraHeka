@@ -1,0 +1,18 @@
+@use "../../../../../../../Assets/Styles/base/variables" as vars;
+
+.create-bundle-form {
+    &__basics {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: vars.$space-4;
+        align-items: start;
+    }
+}
+
+@media (max-width: 768px) {
+    .create-bundle-form {
+        &__basics {
+            grid-template-columns: 1fr;
+        }
+    }
+}

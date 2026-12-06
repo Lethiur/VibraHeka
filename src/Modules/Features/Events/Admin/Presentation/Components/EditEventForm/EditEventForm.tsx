@@ -5,6 +5,7 @@ import { ValidationErrors } from "fluentvalidation-ts";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
+import { DEFAULT_TIMEZONE_OPTIONS } from "@core/Utils/Utils";
 import { EventEntity } from "@events/Domain/Entities/EventEntity";
 import { UpdateEventEntity } from "@events/Domain/Entities/UpdateEventEntity";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
@@ -18,18 +19,6 @@ export interface EditEventFormProps {
     error: EventsErrors | null;
     validationErrors: ValidationErrors<UpdateEventEntity>;
 }
-
-const DEFAULT_TIMEZONES = [
-    { value: "UTC", label: "UTC" },
-    { value: "America/Buenos_Aires", label: "America/Buenos_Aires (ART)" },
-    { value: "America/New_York", label: "America/New_York (ET)" },
-    { value: "America/Los_Angeles", label: "America/Los_Angeles (PT)" },
-    { value: "Europe/Madrid", label: "Europe/Madrid (CET)" },
-    { value: "Europe/London", label: "Europe/London (GMT)" },
-    { value: "America/Mexico_City", label: "America/Mexico_City (CST)" },
-    { value: "America/Bogota", label: "America/Bogota (COT)" },
-    { value: "America/Santiago", label: "America/Santiago (CLT)" },
-] as const;
 
 function toDateTimeLocalValue(isoDate: string): string {
     if (!isoDate) return "";
@@ -99,7 +88,7 @@ export default function EditEventForm({
     };
 
     const hasCustomTimezone =
-        eventTimezone !== "" && !DEFAULT_TIMEZONES.some((tz) => tz.value === eventTimezone);
+        eventTimezone !== "" && !DEFAULT_TIMEZONE_OPTIONS.some((tz) => tz.value === eventTimezone);
 
     return (
         <section className="edit-event-form">
@@ -179,7 +168,7 @@ export default function EditEventForm({
                         {hasCustomTimezone && (
                             <option value={eventTimezone}>{eventTimezone}</option>
                         )}
-                        {DEFAULT_TIMEZONES.map((tz) => (
+                        {DEFAULT_TIMEZONE_OPTIONS.map((tz) => (
                             <option key={tz.value} value={tz.value}>
                                 {tz.label}
                             </option>

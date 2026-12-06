@@ -12,6 +12,7 @@ import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
 import { SubscriptionPlansApplicationErrors } from "@subscriptionPlans/Admin/Application/Errors/SubscriptionPlansApplicationErrors";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
+import { BundleApplicationErrors } from "@catalog/Admin/Application/Errors/BundleApplicationErrors";
 import { TherapistsErrors } from "@therapist/Domain/Errors/TherapistsErrors";
 import { EmailTemplateErrors } from "@emails/Domain/Errors/EmailTemplateErrors";
 import { SubscriptionErrors } from "@users/Domain/Errors/SubscriptionErrors";
@@ -113,8 +114,19 @@ export const es = {
                 [CatalogErrors.NOT_FOUND]: "El producto no fue encontrado.",
                 [CatalogErrors.FETCH_FAILED]: "No se pudo cargar la información del producto.",
                 [CatalogErrors.CREATE_PRICE_FAILED]: "No se pudo crear el precio.",
+                [CatalogErrors.CREATE_BUNDLE_FAILED]: "No se pudo crear el bundle.",
+                [CatalogErrors.UPDATE_BUNDLE_FAILED]: "No se pudo actualizar el bundle.",
+                [CatalogErrors.TOGGLE_BUNDLE_FAILED]: "No se pudo cambiar el estado del bundle.",
+                [CatalogErrors.FETCH_BUNDLES_FAILED]: "No se pudo cargar el listado de bundles.",
                 [CatalogErrors.TOGGLE_FAILED]: "No se pudo cambiar el estado del precio.",
-                [CatalogErrors.GENERAL_ERROR]: "Ha ocurrido un error inesperado."
+                [CatalogErrors.GENERAL_ERROR]: "Ha ocurrido un error inesperado.",
+                bundle_validation: {
+                    [BundleApplicationErrors.NAME_REQUIRED]: "El nombre es obligatorio.",
+                    [BundleApplicationErrors.PRICE_REQUIRED]: "El precio debe ser mayor que cero.",
+                    [BundleApplicationErrors.CURRENCY_REQUIRED]: "Selecciona una moneda válida.",
+                    [BundleApplicationErrors.COMPONENTS_REQUIRED]: "Añade al menos un componente.",
+                    [BundleApplicationErrors.COMPONENT_INVALID]: "Cada componente debe tener una referencia y una cantidad entera positiva.",
+                },
             },
             emails: {
                 INVALID_TEMPLATE_NAME: "El nombre de la plantilla es obligatorio.",
@@ -330,6 +342,7 @@ export const es = {
                     recordings: "Grabaciones",
                     events: "Eventos",
                     subscription_plans: "Planes de suscripción",
+                    bundles: "Bundles",
                     groups: {
                         catalog: "Catálogo",
                         communications: "Comunicaciones",
@@ -356,7 +369,8 @@ export const es = {
                     form: {
                         create_title: "Crear plantilla",
                         name_label: "Nombre de plantilla",
-                        submit_button: "Crear plantilla"
+                        submit_button: "Crear plantilla",
+                        cancel_button: "Cancelar",
                     }
                 },
                 recordings: {
@@ -410,6 +424,16 @@ export const es = {
                         currency_placeholder: "Selecciona una moneda",
                         submit_button: "Subir grabación",
                         submitting_button: "Subiendo...",
+                        cancel_button: "Cancelar",
+                        choose_file_button: "Elegir archivo",
+                        change_file_button: "Cambiar archivo",
+                        file_placeholder: "Ningún archivo seleccionado",
+                        price_preview: "Precio",
+                        sections: {
+                            details: "Detalles de la grabación",
+                            classification: "Clasificación",
+                            pricing_and_file: "Precio y archivo",
+                        },
                         currencies: {
                             [CurrencyIsoCode.USD]: "Dólar (USD)",
                             [CurrencyIsoCode.ARS]: "Peso Argentino (ARS)",
@@ -468,6 +492,8 @@ export const es = {
                         currency: "Moneda",
                         kind: "Tipo",
                         billing_interval: "Intervalo de facturación",
+                        cancel: "Cancelar",
+                        price_preview: "Importe",
                         submit: "Crear precio",
                         kinds: {
                             "0": "Único",
@@ -493,6 +519,88 @@ export const es = {
                     messages: {
                         price_created: "Precio creado correctamente.",
                         price_toggled: "Estado del precio actualizado.",
+                        error_title: "Error",
+                    },
+                },
+                bundles: {
+                    title: "Bundles",
+                    description: "Crea bundles vendibles con precio propio y componentes del catálogo.",
+                    create: "Crear bundle",
+                    list_title: "Bundles disponibles",
+                    loading: "Cargando bundles...",
+                    loading_components: "Cargando componentes del catálogo...",
+                    catalog_load_failed: "No se pudieron cargar algunas categorías del catálogo.",
+                    empty: "Todavía no hay bundles configurados.",
+                    status: {
+                        active: "Activo",
+                        inactive: "Inactivo",
+                    },
+                    columns: {
+                        name: "Nombre",
+                        price: "Precio del bundle",
+                        components: "Componentes",
+                        status: "Estado",
+                        actions: "Acciones",
+                    },
+                    actions: {
+                        edit: "Editar",
+                        activate: "Activar",
+                        deactivate: "Desactivar",
+                        manage_prices: "Gestionar precios",
+                    },
+                    edit_modal: {
+                        title: "Editar bundle",
+                        submit_button: "Guardar cambios",
+                        submitting_button: "Guardando...",
+                        cancel_button: "Cancelar",
+                    },
+                    activation_modal: {
+                        activate_title: "Confirmar activación",
+                        deactivate_title: "Confirmar desactivación",
+                        activate_confirm: "¿Estás seguro de que deseas activar este bundle?",
+                        deactivate_confirm: "¿Estás seguro de que deseas desactivar este bundle?",
+                        cancel_button: "Cancelar",
+                    },
+                    categories: {
+                        recordings: "Grabación",
+                        events: "Evento",
+                        subscription_plans: "Plan de suscripción",
+                        bundles: "Bundle",
+                    },
+                    form: {
+                        title: "Nuevo bundle",
+                        name: "Nombre",
+                        name_placeholder: "Ej. Pack bienestar integral",
+                        price: "Precio",
+                        price_placeholder: "0.00",
+                        currency: "Moneda",
+                        components: "Componentes del catálogo",
+                        component: "Componente",
+                        quantity: "Cantidad",
+                        add_component: "Añadir componente",
+                        remove_component: "Quitar componente",
+                        no_components: "Añade al menos un componente.",
+                        all_categories: "Todos",
+                        search_placeholder: "Buscar por nombre...",
+                        clear_search: "Limpiar búsqueda",
+                        add_button: "Añadir",
+                        added_button: "Añadido",
+                        selected_title: "Incluidos en el bundle ({{count}})",
+                        empty_search: "No hay elementos que coincidan con tu búsqueda.",
+                        empty_catalog: "No hay elementos disponibles en esta categoría.",
+                        empty_selected: "Todavía no has añadido componentes. Elige alguno de la lista superior.",
+                        decrease_quantity: "Reducir cantidad de {{name}}",
+                        increase_quantity: "Aumentar cantidad de {{name}}",
+                        summary_items: "{{components}} componentes · {{units}} unidades",
+                        price_preview: "Precio final",
+                        cancel: "Cancelar",
+                        submit: "Crear bundle",
+                        submitting: "Creando...",
+                    },
+                    messages: {
+                        created: "Bundle creado correctamente.",
+                        updated: "Bundle actualizado correctamente.",
+                        visibility_updated: "Estado del bundle actualizado correctamente.",
                         error_title: "Error",
                     },
                 },
@@ -533,6 +641,14 @@ export const es = {
                         price_label: "Precio",
                         currency_label: "Moneda",
                         currency_placeholder: "Selecciona una moneda",
+                        cancel_button: "Cancelar",
+                        duration_summary: "{{minutes}} min",
+                        price_preview: "Precio",
+                        sections: {
+                            details: "Detalles del evento",
+                            schedule: "Fecha y horario",
+                            pricing: "Precio",
+                        },
                         submit_button: "Crear evento",
                         submitting_button: "Creando..."
                     },
@@ -600,6 +716,12 @@ export const es = {
                         currency_placeholder: "Selecciona una moneda",
                         billing_interval_label: "Intervalo de facturación",
                         includes_full_catalog_label: "Incluye acceso al catálogo completo",
+                        cancel_button: "Cancelar",
+                        price_preview: "Precio",
+                        sections: {
+                            details: "Detalles del plan",
+                            pricing: "Precio y facturación",
+                        },
                         submit_button: "Crear plan",
                         submitting_button: "Creando...",
                         intervals: {
@@ -656,6 +778,12 @@ export const es = {
                         phone_label: "Teléfono",
                         password_label: "Contraseña",
                         timezone_label: "Zona horaria",
+                        cancel_button: "Cancelar",
+                        sections: {
+                            contact: "Contacto",
+                            identity: "Datos personales",
+                            timezone: "Zona horaria",
+                        },
                         submit_button: "Crear Terapeuta",
                         submitting_button: "Creando..."
                     }

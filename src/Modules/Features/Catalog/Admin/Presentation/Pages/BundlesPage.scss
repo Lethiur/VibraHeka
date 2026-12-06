@@ -1,0 +1,27 @@
+@use "../../../../../../Assets/Styles/base/variables" as vars;
+@use "../../../../../../Assets/Styles/base/fonts" as fonts;
+
+.bundles-page {
+    &__hero {
+        border: 0;
+
+        h1 {
+            font-family: fonts.$font-display;
+            font-size: var(--type-title-size);
+            line-height: fonts.$line-height-tight;
+            color: vars.$color-dark;
+            margin-bottom: vars.$space-2;
+        }
+
+        p {
+            color: vars.$color-dark-muted;
+            max-width: 72ch;
+        }
+    }
+
+    &__modal {
+        .modal-dialog {
+            max-width: 820px;
+        }
+    }
+}

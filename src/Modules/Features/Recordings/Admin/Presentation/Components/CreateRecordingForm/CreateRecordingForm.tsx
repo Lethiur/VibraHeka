@@ -1,9 +1,15 @@
-import { Form } from "react-bootstrap";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ValidationErrors } from "fluentvalidation-ts";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
+import SegmentedPillSelector from "@core/Presentation/Components/molecules/SegmentedPillSelector/SegmentedPillSelector";
+import AdminResourceForm from "@core/Presentation/Components/organisms/AdminResourceForm/AdminResourceForm";
+import {
+    FormatFileSize,
+    SUPPORTED_CURRENCY_OPTIONS,
+} from "@core/Utils/Utils";
 import { CreateRecordingEntity } from "@recordings/Domain/Entities/CreateRecordingEntity";
 import { CurrencyIsoCode } from "@recordings/Domain/Enums/CurrencyIsoCode";
 import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
@@ -13,15 +19,38 @@ import "./CreateRecordingForm.scss";
 
 export interface CreateRecordingFormProps {
     onSubmit: (recording: CreateRecordingEntity) => Promise<void>;
+    onCancel?: () => void;
     loading: boolean;
     disabled?: boolean;
     error: RecordingsErrors | null;
     validationErrors: ValidationErrors<CreateRecordingEntity>;
 }
 
-export default function CreateRecordingForm({ onSubmit, loading, disabled, error, validationErrors }: CreateRecordingFormProps) {
+export default function CreateRecordingForm({
+    onSubmit,
+    onCancel,
+    loading,
+    disabled,
+    error,
+    validationErrors,
+}: CreateRecordingFormProps) {
     const { t } = useTranslation();
     const isDisabled = loading || disabled;
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+    const typeOptions = useMemo(() => [
+        { value: RecordingType.MEDITACION, label: t(`pages.admin.recordings.form.types.${RecordingType.MEDITACION}`) },
+        { value: RecordingType.MASTERCLASS, label: t(`pages.admin.recordings.form.types.${RecordingType.MASTERCLASS}`) },
+        { value: RecordingType.TALLER, label: t(`pages.admin.recordings.form.types.${RecordingType.TALLER}`) },
+        { value: RecordingType.CONSTELLATION, label: t(`pages.admin.recordings.form.types.${RecordingType.CONSTELLATION}`) },
+    ], [t]);
+
+    const tierOptions = useMemo(() => [
+        { value: RecordingTier.FREE, label: t(`pages.admin.recordings.form.tiers.${RecordingTier.FREE}`) },
+        { value: RecordingTier.PREMIUM, label: t(`pages.admin.recordings.form.tiers.${RecordingTier.PREMIUM}`) },
+        { value: RecordingTier.DISCOUNT_FOR_MEMBERS, label: t(`pages.admin.recordings.form.tiers.${RecordingTier.DISCOUNT_FOR_MEMBERS}`) },
+    ], [t]);
 
     const getValidationMessage = (errorCode?: string): string | undefined => {
         if (!errorCode) return undefined;
@@ -35,162 +64,154 @@ export default function CreateRecordingForm({ onSubmit, loading, disabled, error
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
         event.preventDefault();
+        if (isDisabled) return;
+
         const formData = new FormData(event.currentTarget);
-        const file = formData.get("File");
-        const typeStr = formData.get("Type") as string;
-        const typeValue = typeStr !== "" ? (Number(typeStr) as RecordingType) : null;
-        const tierStr = formData.get("Tier") as string;
-        const tierValue = tierStr !== "" ? (Number(tierStr) as RecordingTier) : null;
+        const rawFile = formData.get("File");
+        const typeStr = (formData.get("Type") as string) ?? "";
+        const tierStr = (formData.get("Tier") as string) ?? "";
 
-        const data: CreateRecordingEntity = {
-            Name: (formData.get("Name") as string) ?? "",
-            Description: (formData.get("Description") as string) ?? "",
-            Type: typeValue ?? RecordingType.MEDITACION,
-            Tier: tierValue ?? RecordingTier.FREE,
-            File: file instanceof File && file.size > 0 ? file : null,
-            Price: parseFloat(formData.get("Price") as string) || 0,
-            CurrencyCode: (formData.get("CurrencyCode") as CurrencyIsoCode) ?? CurrencyIsoCode.USD,
-        };
-
-        await onSubmit(data);
+        await onSubmit({
+            Name: ((formData.get("Name") as string) ?? "").trim(),
+            Description: ((formData.get("Description") as string) ?? "").trim(),
+            Type: typeStr !== "" ? (Number(typeStr) as RecordingType) : RecordingType.MEDITACION,
+            Tier: tierStr !== "" ? (Number(tierStr) as RecordingTier) : RecordingTier.FREE,
+            File: rawFile instanceof File && rawFile.size > 0 ? rawFile : null,
+            Price: parseFloat((formData.get("Price") as string) ?? "") || 0,
+            CurrencyCode: ((formData.get("CurrencyCode") as CurrencyIsoCode) || CurrencyIsoCode.EUR),
+        });
     };
 
+    const fileError = getValidationMessage(validationErrors.File?.toString());
+
     return (
-        <section className="create-recording-form">
+        <div className="create-recording-form">
             <ErrorBox message={getDomainErrorMessage(error)} />
 
-            <Form onSubmit={handleSubmit} noValidate className="create-recording-form__body">
-                <PrimaryTextInput
-                    name="Name"
-                    label={t("pages.admin.recordings.form.name_label")}
-                    disabled={isDisabled}
-                    required
-                    error={getValidationMessage(validationErrors.Name?.toString())}
-                />
+            <AdminResourceForm onSubmit={handleSubmit}>
+                <AdminResourceForm.Section title={t("pages.admin.recordings.form.sections.details")}>
+                    <PrimaryTextInput
+                        name="Name"
+                        label={t("pages.admin.recordings.form.name_label")}
+                        disabled={isDisabled}
+                        required
+                        error={getValidationMessage(validationErrors.Name?.toString())}
+                    />
 
-                <PrimaryTextInput
-                    name="Description"
-                    label={t("pages.admin.recordings.form.description_label")}
-                    as="textarea"
-                    rows={3}
-                    disabled={isDisabled}
-                    required
-                    error={getValidationMessage(validationErrors.Description?.toString())}
-                />
+                    <PrimaryTextInput
+                        name="Description"
+                        label={t("pages.admin.recordings.form.description_label")}
+                        as="textarea"
+                        rows={3}
+                        disabled={isDisabled}
+                        required
+                        error={getValidationMessage(validationErrors.Description?.toString())}
+                    />
+                </AdminResourceForm.Section>
 
-                <Form.Group controlId="Type">
-                    <Form.Label>{t("pages.admin.recordings.form.type_label")}</Form.Label>
-                    <Form.Select
+                <AdminResourceForm.Section title={t("pages.admin.recordings.form.sections.classification")}>
+                    <SegmentedPillSelector<RecordingType>
                         name="Type"
-                        required
+                        label={t("pages.admin.recordings.form.type_label")}
+                        options={typeOptions}
+                        defaultValue={RecordingType.MEDITACION}
                         disabled={isDisabled}
-                        isInvalid={!!validationErrors.Type}
-                        defaultValue=""
-                    >
-                        <option value="">{t("pages.admin.recordings.form.type_placeholder")}</option>
-                        <option value={RecordingType.MEDITACION}>{t(`pages.admin.recordings.form.types.${RecordingType.MEDITACION}`)}</option>
-                        <option value={RecordingType.MASTERCLASS}>{t(`pages.admin.recordings.form.types.${RecordingType.MASTERCLASS}`)}</option>
-                        <option value={RecordingType.TALLER}>{t(`pages.admin.recordings.form.types.${RecordingType.TALLER}`)}</option>
-                        <option value={RecordingType.CONSTELLATION}>{t(`pages.admin.recordings.form.types.${RecordingType.CONSTELLATION}`)}</option>
-                    </Form.Select>
-                    {validationErrors.Type && (
-                        <Form.Control.Feedback type="invalid">
-                            {getValidationMessage(validationErrors.Type?.toString())}
-                        </Form.Control.Feedback>
-                    )}
-                </Form.Group>
+                        wrap
+                        error={getValidationMessage(validationErrors.Type?.toString())}
+                    />
 
-                <Form.Group controlId="Tier">
-                    <Form.Label>{t("pages.admin.recordings.form.tier_label")}</Form.Label>
-                    <Form.Select
+                    <SegmentedPillSelector<RecordingTier>
                         name="Tier"
-                        required
+                        label={t("pages.admin.recordings.form.tier_label")}
+                        options={tierOptions}
+                        defaultValue={RecordingTier.FREE}
                         disabled={isDisabled}
-                        isInvalid={!!validationErrors.Tier}
-                        defaultValue=""
-                    >
-                        <option value="">{t("pages.admin.recordings.form.tier_placeholder")}</option>
-                        <option value={RecordingTier.FREE}>{t(`pages.admin.recordings.form.tiers.${RecordingTier.FREE}`)}</option>
-                        <option value={RecordingTier.PREMIUM}>{t(`pages.admin.recordings.form.tiers.${RecordingTier.PREMIUM}`)}</option>
-                        <option value={RecordingTier.DISCOUNT_FOR_MEMBERS}>{t(`pages.admin.recordings.form.tiers.${RecordingTier.DISCOUNT_FOR_MEMBERS}`)}</option>
-                    </Form.Select>
-                    {validationErrors.Tier && (
-                        <Form.Control.Feedback type="invalid">
-                            {getValidationMessage(validationErrors.Tier?.toString())}
-                        </Form.Control.Feedback>
-                    )}
-                </Form.Group>
-
-                <Form.Group controlId="Price">
-                    <Form.Label>{t("pages.admin.recordings.form.price_label")}</Form.Label>
-                    <Form.Control
-                        name="Price"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        required
-                        disabled={isDisabled}
-                        isInvalid={!!validationErrors.Price}
+                        wrap
+                        error={getValidationMessage(validationErrors.Tier?.toString())}
                     />
-                    {validationErrors.Price && (
-                        <Form.Control.Feedback type="invalid">
-                            {getValidationMessage(validationErrors.Price?.toString())}
-                        </Form.Control.Feedback>
-                    )}
-                </Form.Group>
+                </AdminResourceForm.Section>
 
-                <Form.Group controlId="CurrencyCode">
-                    <Form.Label>{t("pages.admin.recordings.form.currency_label")}</Form.Label>
-                    <Form.Select
-                        name="CurrencyCode"
-                        required
-                        disabled={isDisabled}
-                        isInvalid={!!validationErrors.CurrencyCode}
-                        defaultValue=""
-                    >
-                        <option value="">{t("pages.admin.recordings.form.currency_placeholder")}</option>
-                        <option value={CurrencyIsoCode.USD}>{t("pages.admin.recordings.form.currencies.USD")}</option>
-                        <option value={CurrencyIsoCode.ARS}>{t("pages.admin.recordings.form.currencies.ARS")}</option>
-                        <option value={CurrencyIsoCode.EUR}>{t("pages.admin.recordings.form.currencies.EUR")}</option>
-                    </Form.Select>
-                    {validationErrors.CurrencyCode && (
-                        <Form.Control.Feedback type="invalid">
-                            {getValidationMessage(validationErrors.CurrencyCode?.toString())}
-                        </Form.Control.Feedback>
-                    )}
-                </Form.Group>
+                <AdminResourceForm.Section title={t("pages.admin.recordings.form.sections.pricing_and_file")}>
+                    <div className="admin-resource-form__pricing-row">
+                        <PrimaryTextInput
+                            name="Price"
+                            label={t("pages.admin.recordings.form.price_label")}
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            disabled={isDisabled}
+                            required
+                            error={getValidationMessage(validationErrors.Price?.toString())}
+                        />
 
-                <Form.Group controlId="File">
-                    <Form.Label>{t("pages.admin.recordings.form.file_label")}</Form.Label>
-                    <Form.Control
-                        name="File"
-                        type="file"
-                        required
-                        disabled={isDisabled}
-                        isInvalid={!!validationErrors.File}
-                    />
-                    {validationErrors.File && (
-                        <Form.Control.Feedback type="invalid">
-                            {getValidationMessage(validationErrors.File?.toString())}
-                        </Form.Control.Feedback>
-                    )}
-                </Form.Group>
+                        <SegmentedPillSelector<string>
+                            name="CurrencyCode"
+                            label={t("pages.admin.recordings.form.currency_label")}
+                            options={SUPPORTED_CURRENCY_OPTIONS}
+                            defaultValue={CurrencyIsoCode.EUR}
+                            disabled={isDisabled}
+                            error={getValidationMessage(validationErrors.CurrencyCode?.toString())}
+                        />
+                    </div>
 
-                {!isDisabled && (
-                    <PrimaryButton
-                        type="submit"
-                        disabled={isDisabled}
-                        fullWidth={true}
-                        label={loading
+                    <div className="admin-resource-form__field">
+                        <label htmlFor="recording-file" className="admin-resource-form__field-label">
+                            {t("pages.admin.recordings.form.file_label")}
+                        </label>
+                        <div className={`admin-resource-form__file-picker ${fileError ? "is-invalid" : ""}`}>
+                            <input
+                                ref={fileInputRef}
+                                id="recording-file"
+                                name="File"
+                                type="file"
+                                className="admin-resource-form__file-input"
+                                disabled={isDisabled}
+                                onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)}
+                            />
+                            <PrimaryButton
+                                type="button"
+                                variant="primary-outline"
+                                disabled={isDisabled}
+                                label={
+                                    selectedFile
+                                        ? t("pages.admin.recordings.form.change_file_button")
+                                        : t("pages.admin.recordings.form.choose_file_button")
+                                }
+                                onClick={() => fileInputRef.current?.click()}
+                            />
+                            <div className="admin-resource-form__file-meta">
+                                {selectedFile ? (
+                                    <>
+                                        <span className="admin-resource-form__file-name">{selectedFile.name}</span>
+                                        <span className="admin-resource-form__file-size">{FormatFileSize(selectedFile.size)}</span>
+                                    </>
+                                ) : (
+                                    <span className="admin-resource-form__file-placeholder">
+                                        {t("pages.admin.recordings.form.file_placeholder")}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                        {fileError && (
+                            <div className="admin-resource-form__field-error" role="alert">
+                                {fileError}
+                            </div>
+                        )}
+                    </div>
+                </AdminResourceForm.Section>
+
+                <AdminResourceForm.Footer
+                    cancelLabel={t("pages.admin.recordings.form.cancel_button")}
+                    onCancel={onCancel}
+                    submitLabel={
+                        loading
                             ? t("pages.admin.recordings.form.submitting_button")
                             : t("pages.admin.recordings.form.submit_button")
-                        }
-                    />
-                )}
-            </Form>
-        </section>
+                    }
+                    submitDisabled={isDisabled}
+                    loading={isDisabled}
+                />
+            </AdminResourceForm>
+        </div>
     );
 }
-
-
-

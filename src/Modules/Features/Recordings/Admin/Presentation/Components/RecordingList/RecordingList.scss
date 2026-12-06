@@ -71,18 +71,6 @@
             color: vars.$color-secondary-dark;
             border-color: rgba(vars.$color-secondary, 0.25);
         }
-
-        &--active {
-            background: rgba(vars.$color-success, 0.12);
-            color: vars.$color-success;
-            border-color: rgba(vars.$color-success, 0.25);
-        }
-
-        &--inactive {
-            background: rgba(vars.$color-error, 0.08);
-            color: vars.$color-error;
-            border-color: rgba(vars.$color-error, 0.2);
-        }
     }
 
     &__actions {
@@ -93,35 +81,6 @@
         .atom-button {
             font-size: fonts.$font-size-xs;
             padding: 0.25rem 0.625rem;
-        }
-    }
-
-    &__actions {
-        display: flex;
-        gap: vars.$space-2;
-        flex-wrap: wrap;
-
-        .atom-button {
-            font-size: fonts.$font-size-xs;
-            padding: 0.25rem 0.625rem;
-        }
-    }
-
-    .table {
-        margin-bottom: 0;
-        border-color: vars.$color-gray-200;
-
-        thead th {
-            font-size: var(--type-caption-size);
-            letter-spacing: vars.$tracking-wide;
-            text-transform: uppercase;
-            color: vars.$color-dark-muted;
-            background-color: vars.$color-gray-100;
-            border-bottom-width: 1px;
-        }
-
-        tbody td {
-            vertical-align: middle;
         }
     }
 }

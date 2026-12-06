@@ -7,6 +7,7 @@ type PrimaryTextInputProps = {
     name: string
     label: string
     value?: string
+    defaultValue?: string
     onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
     disabled?: boolean
     error?: string
@@ -24,6 +25,8 @@ type PrimaryTextInputProps = {
     autoCapitalize?: "none" | "sentences" | "words" | "characters"
     autoCorrect?: "on" | "off"
     spellCheck?: boolean
+    min?: string | number
+    step?: string | number
 }
 
 
@@ -31,6 +34,7 @@ export default function PrimaryTextInput({
     name,
     label,
     value,
+    defaultValue,
     onChange,
     disabled,
     error,
@@ -46,6 +50,8 @@ export default function PrimaryTextInput({
     autoCapitalize,
     autoCorrect,
     spellCheck,
+    min,
+    step,
     placeholder
 }: PrimaryTextInputProps) {
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -66,6 +72,7 @@ export default function PrimaryTextInput({
                             type={inputType}
                             name={name}
                             value={value}
+                            defaultValue={defaultValue}
                             onChange={onChange}
                             disabled={disabled}
                             rows={rows}
@@ -96,6 +103,7 @@ export default function PrimaryTextInput({
                         type={type}
                         name={name}
                         value={value}
+                        defaultValue={defaultValue}
                         onChange={onChange}
                         disabled={disabled}
                         rows={rows}
@@ -104,6 +112,8 @@ export default function PrimaryTextInput({
                         autoCapitalize={autoCapitalize}
                         autoCorrect={autoCorrect}
                         spellCheck={spellCheck}
+                        min={min}
+                        step={step}
                         isInvalid={!!error}
                     />
                 )}

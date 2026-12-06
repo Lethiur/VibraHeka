@@ -5,6 +5,18 @@ import { CreateSellableItemPriceEntity } from "@catalog/Domain/Entities/CreateSe
 import { SellableItemEntity } from "@catalog/Domain/Entities/SellableItemEntity";
 import { SellableItemPriceEntity } from "@catalog/Domain/Entities/SellableItemPriceEntity";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
+import { BundleComponentEntity, BundleComponentProductType } from "@catalog/Domain/Entities/BundleComponentEntity";
+import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
+import { CreateBundleEntity } from "@catalog/Domain/Entities/CreateBundleEntity";
+import { UpdateBundleEntity } from "@catalog/Domain/Entities/UpdateBundleEntity";
+import {
+  BundleCreateRequest,
+  BundleCreateRequestComponentsInner,
+  BundleCreateRequestComponentsInnerProductTypeEnum,
+  BundleGet200ResponseInner,
+  BundleGet200ResponseInnerComponentsInnerProductTypeEnum,
+  UpdateBundleRequest,
+} from "@/Generated/api/bundles";
 import {
   CreatePriceRequest,
   CreatePriceRequestBillingIntervalEnum,
@@ -19,8 +31,10 @@ import {
 export default class CatalogMapper {
   private readonly errorMap: Record<string, CatalogErrors> = {
     UNAUTHORIZED: CatalogErrors.UNAUTHORIZED,
+    "U-002": CatalogErrors.UNAUTHORIZED,
     NETWORK_ERROR: CatalogErrors.NETWORK_ERROR,
     NOT_FOUND: CatalogErrors.NOT_FOUND,
+    "CAT-018": CatalogErrors.NOT_FOUND,
   };
 
   public ToError(code: string, fallback: CatalogErrors): CatalogErrors {
@@ -124,6 +138,80 @@ export default class CatalogMapper {
       ExternalProductID: "",
       ExternalPriceID: "",
       IsActive: true,
+    };
+  }
+
+  private mapBundleComponentProductType(
+    type: BundleGet200ResponseInnerComponentsInnerProductTypeEnum
+  ): BundleComponentProductType {
+    switch (type) {
+      case BundleGet200ResponseInnerComponentsInnerProductTypeEnum.Event:
+        return "event";
+      case BundleGet200ResponseInnerComponentsInnerProductTypeEnum.SubscriptionPlan:
+        return "subscriptionPlan";
+      case BundleGet200ResponseInnerComponentsInnerProductTypeEnum.DigitalRecording:
+      default:
+        return "digitalRecording";
+    }
+  }
+
+  private mapBundleComponentProductTypeToApi(
+    type: BundleComponentProductType
+  ): BundleCreateRequestComponentsInnerProductTypeEnum {
+    switch (type) {
+      case "event":
+        return BundleCreateRequestComponentsInnerProductTypeEnum.Event;
+      case "subscriptionPlan":
+        return BundleCreateRequestComponentsInnerProductTypeEnum.SubscriptionPlan;
+      case "digitalRecording":
+      default:
+        return BundleCreateRequestComponentsInnerProductTypeEnum.DigitalRecording;
+    }
+  }
+
+  private mapBundleComponentsToApi(
+    components: BundleComponentEntity[]
+  ): BundleCreateRequestComponentsInner[] {
+    return components.map((component) => ({
+      referenceId: component.ReferenceID,
+      productType: this.mapBundleComponentProductTypeToApi(component.ProductType),
+      quantity: component.Quantity,
+    }));
+  }
+
+  public ToBundleDomain(dto: BundleGet200ResponseInner): BundleEntity {
+    return {
+      BundleID: dto.id,
+      Name: dto.name,
+      IsActive: dto.isActive ?? false,
+      Type: dto.type,
+      SellableItemID: dto.sellableItemId,
+      Prices: dto.prices.map((price) => ({
+        PriceID: price.id,
+        Amount: price.amount,
+        Currency: price.currency,
+      })),
+      Components: dto.components.map((component) => ({
+        ReferenceID: component.referenceId,
+        ProductType: this.mapBundleComponentProductType(component.productType),
+        Quantity: component.quantity,
+      })),
+    };
+  }
+
+  public ToCreateBundleRequest(entity: CreateBundleEntity): BundleCreateRequest {
+    return {
+      name: entity.Name,
+      price: entity.Price,
+      currency: entity.Currency,
+      components: this.mapBundleComponentsToApi(entity.Components),
+    };
+  }
+
+  public ToUpdateBundleRequest(entity: UpdateBundleEntity): UpdateBundleRequest {
+    return {
+      name: entity.Name,
+      components: this.mapBundleComponentsToApi(entity.Components),
     };
   }
 }

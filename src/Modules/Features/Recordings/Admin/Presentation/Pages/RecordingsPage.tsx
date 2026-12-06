@@ -25,7 +25,15 @@ export default function RecordingsPage() {
     const { t } = useTranslation();
     const { ShowNotification } = UseToast();
     const queryClient = useQueryClient();
-    const { UploadRecording, recordingID, uploadProgress, loading, error, validationErrors } = UseUploadRecording();
+    const {
+        UploadRecording,
+        recordingID,
+        uploadProgress,
+        loading,
+        error,
+        validationErrors,
+        reset: resetUploadState,
+    } = UseUploadRecording();
     const { recordings, loading: listLoading, error: listError } = UseGetRecordings();
     const { DeleteRecording, loading: deleteLoading } = UseDeleteRecording();
     const { ToggleStatus, loading: toggleLoading } = UseToggleRecordingStatus();
@@ -182,6 +190,7 @@ export default function RecordingsPage() {
             />
             <VHModal
                 show={showFormModal}
+                size="lg"
                 backdrop={loading ? "static" : true}
                 keyboard={!loading}
                 onHide={() => { if (!loading) setShowFormModal(false); }}
@@ -192,7 +201,9 @@ export default function RecordingsPage() {
                 </VHModal.Header>
                 <VHModal.Body>
                     <CreateRecordingForm
+                        key={showFormModal ? "open" : "closed"}
                         onSubmit={handleSubmit}
+                        onCancel={() => { if (!loading) setShowFormModal(false); }}
                         loading={loading}
                         disabled={loading}
                         error={error}
@@ -241,7 +252,10 @@ export default function RecordingsPage() {
                         </div>
                         <PrimaryButton
                             label={t("pages.admin.recordings.new_recording_button")}
-                            onClick={() => setShowFormModal(true)}
+                            onClick={() => {
+                                resetUploadState();
+                                setShowFormModal(true);
+                            }}
                         />
                     </div>
                 </section>

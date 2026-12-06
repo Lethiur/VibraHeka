@@ -1,29 +1,38 @@
+import { useCallback, useContext } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Result } from "neverthrow";
+import GenericUseQuery from "@core/Presentation/Hooks/GenericUseQuery";
+import { EmailTemplateErrors } from "@emails/Domain/Errors/EmailTemplateErrors";
 import { IGetEmailTemplateContentUseCase } from "../../Application/UseCases/GetEmailTemplateContent/IGetEmailTemplateContentUseCase";
-import { useContext, useState } from "react";
 import { GetEmailTemplateContentContext } from "../Context/GetEmailTemplateContentContext";
 
+export const EMAIL_TEMPLATE_CONTENT_QUERY_KEY = (templateId: string) => [
+    "emails",
+    "templateContent",
+    templateId,
+];
 
-export function UseGetEmailTemplateContent() {
-
+export function UseGetEmailTemplateContent(templateId?: string) {
     const UseCase: IGetEmailTemplateContentUseCase = useContext(GetEmailTemplateContentContext);
+    const queryClient = useQueryClient();
 
-    const [content, setContent] = useState<string>("");
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
+    const { data, isLoading, error } = GenericUseQuery<string, EmailTemplateErrors>(
+        EMAIL_TEMPLATE_CONTENT_QUERY_KEY(templateId ?? ""),
+        () => UseCase.Execute(templateId!) as Promise<Result<string, EmailTemplateErrors>>,
+        { enabled: Boolean(templateId) },
+    );
 
-    async function GetContent(templateId: string) {
-        setLoading(true);
-        setError(null);
-        setContent("");
-        const result = await UseCase.Execute(templateId);
-        result.match((content) => setContent(content), (error) => setError(error));
-        setLoading(false);
-    }
+    const refetch = useCallback(
+        () => queryClient.invalidateQueries({
+            queryKey: EMAIL_TEMPLATE_CONTENT_QUERY_KEY(templateId ?? ""),
+        }),
+        [queryClient, templateId],
+    );
 
     return {
-        content,
-        loading,
-        error,
-        GetContent
-    }
+        content: data ?? "",
+        loading: isLoading,
+        error: error ?? null,
+        refetch,
+    };
 }

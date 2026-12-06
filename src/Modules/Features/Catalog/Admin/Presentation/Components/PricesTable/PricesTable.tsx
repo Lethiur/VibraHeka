@@ -4,6 +4,7 @@ import { HasMultipleActiveItems } from "@core/Utils/Utils";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
+import StatusBadge from "@core/Presentation/Components/atoms/StatusBadge/StatusBadge";
 import { SellableItemPriceEntity } from "@catalog/Domain/Entities/SellableItemPriceEntity";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
 
@@ -69,17 +70,11 @@ export default function PricesTable({
                   : "—"}
               </td>
               <td>
-                <span
-                  className={`product-info-page__badge ${
-                    price.IsActive
-                      ? "product-info-page__badge--active"
-                      : "product-info-page__badge--inactive"
-                  }`}
-                >
-                  {price.IsActive
-                    ? t("pages.admin.catalog.table.active")
-                    : t("pages.admin.catalog.table.inactive")}
-                </span>
+                <StatusBadge
+                  active={price.IsActive}
+                  activeLabel={t("pages.admin.catalog.table.active")}
+                  inactiveLabel={t("pages.admin.catalog.table.inactive")}
+                />
               </td>
               <td>
                 <div className="product-info-page__actions">

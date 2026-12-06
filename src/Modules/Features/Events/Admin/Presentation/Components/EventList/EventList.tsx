@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
+import StatusBadge from "@core/Presentation/Components/atoms/StatusBadge/StatusBadge";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
 import { EventEntity } from "@events/Domain/Entities/EventEntity";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
@@ -84,11 +85,11 @@ export default function EventList({
                                     <td>{event.Duration} min</td>
                                     <td>{event.EventTimezone}</td>
                                     <td>
-                                        <span className={`event-list__badge ${event.IsActive ? "event-list__badge--active" : "event-list__badge--inactive"}`}>
-                                            {event.IsActive
-                                                ? t("pages.admin.events.status.active")
-                                                : t("pages.admin.events.status.inactive")}
-                                        </span>
+                                        <StatusBadge
+                                            active={event.IsActive}
+                                            activeLabel={t("pages.admin.events.status.active")}
+                                            inactiveLabel={t("pages.admin.events.status.inactive")}
+                                        />
                                     </td>
                                     <td className="event-list__actions">
                                         <PrimaryButton

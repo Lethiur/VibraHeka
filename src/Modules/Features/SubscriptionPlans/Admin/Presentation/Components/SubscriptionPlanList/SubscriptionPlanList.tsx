@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
+import StatusBadge from "@core/Presentation/Components/atoms/StatusBadge/StatusBadge";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
 import { SubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/SubscriptionPlanEntity";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
@@ -83,17 +84,11 @@ export default function SubscriptionPlanList({
                                             : t("pages.admin.subscription_plans.list.no")}
                                     </td>
                                     <td>
-                                        <span
-                                            className={`subscription-plan-list__badge ${
-                                                plan.IsActive
-                                                    ? "subscription-plan-list__badge--active"
-                                                    : "subscription-plan-list__badge--inactive"
-                                            }`}
-                                        >
-                                            {plan.IsActive
-                                                ? t("pages.admin.subscription_plans.status.active")
-                                                : t("pages.admin.subscription_plans.status.inactive")}
-                                        </span>
+                                        <StatusBadge
+                                            active={plan.IsActive}
+                                            activeLabel={t("pages.admin.subscription_plans.status.active")}
+                                            inactiveLabel={t("pages.admin.subscription_plans.status.inactive")}
+                                        />
                                     </td>
                                     <td>{formatDate(plan.CreatedAt)}</td>
                                     <td className="subscription-plan-list__actions">

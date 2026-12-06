@@ -1,11 +1,13 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NotificationVariant } from "@core/Domain/Notifications/INotificationProvider";
 import { UseToast } from "@core/Presentation/Hooks/UseToast";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
-import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
-import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
+import SegmentedPillSelector from "@core/Presentation/Components/molecules/SegmentedPillSelector/SegmentedPillSelector";
+import VHModal from "@core/Presentation/Components/molecules/VHModal/VHModal";
+import AdminResourceForm from "@core/Presentation/Components/organisms/AdminResourceForm/AdminResourceForm";
+import { SUPPORTED_CURRENCY_OPTIONS } from "@core/Utils/Utils";
 import UseCreatePrice from "@catalog/Admin/Presentation/Hooks/UseCreatePrice";
 import { BillingInterval } from "@catalog/Domain/Enums/BillingInterval";
 import { PriceKind } from "@catalog/Domain/Enums/PriceKind";
@@ -20,16 +22,30 @@ interface CreatePriceModalProps {
   onSuccess: (createdPrice: SellableItemPriceEntity) => void;
 }
 
-export default function CreatePriceModal({ show, refId, sellableItemId, onHide, onSuccess }: CreatePriceModalProps) {
+export default function CreatePriceModal({
+  show,
+  refId,
+  sellableItemId,
+  onHide,
+  onSuccess,
+}: CreatePriceModalProps) {
   const { t } = useTranslation();
   const { ShowNotification } = UseToast();
   const { CreatePrice, loading, error } = UseCreatePrice(refId);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const [amount, setAmount] = useState("");
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
-  const [currency, setCurrency] = useState("EUR");
   const [kind, setKind] = useState<PriceKind>(PriceKind.OneTime);
-  const [billingInterval, setBillingInterval] = useState<BillingInterval>(BillingInterval.Month);
+
+  const kindOptions = useMemo(() => [
+    { value: PriceKind.OneTime, label: t("pages.admin.catalog.form.kinds.0") },
+    { value: PriceKind.Recurring, label: t("pages.admin.catalog.form.kinds.1") },
+  ], [t]);
+
+  const intervalOptions = useMemo(() => [
+    { value: BillingInterval.Month, label: t("pages.admin.catalog.form.intervals.0") },
+    { value: BillingInterval.Year, label: t("pages.admin.catalog.form.intervals.1") },
+  ], [t]);
 
   useEffect(() => {
     if (!error) return;
@@ -41,27 +57,34 @@ export default function CreatePriceModal({ show, refId, sellableItemId, onHide, 
   }, [error, ShowNotification, t]);
 
   const resetForm = () => {
-    setAmount("");
+    formRef.current?.reset();
     setAmountError(undefined);
-    setCurrency("EUR");
     setKind(PriceKind.OneTime);
-    setBillingInterval(BillingInterval.Month);
   };
 
-  const handleSubmit = async () => {
-    const parsedAmount = parseFloat(amount);
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (loading) return;
+
+    const formData = new FormData(event.currentTarget);
+    const parsedAmount = parseFloat((formData.get("amount") as string) ?? "");
     if (isNaN(parsedAmount) || parsedAmount <= 0) {
       setAmountError("El importe debe ser mayor a 0.");
       return;
     }
     setAmountError(undefined);
 
+    const rawInterval = formData.get("billingInterval") as string | null;
+    const parsedInterval = rawInterval !== null && rawInterval !== ""
+      ? (parseInt(rawInterval, 10) as BillingInterval)
+      : BillingInterval.Month;
+
     const data: CreateSellableItemPriceEntity = {
       ReferenceID: sellableItemId,
       Amount: parsedAmount,
-      Currency: currency,
+      Currency: (formData.get("currency") as string) || "EUR",
       Kind: kind,
-      BillingInterval: kind === PriceKind.Recurring ? billingInterval : undefined,
+      BillingInterval: kind === PriceKind.Recurring ? parsedInterval : undefined,
     };
 
     const result = await CreatePrice(data);
@@ -87,9 +110,14 @@ export default function CreatePriceModal({ show, refId, sellableItemId, onHide, 
     return t(`errors.catalog.${error}`, { defaultValue: "No se pudo crear el precio." });
   };
 
+  const kindLabel = kind === PriceKind.Recurring
+    ? t("pages.admin.catalog.form.kinds.1")
+    : t("pages.admin.catalog.form.kinds.0");
+
   return (
     <VHModal
       show={show}
+      size="lg"
       backdrop={loading ? "static" : true}
       keyboard={!loading}
       onHide={handleHide}
@@ -99,64 +127,65 @@ export default function CreatePriceModal({ show, refId, sellableItemId, onHide, 
         <VHModal.Title>{t("pages.admin.catalog.form.title")}</VHModal.Title>
       </VHModal.Header>
       <VHModal.Body>
-        <PrimaryTextInput
-          name="amount"
-          label={t("pages.admin.catalog.form.amount")}
-          type="number"
-          value={amount}
-          error={amountError}
-          onChange={(e) => {
-            setAmount(e.target.value);
-            if (amountError) setAmountError(undefined);
-          }}
-        />
-        <div className="mb-3">
-          <label htmlFor="price-currency" className="form-label">{t("pages.admin.catalog.form.currency")}</label>
-          <select
-            id="price-currency"
-            className="form-select"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-          >
-            <option value="EUR">EUR</option>
-            <option value="USD">USD</option>
-            <option value="ARS">ARS</option>
-          </select>
-        </div>
-        <div className="mb-3">
-          <label htmlFor="price-kind" className="form-label">{t("pages.admin.catalog.form.kind")}</label>
-          <select
-            id="price-kind"
-            className="form-select"
-            value={kind}
-            onChange={(e) => setKind(parseInt(e.target.value, 10) as PriceKind)}
-          >
-            <option value={PriceKind.OneTime}>{t("pages.admin.catalog.form.kinds.0")}</option>
-            <option value={PriceKind.Recurring}>{t("pages.admin.catalog.form.kinds.1")}</option>
-          </select>
-        </div>
-        {kind === PriceKind.Recurring && (
-          <div className="mb-3">
-            <label htmlFor="price-billing-interval" className="form-label">{t("pages.admin.catalog.form.billing_interval")}</label>
-            <select
-              id="price-billing-interval"
-              className="form-select"
-              value={billingInterval}
-              onChange={(e) => setBillingInterval(parseInt(e.target.value, 10) as BillingInterval)}
-            >
-              <option value={BillingInterval.Month}>{t("pages.admin.catalog.form.intervals.0")}</option>
-              <option value={BillingInterval.Year}>{t("pages.admin.catalog.form.intervals.1")}</option>
-            </select>
-          </div>
-        )}
-        <ErrorBox message={getErrorMessage()} />
-        <div className="d-flex justify-content-end mt-3">
-          <PrimaryButton
-            label={loading ? "..." : t("pages.admin.catalog.form.submit")}
-            disabled={loading}
-            onClick={handleSubmit}
+        <AdminResourceForm
+          key={show ? "open" : "closed"}
+          ref={formRef}
+          onSubmit={handleSubmit}
+        >
+          <AdminResourceForm.Section>
+            <div className="admin-resource-form__pricing-row">
+              <PrimaryTextInput
+                name="amount"
+                label={t("pages.admin.catalog.form.amount")}
+                type="number"
+                min="0.01"
+                step="0.01"
+                error={amountError}
+                disabled={loading}
+                onChange={() => {
+                  if (amountError) setAmountError(undefined);
+                }}
+              />
+
+              <SegmentedPillSelector<string>
+                name="currency"
+                label={t("pages.admin.catalog.form.currency")}
+                options={SUPPORTED_CURRENCY_OPTIONS}
+                defaultValue="EUR"
+                disabled={loading}
+              />
+            </div>
+
+            <SegmentedPillSelector<PriceKind>
+              label={t("pages.admin.catalog.form.kind")}
+              options={kindOptions}
+              value={kind}
+              onChange={setKind}
+              disabled={loading}
+            />
+
+            {kind === PriceKind.Recurring && (
+              <SegmentedPillSelector<BillingInterval>
+                name="billingInterval"
+                label={t("pages.admin.catalog.form.billing_interval")}
+                options={intervalOptions}
+                defaultValue={BillingInterval.Month}
+                disabled={loading}
+              />
+            )}
+          </AdminResourceForm.Section>
+
+          <ErrorBox message={getErrorMessage()} />
+
+          <AdminResourceForm.Footer
+            summary={<span className="admin-resource-form__summary-pill">{kindLabel}</span>}
+            cancelLabel={t("pages.admin.catalog.form.cancel")}
+            onCancel={handleHide}
+            submitLabel={loading ? "..." : t("pages.admin.catalog.form.submit")}
+            submitDisabled={loading}
+            loading={loading}
           />
-        </div>
+        </AdminResourceForm>
       </VHModal.Body>
     </VHModal>
   );

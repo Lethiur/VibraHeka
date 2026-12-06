@@ -1,8 +1,7 @@
-import { useCallback, useContext, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ValidationErrors } from "fluentvalidation-ts";
+import { useContext } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { SELLABLE_ITEM_QUERY_KEY } from "@catalog/Admin/Presentation/Hooks/UseGetSellableItem";
-import InvalidEntityError from "@core/Application/Errors/InvalidEntityError";
+import GenericUseMutation from "@core/Presentation/Hooks/GenericUseMutation";
 import UpdateEventContext from "@events/Admin/Presentation/Context/UpdateEventContext";
 import { EVENTS_QUERY_KEY } from "@events/Admin/Presentation/Hooks/UseGetEvents";
 import { EventEntity } from "@events/Domain/Entities/EventEntity";
@@ -18,74 +17,42 @@ export default function UseUpdateEvent() {
     const UseCase = useContext(UpdateEventContext);
     const queryClient = useQueryClient();
 
-    const [error, setError] = useState<EventsErrors | null>(null);
-    const [validationErrors, setValidationErrors] = useState<ValidationErrors<UpdateEventEntity>>({});
-
-    const mutation = useMutation<void, EventsErrors | InvalidEntityError<UpdateEventEntity>, UpdateEventEntity>({
-        mutationFn: async (data: UpdateEventEntity) => {
-            const result = await UseCase.Execute(data);
-            if (result.isErr()) {
-                throw result.error;
-            }
+    const mutation = GenericUseMutation<void, EventsErrors, UpdateEventEntity>(
+        ["events", "update"],
+        (data) => UseCase.Execute(data),
+        {
+            fallbackError: EventsErrors.UPDATE_FAILED,
+            invalidateQueryKeys: (variables) => [
+                EVENTS_QUERY_KEY,
+                SELLABLE_ITEM_QUERY_KEY(variables.EventID),
+            ],
+            onSuccess: (_data, variables) => {
+                queryClient.setQueryData<EventEntity[]>(EVENTS_QUERY_KEY, (prev) =>
+                    (prev ?? []).map((event) =>
+                        event.EventID === variables.EventID
+                            ? {
+                                ...event,
+                                EventName: variables.EventName,
+                                EventDescription: variables.EventDescription,
+                                EventDateUtc: variables.EventDate,
+                                Duration: variables.Duration,
+                                EventTimezone: variables.EventTimezone,
+                            }
+                            : event
+                    )
+                );
+            },
         },
-        onSuccess: async (_data, variables) => {
-            queryClient.setQueryData<EventEntity[]>(EVENTS_QUERY_KEY, (prev) =>
-                (prev ?? []).map((event) =>
-                    event.EventID === variables.EventID
-                        ? {
-                            ...event,
-                            EventName: variables.EventName,
-                            EventDescription: variables.EventDescription,
-                            EventDateUtc: variables.EventDate,
-                            Duration: variables.Duration,
-                            EventTimezone: variables.EventTimezone,
-                        }
-                        : event
-                )
-            );
-            await Promise.all([
-                queryClient.invalidateQueries({ queryKey: EVENTS_QUERY_KEY }),
-                queryClient.invalidateQueries({ queryKey: SELLABLE_ITEM_QUERY_KEY(variables.EventID) }),
-            ]);
-        },
-    });
+    );
 
-    const Reset = useCallback((): void => {
-        setError(null);
-        setValidationErrors({});
-        mutation.reset();
-    }, [mutation]);
-
-    const UpdateEvent = async (data: UpdateEventEntity): Promise<UpdateEventResult> => {
-        if (mutation.isPending) {
-            return { ok: false };
-        }
-
-        setError(null);
-        setValidationErrors({});
-
-        try {
-            await mutation.mutateAsync(data);
-            return { ok: true };
-        } catch (e: unknown) {
-            if (e instanceof InvalidEntityError) {
-                setValidationErrors(e.fieldErrors as ValidationErrors<UpdateEventEntity>);
-                return { ok: false };
-            }
-            const domainError =
-                typeof e === "string" && Object.values(EventsErrors).includes(e as EventsErrors)
-                    ? (e as EventsErrors)
-                    : EventsErrors.UPDATE_FAILED;
-            setError(domainError);
-            return { ok: false, error: domainError };
-        }
-    };
+    const UpdateEvent = (data: UpdateEventEntity): Promise<UpdateEventResult> =>
+        mutation.executeResult(data);
 
     return {
         UpdateEvent,
-        Reset,
-        loading: mutation.isPending,
-        error,
-        validationErrors,
+        Reset: mutation.reset,
+        loading: mutation.loading,
+        error: mutation.error,
+        validationErrors: mutation.validationErrors ?? {},
     };
 }

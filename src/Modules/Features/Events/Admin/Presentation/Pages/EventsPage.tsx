@@ -25,7 +25,14 @@ export default function EventsPage() {
     const { t } = useTranslation();
     const { ShowNotification } = UseToast();
     const queryClient = useQueryClient();
-    const { CreateEvent, createdId, loading, error, validationErrors } = UseCreateEvent();
+    const {
+        CreateEvent,
+        createdId,
+        loading,
+        error,
+        validationErrors,
+        reset: resetCreateState,
+    } = UseCreateEvent();
     const { events, loading: listLoading, error: listError } = UseGetEvents();
     const { DeleteEvent, loading: deleteLoading } = UseDeleteEvent();
     const { ToggleStatus, loading: toggleLoading } = UseToggleEventStatus();
@@ -182,6 +189,7 @@ export default function EventsPage() {
             />
             <VHModal
                 show={showFormModal}
+                size="lg"
                 backdrop={loading ? "static" : true}
                 keyboard={!loading}
                 onHide={() => { if (!loading) setShowFormModal(false); }}
@@ -192,7 +200,9 @@ export default function EventsPage() {
                 </VHModal.Header>
                 <VHModal.Body>
                     <CreateEventForm
+                        key={showFormModal ? "open" : "closed"}
                         onSubmit={handleSubmit}
+                        onCancel={() => { if (!loading) setShowFormModal(false); }}
                         loading={loading}
                         disabled={loading}
                         error={error}
@@ -235,7 +245,10 @@ export default function EventsPage() {
                         </div>
                         <PrimaryButton
                             label={t("pages.admin.events.new_event_button")}
-                            onClick={() => setShowFormModal(true)}
+                            onClick={() => {
+                                resetCreateState();
+                                setShowFormModal(true);
+                            }}
                         />
                     </div>
                 </section>

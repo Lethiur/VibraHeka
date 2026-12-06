@@ -1,31 +1,30 @@
-import { useContext, useState } from "react";
-import addAttachmentToTemplateContext from "../Context/AddAttachmentToTemplateContext";
+import { useContext } from "react";
+import GenericUseMutation from "@core/Presentation/Hooks/GenericUseMutation";
 import { EmailTemplateErrors } from "@emails/Domain/Errors/EmailTemplateErrors";
-import { Result } from "neverthrow";
+import addAttachmentToTemplateContext from "../Context/AddAttachmentToTemplateContext";
+
+interface AddAttachmentVariables {
+    templateId: string;
+    attachment: File;
+}
 
 export default function UseAddAttachmentToTemplate() {
-
     const UseCase = useContext(addAttachmentToTemplateContext);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
 
-    const AddAttachmentToTemplate = async (templateId: string, attachment: File): Promise<string> => {
+    const mutation = GenericUseMutation<string, EmailTemplateErrors, AddAttachmentVariables>(
+        ["emails", "addAttachment"],
+        ({ templateId, attachment }) => UseCase.Execute(templateId, attachment, attachment.name),
+        {
+            fallbackError: EmailTemplateErrors.UNEXPECTED_SERVER_ERROR,
+        },
+    );
 
-        setLoading(true);
-
-        const updateResult: Result<string, EmailTemplateErrors> = await UseCase.Execute(templateId, attachment, attachment.name);
-        if (updateResult.isErr()) {
-            setError(updateResult.error);
-            throw new Error(updateResult.error);
-        }
-        setLoading(false);
-        return updateResult.value;
-
-    };
+    const AddAttachmentToTemplate = (templateId: string, attachment: File): Promise<string> =>
+        mutation.executeAsync({ templateId, attachment });
 
     return {
-        loading,
-        error,
+        loading: mutation.loading,
+        error: mutation.error,
         AddAttachmentToTemplate,
     };
 }

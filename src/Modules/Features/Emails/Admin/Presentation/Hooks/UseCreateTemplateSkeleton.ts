@@ -1,46 +1,40 @@
-import { useContext, useState } from "react";
-import { CreateTemplateSkeletonContext } from "../Context/CreateTemplateSkeletonContext";
+import { useContext } from "react";
+import GenericUseMutation from "@core/Presentation/Hooks/GenericUseMutation";
+import { EMAIL_TEMPLATES_QUERY_KEY } from "@emails/Admin/Presentation/Hooks/UseGetEmailTemplates";
 import { EmailTemplateErrors } from "@emails/Domain/Errors/EmailTemplateErrors";
-import { Result } from "neverthrow";
-import InvalidEntityError from "@core/Application/Errors/InvalidEntityError";
-import { ValidationErrors } from "fluentvalidation-ts";
 import CreateTemplateSkeleton from "../../Application/Entities/TemplateSkeleton";
+import { CreateTemplateSkeletonContext } from "../Context/CreateTemplateSkeletonContext";
 
 /**
  * Custom hook to manage the creation of an email template skeleton.
- *
- * @returns An object containing the created template ID, loading state, error message, and the function to execute the creation.
  */
 export default function UseCreateTemplateSkeleton() {
-
     const UseCase = useContext(CreateTemplateSkeletonContext);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-    const [validationErrors, setValidationErrors] = useState<ValidationErrors<CreateTemplateSkeleton>>({});
-    const [templateId, setTemplateId] = useState<string | null>(null);
+
+    const mutation = GenericUseMutation<
+        string,
+        EmailTemplateErrors,
+        string,
+        CreateTemplateSkeleton
+    >(
+        ["emails", "createTemplateSkeleton"],
+        (templateName) => UseCase.Execute(templateName),
+        {
+            fallbackError: EmailTemplateErrors.UNEXPECTED_SERVER_ERROR,
+            invalidateQueryKeys: [EMAIL_TEMPLATES_QUERY_KEY],
+        },
+    );
 
     const CreateTemplateSkeleton = async (templateName: string): Promise<void> => {
-        setLoading(true);
-        try {
-            const result: Result<string, EmailTemplateErrors> = await UseCase.Execute(templateName);
-            setValidationErrors({});
-            result.match(setTemplateId, setError);
-        } catch (error: any) {
-            if (error instanceof InvalidEntityError) {
-                setValidationErrors(error.fieldErrors);
-            } else {
-                setError(error.message);
-            }
-        } finally {
-            setLoading(false);
-        }
+        await mutation.executeResult(templateName);
     };
 
     return {
-        templateId,
-        loading,
-        error,
-        validationErrors,
+        templateId: mutation.data ?? null,
+        loading: mutation.loading,
+        error: mutation.error,
+        validationErrors: mutation.validationErrors ?? {},
         CreateTemplateSkeleton,
+        reset: mutation.reset,
     };
 }

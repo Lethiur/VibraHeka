@@ -7,6 +7,16 @@ import { IGetSellableItemUseCase } from "@catalog/Admin/Application/UseCases/Get
 import { ICreatePriceUseCase } from "@catalog/Admin/Application/UseCases/CreatePrice/ICreatePriceUseCase";
 import { ITogglePriceActiveUseCase } from "@catalog/Admin/Application/UseCases/TogglePriceActive/ITogglePriceActiveUseCase";
 import { ICatalogRepository } from "@catalog/Domain/Repositories/ICatalogRepository";
+import GetBundlesUseCaseImpl from "@catalog/Admin/Application/UseCases/GetBundles/GetBundlesUseCaseImpl";
+import CreateBundleUseCaseImpl from "@catalog/Admin/Application/UseCases/CreateBundle/CreateBundleUseCaseImpl";
+import UpdateBundleUseCaseImpl from "@catalog/Admin/Application/UseCases/UpdateBundle/UpdateBundleUseCaseImpl";
+import ToggleBundleVisibilityUseCaseImpl from "@catalog/Admin/Application/UseCases/ToggleBundleVisibility/ToggleBundleVisibilityUseCaseImpl";
+import { IGetBundlesUseCase } from "@catalog/Admin/Application/UseCases/GetBundles/IGetBundlesUseCase";
+import { ICreateBundleUseCase } from "@catalog/Admin/Application/UseCases/CreateBundle/ICreateBundleUseCase";
+import { IUpdateBundleUseCase } from "@catalog/Admin/Application/UseCases/UpdateBundle/IUpdateBundleUseCase";
+import { IToggleBundleVisibilityUseCase } from "@catalog/Admin/Application/UseCases/ToggleBundleVisibility/IToggleBundleVisibilityUseCase";
+import CreateBundleValidator from "@catalog/Admin/Application/Validators/CreateBundleValidator";
+import UpdateBundleValidator from "@catalog/Admin/Application/Validators/UpdateBundleValidator";
 
 const datasource: CatalogDatasource = new CatalogDatasource();
 const repository: ICatalogRepository = new CatalogRepositoryImpl(datasource);
@@ -14,3 +24,7 @@ const repository: ICatalogRepository = new CatalogRepositoryImpl(datasource);
 export const getSellableItemUseCase: IGetSellableItemUseCase = new GetSellableItemUseCaseImpl(repository);
 export const createPriceUseCase: ICreatePriceUseCase = new CreatePriceUseCaseImpl(repository);
 export const togglePriceActiveUseCase: ITogglePriceActiveUseCase = new TogglePriceActiveUseCaseImpl(repository);
+export const getBundlesUseCase: IGetBundlesUseCase = new GetBundlesUseCaseImpl(repository);
+export const createBundleUseCase: ICreateBundleUseCase = new CreateBundleUseCaseImpl(repository, new CreateBundleValidator());
+export const updateBundleUseCase: IUpdateBundleUseCase = new UpdateBundleUseCaseImpl(repository, new UpdateBundleValidator());
+export const toggleBundleVisibilityUseCase: IToggleBundleVisibilityUseCase = new ToggleBundleVisibilityUseCaseImpl(repository);

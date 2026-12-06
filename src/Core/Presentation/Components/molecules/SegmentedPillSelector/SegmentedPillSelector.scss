@@ -1,0 +1,91 @@
+@use "../../../../../Assets/Styles/base/variables" as vars;
+@use "../../../../../Assets/Styles/base/fonts" as fonts;
+
+.segmented-pill-selector {
+    display: flex;
+    flex-direction: column;
+
+    &__label {
+        font-family: fonts.$font-primary;
+        font-size: 0.88rem;
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-dark;
+        letter-spacing: 0.01em;
+        margin-bottom: vars.$space-2;
+    }
+
+    &__pills {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 4px;
+        border-radius: 14px;
+        border: 1px solid vars.$color-gray-300;
+        background: vars.$color-surface-tinted;
+        gap: 4px;
+
+        &.is-wrapped {
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        &.is-invalid {
+            border-color: vars.$color-error;
+            box-shadow: 0 0 0 3px vars.$color-error-surface;
+        }
+    }
+
+    &__pill {
+        height: 38px;
+        padding: 0 0.85rem;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: vars.$color-dark-muted;
+        font-family: fonts.$font-primary;
+        font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-semibold;
+        letter-spacing: vars.$tracking-wide;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+            background-color vars.$transition-fast,
+            color vars.$transition-fast,
+            box-shadow vars.$transition-fast;
+
+        &:hover:not(:disabled) {
+            color: vars.$color-dark;
+        }
+
+        &.is-active {
+            background: vars.$color-primary;
+            color: vars.$color-on-primary;
+            box-shadow: vars.$shadow-sm;
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    }
+
+    &__error {
+        margin-top: vars.$space-2;
+        font-size: var(--type-caption-size);
+        color: vars.$color-error;
+        font-weight: fonts.$font-weight-medium;
+    }
+}
+
+@media (max-width: 768px) {
+    .segmented-pill-selector {
+        &__pills:not(.is-wrapped) {
+            width: 100%;
+            justify-content: space-between;
+
+            .segmented-pill-selector__pill {
+                flex: 1;
+            }
+        }
+    }
+}

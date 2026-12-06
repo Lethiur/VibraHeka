@@ -4,17 +4,23 @@ import TimezoneSelect from 'react-timezone-select';
 import { ValidationErrors } from "fluentvalidation-ts";
 import { CreateTherapistEntity } from "@therapist/Domain/Entities/CreateTherapistEntity";
 import { useTranslation } from "react-i18next";
-import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
-import { Col, Form, Row } from "react-bootstrap";
+import { Form } from "react-bootstrap";
 import PrimaryTextInput from "@core/Presentation/Components/molecules/PrimaryTextInput/PrimaryTextInput";
+import AdminResourceForm from "@core/Presentation/Components/organisms/AdminResourceForm/AdminResourceForm";
 
 export interface CreateTherapistFormProps {
     onSubmit: (data: CreateTherapistEntity) => Promise<void>;
+    onCancel?: () => void;
     isSubmitting: boolean;
     errors: ValidationErrors<CreateTherapistEntity>;
 }
 
-export default function CreateTherapistForm({ onSubmit, isSubmitting, errors }: CreateTherapistFormProps) {
+export default function CreateTherapistForm({
+    onSubmit,
+    onCancel,
+    isSubmitting,
+    errors,
+}: CreateTherapistFormProps) {
     const { t } = useTranslation();
     const [timezone, setTimezone] = useState(
         Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -32,6 +38,8 @@ export default function CreateTherapistForm({ onSubmit, isSubmitting, errors }: 
 
     async function onSubmitForm(event: React.FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
+        if (isSubmitting) return;
+
         const formData = new FormData(event.currentTarget);
         const data: CreateTherapistEntity = {
             FirstName: ((formData.get('firstName') as string) || "").trim(),
@@ -69,86 +77,90 @@ export default function CreateTherapistForm({ onSubmit, isSubmitting, errors }: 
         await onSubmit(data);
     }
 
-    return <div>
-        <h1>{t('pages.admin.therapists.form.title')}</h1>
-        <p>{t('pages.admin.therapists.form.description')}</p>
+    return (
+        <section className="create-therapist-form vh-surface-card p-4">
+            <div className="create-therapist-form__header">
+                <h1>{t('pages.admin.therapists.form.title')}</h1>
+                <p>{t('pages.admin.therapists.form.description')}</p>
+            </div>
 
-        <Form id="createTherapistForm" noValidate onSubmit={onSubmitForm}>
-            <Row>
-                <Col md={6}>
-                    <PrimaryTextInput
-                        name="email"
-                        type="email"
-                        label={t('pages.admin.therapists.form.email_label')}
-                        disabled={isSubmitting}
-                        onChange={() => clearLocalError("Email")}
-                        error={localErrors.Email ?? errors.Email?.toString()}
-                        required
-                    />
-                </Col>
-                <Col md={6}>
-                    <PrimaryTextInput
-                        name="phoneNumber"
-                        type="tel"
-                        label={t('pages.admin.therapists.form.phone_label')}
-                        disabled={isSubmitting}
-                        onChange={() => clearLocalError("PhoneNumber")}
-                        error={localErrors.PhoneNumber ?? errors.PhoneNumber?.toString()}
-                        required
-                    />
-                </Col>
-            </Row>
-            <Row>
-                <Col md={4}>
-                    <PrimaryTextInput
-                        name="firstName"
-                        label={t('pages.admin.therapists.form.name_label')}
-                        disabled={isSubmitting}
-                        onChange={() => clearLocalError("FirstName")}
-                        error={localErrors.FirstName ?? errors.FirstName?.toString()}
-                        required
-                    />
-                </Col>
-                <Col md={4}>
-                    <PrimaryTextInput
-                        name="middleName"
-                        label={t('pages.admin.therapists.form.middle_name_label')}
-                        disabled={isSubmitting}
-                        onChange={() => clearLocalError("MiddleName")}
-                        error={localErrors.MiddleName ?? errors.MiddleName?.toString()}
-                        required
-                    />
-                </Col>
-                <Col md={4}>
-                    <PrimaryTextInput
-                        name="lastName"
-                        label={t('pages.admin.therapists.form.last_name_label')}
-                        disabled={isSubmitting}
-                        onChange={() => clearLocalError("LastName")}
-                        error={localErrors.LastName ?? errors.LastName?.toString()}
-                        required
-                    />
-                </Col>
-            </Row>
-            <Row className="mt-2 mb-3">
-                <Form.Group className="timezone-field">
-                    <Form.Label>{t('pages.admin.therapists.form.timezone_label')}</Form.Label>
-                    <TimezoneSelect
-                        form="createTherapistForm"
-                        name="timezone"
-                        value={timezone}
-                        onChange={(value) => setTimezone(value.value)}
-                        isLoading={isSubmitting}
-                        required
-                    />
-                </Form.Group>
-            </Row>
+            <AdminResourceForm id="createTherapistForm" onSubmit={onSubmitForm}>
+                <AdminResourceForm.Section title={t('pages.admin.therapists.form.sections.contact')}>
+                    <div className="admin-resource-form__grid-2">
+                        <PrimaryTextInput
+                            name="email"
+                            type="email"
+                            label={t('pages.admin.therapists.form.email_label')}
+                            disabled={isSubmitting}
+                            onChange={() => clearLocalError("Email")}
+                            error={localErrors.Email ?? errors.Email?.toString()}
+                            required
+                        />
+                        <PrimaryTextInput
+                            name="phoneNumber"
+                            type="tel"
+                            label={t('pages.admin.therapists.form.phone_label')}
+                            disabled={isSubmitting}
+                            onChange={() => clearLocalError("PhoneNumber")}
+                            error={localErrors.PhoneNumber ?? errors.PhoneNumber?.toString()}
+                            required
+                        />
+                    </div>
+                </AdminResourceForm.Section>
 
-            <Row>
-                <Col md={12}>
-                    <PrimaryButton label={t('pages.admin.therapists.form.submit_button')} type="submit" variant="primary" disabled={isSubmitting} fullWidth={true} />
-                </Col>
-            </Row>
-        </Form>
-    </div>;
+                <AdminResourceForm.Section title={t('pages.admin.therapists.form.sections.identity')}>
+                    <div className="admin-resource-form__grid-3">
+                        <PrimaryTextInput
+                            name="firstName"
+                            label={t('pages.admin.therapists.form.name_label')}
+                            disabled={isSubmitting}
+                            onChange={() => clearLocalError("FirstName")}
+                            error={localErrors.FirstName ?? errors.FirstName?.toString()}
+                            required
+                        />
+                        <PrimaryTextInput
+                            name="middleName"
+                            label={t('pages.admin.therapists.form.middle_name_label')}
+                            disabled={isSubmitting}
+                            onChange={() => clearLocalError("MiddleName")}
+                            error={localErrors.MiddleName ?? errors.MiddleName?.toString()}
+                            required
+                        />
+                        <PrimaryTextInput
+                            name="lastName"
+                            label={t('pages.admin.therapists.form.last_name_label')}
+                            disabled={isSubmitting}
+                            onChange={() => clearLocalError("LastName")}
+                            error={localErrors.LastName ?? errors.LastName?.toString()}
+                            required
+                        />
+                    </div>
+                </AdminResourceForm.Section>
+
+                <AdminResourceForm.Section title={t('pages.admin.therapists.form.sections.timezone')}>
+                    <Form.Group className="timezone-field admin-resource-form__field">
+                        <Form.Label className="admin-resource-form__field-label">
+                            {t('pages.admin.therapists.form.timezone_label')}
+                        </Form.Label>
+                        <TimezoneSelect
+                            form="createTherapistForm"
+                            name="timezone"
+                            value={timezone}
+                            onChange={(value) => setTimezone(value.value)}
+                            isLoading={isSubmitting}
+                            required
+                        />
+                    </Form.Group>
+                </AdminResourceForm.Section>
+
+                <AdminResourceForm.Footer
+                    cancelLabel={t('pages.admin.therapists.form.cancel_button')}
+                    onCancel={onCancel}
+                    submitLabel={t('pages.admin.therapists.form.submit_button')}
+                    submitDisabled={isSubmitting}
+                    loading={isSubmitting}
+                />
+            </AdminResourceForm>
+        </section>
+    );
 }
