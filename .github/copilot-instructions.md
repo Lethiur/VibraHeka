@@ -97,9 +97,10 @@ No instanciar repositorios/datasources en componentes de UI.
 
 Ejecutar segun impacto:
 
-- `pnpm lint`
 - `pnpm test`
 - `pnpm build`
+
+No existe actualmente un script `lint` en `package.json`; no ejecutar ni exigir `pnpm lint` hasta que se configure. El workflow `ci-cd.yml` no ejecuta estos gates frontend, asi que no asumir que CI los ha cubierto.
 
 Si no se puede ejecutar algo localmente, dejarlo explicitado en la respuesta/PR con motivo.
 
@@ -114,13 +115,22 @@ Si no se puede ejecutar algo localmente, dejarlo explicitado en la respuesta/PR 
 - Cambios de frontend no deben mezclarse innecesariamente con Terraform (`Terraform/`) en el mismo PR.
 - Si se modifica CI/CD o Terraform, describir impacto esperado en ambientes/branches.
 
-## 10) Checklist rapido para agentes
+## 10) Flujo de agentes frontend
+
+- Usa Product Owner solo si hay ambiguedad, alcance amplio o varias subtareas realmente independientes. No delegues ediciones simples ni un flujo continuo de investigacion.
+- El handoff al implementador contiene: objetivo, alcance y exclusiones, archivos o zonas probables, restricciones, criterios de aceptacion y condicion de parada.
+- El implementador trabaja solo dentro de ese contrato; no delega ni amplia el alcance. Si aparece una decision nueva, dependencia externa o cambio de capa no previsto, se detiene y reporta el bloqueo.
+- Para cambios frontend materiales, delega la verificacion final a QA Frontend con el mismo handoff y el diff. QA es independiente y de solo lectura: reporta evidencia y fallos, no los corrige.
+- No paralelices tareas acopladas. El implementador entrega archivos/cambios, comandos y resultados; QA devuelve `PASS`, `FINDINGS` o `BLOCKED`, con criterios verificados, evidencia y pruebas no ejecutadas.
+- Si el cambio es demasiado pequeño para justificar QA, el coordinador puede verificarlo directamente y debe indicar que no hubo una revision independiente.
+
+## 11) Checklist rapido para agentes
 
 Antes de terminar una tarea:
 
 1. Verifique que el cambio respeta capas y aliases.
 2. Verifique que errores y textos visibles esten internacionalizados.
-3. Corra lint/test/build segun corresponda.
+3. Corra los gates existentes (`pnpm test` y `pnpm build`) segun corresponda.
 4. Documente riesgos o validaciones pendientes.
 5. Entregue resumen corto: que cambio, donde, y por que.
 
