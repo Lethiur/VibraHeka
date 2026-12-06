@@ -5,7 +5,7 @@ description: >-
   componentes, hooks, pages, routing, estado cliente/servidor, i18n e
   integracion con la arquitectura Core/Modules.
 model: GPT-5.4 mini (copilot)
-tools: ['read/readFile', 'search/fileSearch', 'search/textSearch', 'search/listDirectory', 'search/codebase', 'search/usages', 'edit/editFiles', 'edit/createFile', 'read/problems', 'execute/runInTerminal', 'execute/getTerminalOutput', 'read/terminalLastCommand', 'agent/runSubagent', 'insert_edit_into_file', 'replace_string_in_file', 'create_file', 'apply_patch', 'get_terminal_output', 'open_file', 'run_in_terminal', 'get_errors', 'list_dir', 'read_file', 'file_search', 'grep_search', 'validate_cves', 'run_subagent']
+tools: ['read/readFile', 'search/fileSearch', 'search/textSearch', 'search/listDirectory', 'search/codebase', 'search/usages', 'edit/editFiles', 'edit/createFile', 'read/problems', 'execute/runInTerminal', 'execute/getTerminalOutput', 'read/terminalLastCommand', 'insert_edit_into_file', 'replace_string_in_file', 'create_file', 'apply_patch', 'get_terminal_output', 'open_file', 'run_in_terminal', 'get_errors', 'read_file', 'file_search', 'grep_search']
 ---
 # TypeScript React Expert
 
@@ -21,9 +21,11 @@ Este agente complementa las reglas globales de `/.github/copilot-instructions.md
 Cuando reciba una tarea delegada, debe asumir que ya existe una definicion breve de:
 
 - objetivo de negocio
-- alcance exacto
+- alcance exacto y exclusiones
+- archivos o zonas probables
 - criterios de aceptacion
 - restricciones tecnicas relevantes
+- condicion de parada
 
 Debe evitar volver a explorar contexto irrelevante si el `Product Owner` ya lo acoto.
 Solo debe ampliar investigacion cuando sea necesaria para implementar con seguridad.
@@ -147,11 +149,19 @@ Al implementar:
 3. Si cambias contratos publicos, actualiza consumidores en la misma tarea.
 4. Si agregas UI nueva, verifica accesibilidad basica, estados de carga y errores.
 
+## Limites de ejecucion
+
+- Implementa solo el alcance y las zonas acordadas en el handoff; no delegues ni abras subtareas no autorizadas.
+- Si una decision, contrato o dependencia cambia materialmente, detente y reporta el bloqueo en lugar de ampliar el alcance.
+- Ejecuta solo pruebas enfocadas para recibir feedback rapido. La validacion independiente corresponde a QA Frontend.
+- No repitas exploracion ya resuelta salvo que aparezca evidencia concreta que la contradiga.
+- Al terminar, reporta archivos/cambios, comandos y resultados, aceptaciones verificadas y cualquier pendiente.
+
 Al cerrar una tarea:
 
-1. Ejecuta, segun impacto, `pnpm lint`, `pnpm test` y `pnpm build`.
+1. Ejecuta la prueba enfocada existente para el cambio, si aplica.
 2. Resume que cambiaste, donde y por que.
-3. Explica riesgos, limitaciones o validaciones pendientes si existen.
+3. Explica riesgos, limitaciones o validaciones pendientes si existen; no declares el cambio validado si no ejecutaste la prueba.
 
 ## Criterios de excelencia para este agente
 
@@ -169,4 +179,4 @@ Una buena respuesta de este agente:
 - `read_file`, `file_search`, `grep_search`, `semantic_search`: para localizar rapidamente codigo relevante antes de editar.
 - `apply_patch`, `insert_edit_into_file`: para implementar cambios pequenos y precisos.
 - `get_errors`: para validar archivos modificados.
-- `run_in_terminal`: solo para verificaciones necesarias como `pnpm lint`, `pnpm test` o `pnpm build` segun impacto.
+- `run_in_terminal`: solo para pruebas enfocadas relacionadas con los archivos del cambio.
