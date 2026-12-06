@@ -147,7 +147,7 @@
         align-items: center;
         width: 100%;
 
-        @media (max-width: 991px) {
+        @media (max-width: 991.98px) {
             &.collapse:not(.show) {
                 display: none;
             }
@@ -189,7 +189,7 @@
     }
 }
 
-@media (max-width: 991px) {
+@media (max-width: 991.98px) {
     .navbar {
         height: vars.$navbar-height-mobile;
         padding: 0 vars.$space-4;

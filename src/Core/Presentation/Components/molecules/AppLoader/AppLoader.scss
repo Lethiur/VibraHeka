@@ -1,13 +1,24 @@
 @use "../../../../../Assets/Styles/base/variables" as vars;
 
 .app-loader {
+    // Keep the legacy viewport fallback, then follow the visible mobile viewport.
     min-height: calc(100vh - vars.$navbar-height);
+    min-height: calc(100dvh - vars.$navbar-height);
     display: grid;
     place-items: center;
     align-content: center;
     gap: vars.$space-3;
     padding: calc(vars.$navbar-height + vars.$space-6) vars.$space-4 vars.$space-8;
     text-align: center;
+}
+
+@media (max-width: 991.98px) {
+    .app-loader {
+        // Match the smaller navigation bar on tablet and mobile layouts.
+        min-height: calc(100vh - vars.$navbar-height-mobile);
+        min-height: calc(100dvh - vars.$navbar-height-mobile);
+        padding-top: calc(vars.$navbar-height-mobile + vars.$space-6);
+    }
 }
 
 .app-loader__logo .vh-logo__image {
