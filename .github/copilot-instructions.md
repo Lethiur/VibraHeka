@@ -6,6 +6,16 @@ Objetivo: mantener cambios coherentes con la arquitectura actual, minimizar regr
 # 0) Obligatorio
 - Usar siempre la skill `cavern_language.SKILL.md` SIEMPRE, SIN EXCEPCIONES
 
+## 0.1 Flujo de agentes
+
+El flujo de trabajo es `Product Owner -> Technical Lead -> Developer / QA -> Technical Lead`.
+
+- `Product Owner` es la entrada de requisitos y criterios de aceptación. Entrega al Technical Lead un resumen de objetivo, alcance, exclusiones y criterios; no crea el desglose técnico.
+- `Technical Lead` usa `Gemini 4 Hydrogen`. Convierte el handoff en microtareas técnicas atómicas, con responsable, resultado verificable, criterios de aceptación, dependencias y orden de ejecución. Asigna implementación al Developer y cambios/validación de tests a QA.
+- `TypeScript React Expert` es el Developer y usa `GPT-6 Luna`. Ejecuta solo las microtareas asignadas y comunica decisiones o bloqueos al Technical Lead; no amplía alcance ni decide cambios de producto por su cuenta.
+- `QA Frontend` usa `GPT-6 Luna`. Ejecuta microtareas acotadas de tests/validación; puede editar únicamente tests y fixtures de test incluidos en su asignación. Reporta resultados y bloqueos solo al Technical Lead.
+- El Technical Lead resuelve dudas técnicas dentro del alcance. Las decisiones que cambien producto, criterios de aceptación o alcance se escalan al usuario antes de continuar. Coordina el gate final con la evidencia de QA.
+
 ## 1) Contexto del proyecto
 
 - Frontend: React 18 + TypeScript + Vite.
