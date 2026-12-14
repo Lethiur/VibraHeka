@@ -12,27 +12,6 @@
         margin-bottom: vars.$space-4;
     }
 
-    &__prices {
-        display: flex;
-        flex-wrap: wrap;
-        gap: vars.$space-2;
-    }
-
-    &__price-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.28rem 0.72rem;
-        border-radius: vars.$radius-full;
-        background: vars.$color-primary-alpha;
-        border: 1px solid rgba(vars.$color-primary, 0.25);
-        color: vars.$color-primary-dark;
-        font-family: fonts.$font-primary;
-        font-size: fonts.$font-size-xs;
-        font-weight: fonts.$font-weight-semibold;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-
     &__components {
         display: flex;
         flex-wrap: wrap;

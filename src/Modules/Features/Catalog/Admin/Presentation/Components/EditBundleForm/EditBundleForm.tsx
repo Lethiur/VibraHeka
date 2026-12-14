@@ -53,6 +53,7 @@ export default function EditBundleForm({
     await onSubmit({
       BundleID: bundle.BundleID,
       Name: ((formData.get("name") as string) ?? "").trim(),
+      Description: ((formData.get("description") as string) ?? "").trim(),
       Components: components,
     });
   };
@@ -74,6 +75,18 @@ export default function EditBundleForm({
             placeholder={t("pages.admin.bundles.form.name_placeholder")}
             defaultValue={bundle.Name}
             error={getFieldError(validationErrors.Name)}
+            disabled={loading}
+            required
+          />
+
+          <PrimaryTextInput
+            name="description"
+            as="textarea"
+            rows={3}
+            defaultValue={bundle.Description}
+            label={t("pages.admin.bundles.form.description")}
+            placeholder={t("pages.admin.bundles.form.description_placeholder")}
+            error={getFieldError(validationErrors.Description)}
             disabled={loading}
             required
           />

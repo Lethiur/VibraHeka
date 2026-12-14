@@ -16,13 +16,8 @@ export default function UseUpdateBundle() {
     },
   );
 
-  const UpdateBundle = async (data: UpdateBundleEntity): Promise<boolean> => {
-    const result = await mutation.executeResult(data);
-    return result.ok;
-  };
-
   return {
-    UpdateBundle,
+    UpdateBundle: mutation.executeResult,
     loading: mutation.loading,
     error: mutation.error,
     validationErrors: mutation.validationErrors ?? {},

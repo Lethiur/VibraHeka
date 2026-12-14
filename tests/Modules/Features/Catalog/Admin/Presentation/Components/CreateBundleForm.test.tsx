@@ -163,6 +163,10 @@ describe("CreateBundleForm", () => {
       "  Pack Armonia  ",
     );
     await user.type(
+      screen.getByLabelText(/pages\.admin\.bundles\.form\.description/i),
+      "  Incluye meditaciones y eventos  ",
+    );
+    await user.type(
       screen.getByLabelText(/pages\.admin\.bundles\.form\.price/i),
       "49.5",
     );
@@ -193,6 +197,7 @@ describe("CreateBundleForm", () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledWith({
       Name: "Pack Armonia",
+      Description: "Incluye meditaciones y eventos",
       Price: 49.5,
       Currency: "USD",
       Components: [

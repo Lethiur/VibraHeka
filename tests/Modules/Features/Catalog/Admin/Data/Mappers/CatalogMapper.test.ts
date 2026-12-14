@@ -71,6 +71,21 @@ describe("CatalogMapper", () => {
       });
     });
 
+    it("maps Bundle productType to SellableItemType.Bundle", () => {
+      const entity = mapper.ToSellableItemDomain({
+        product: {
+          id: "bundle-prod-1",
+          referenceID: "bundle-1",
+          name: "Pack Armonia",
+          isActive: true,
+          productType: GetPriceDetailsResponseProductProductTypeEnum.Bundle,
+          prices: [],
+        },
+      });
+
+      expect(entity.Type).toBe(SellableItemType.Bundle);
+    });
+
     it("defaults missing isActive to false", () => {
       const price = mapper.ToPriceDomain({
         priceId: "price-3",

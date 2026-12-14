@@ -2,6 +2,7 @@ import { BundleComponentEntity } from "@catalog/Domain/Entities/BundleComponentE
 
 export interface CreateBundleEntity {
   Name: string;
+  Description: string;
   Price: number;
   Currency: string;
   Components: BundleComponentEntity[];
