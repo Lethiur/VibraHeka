@@ -5,7 +5,7 @@ import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
 import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
 import AddRecordingResponse from "@recordings/Domain/Entities/AddRecordingResponse";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
-import { mapRecordingsApiError } from "@recordings/Data/Mappers/RecordingsErrorMapper";
+import { parseErrorCode } from "@core/Domain/Errors/ParseErrorCode";
 import {
   AdminGetRecordingResponseRecordingsInner,
   AdminGetRecordingResponseRecordingsInnerTierEnum,
@@ -22,7 +22,7 @@ import {
 
 export default class RecordingMapper {
   public ToError(code: string, fallback: RecordingsErrors): RecordingsErrors {
-    return mapRecordingsApiError(code, fallback);
+    return parseErrorCode(RecordingsErrors, code, fallback);
   }
   private mapApiRecordingType(type?: AdminGetRecordingResponseRecordingsInnerTypeEnum): RecordingType {
     switch (type) {

@@ -3,6 +3,7 @@ import { CreateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities
 import { SubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/SubscriptionPlanEntity";
 import { UpdateSubscriptionPlanEntity } from "@subscriptionPlans/Domain/Entities/UpdateSubscriptionPlanEntity";
 import { SubscriptionPlansErrors } from "@subscriptionPlans/Domain/Errors/SubscriptionPlansErrors";
+import { parseErrorCode } from "@core/Domain/Errors/ParseErrorCode";
 import {
     CreateSubscriptionPlanRequest,
     CreateSubscriptionPlanRequestBillingIntervalEnum,
@@ -12,26 +13,6 @@ import {
 } from "@/Generated/api/subscriptionplans";
 
 export default class SubscriptionPlanMapper {
-    private readonly errorMap: Record<string, SubscriptionPlansErrors> = {
-        UNAUTHORIZED: SubscriptionPlansErrors.UNAUTHORIZED,
-        NETWORK_ERROR: SubscriptionPlansErrors.NETWORK_ERROR,
-        NOT_FOUND: SubscriptionPlansErrors.NOT_FOUND,
-        "CAT-001": SubscriptionPlansErrors.NOT_FOUND,
-        "CAT-005": SubscriptionPlansErrors.CREATE_FAILED,
-        "CAT-006": SubscriptionPlansErrors.TOGGLE_STATUS_FAILED,
-        "CAT-007": SubscriptionPlansErrors.NOT_FOUND,
-        "CAT-008": SubscriptionPlansErrors.TOGGLE_STATUS_FAILED,
-        "CAT-009": SubscriptionPlansErrors.INVALID_NAME,
-        "CAT-010": SubscriptionPlansErrors.INVALID_DESCRIPTION,
-        "CAT-011": SubscriptionPlansErrors.INVALID_PRICE,
-        "CAT-012": SubscriptionPlansErrors.INVALID_BILLING_INTERVAL,
-        "CAT-013": SubscriptionPlansErrors.INVALID_CURRENCY,
-        "CAT-014": SubscriptionPlansErrors.LIST_FAILED,
-        "CAT-015": SubscriptionPlansErrors.TOGGLE_STATUS_FAILED,
-        "CAT-016": SubscriptionPlansErrors.UPDATE_FAILED,
-        "CAT-017": SubscriptionPlansErrors.PERSISTENCE_FAILED,
-    };
-
     public ToDomain(dto: GetSubscriptionPlanResponsePlansInner): SubscriptionPlanEntity {
         return {
             SubscriptionPlanID: dto.id ?? "",
@@ -80,6 +61,6 @@ export default class SubscriptionPlanMapper {
     }
 
     public ToError(code: string, fallback: SubscriptionPlansErrors): SubscriptionPlansErrors {
-        return this.errorMap[code] ?? fallback;
+        return parseErrorCode(SubscriptionPlansErrors, code, fallback);
     }
 }

@@ -3,7 +3,6 @@ import { Result } from "neverthrow";
 import Therapist from "@therapist/Domain/Entities/Therapist";
 import { TherapistsErrors } from "@therapist/Domain/Errors/TherapistsErrors";
 import TherapistDatasource from "@therapist/Admin/Data/Datasources/TherapistDatasource";
-import { TherapistAPIErrors } from "@therapist/Admin/Data/Errors/TherapistAPIErrors";
 import { CreateTherapistEntity } from "@therapist/Domain/Entities/CreateTherapistEntity";
 import TherapistMapper from "@therapist/Admin/Data/Mappers/TherapistMapper";
 import { AdminGetAllTherapists200ResponseInner, CreateTherapistResponse } from "@/Generated/api/users";
@@ -25,7 +24,7 @@ export default class TherapistRepositoryImpl implements ITherapistRepository {
      * @return {Promise<Result<Therapist[], TherapistsErrors>>} A promise that resolves with a result containing either an array of therapists or an error indicating the failure reason.
      */
     public async GetAllTherapists(): Promise<Result<Therapist[], TherapistsErrors>> {
-        const getTherapistResult: Result<AdminGetAllTherapists200ResponseInner[], TherapistAPIErrors> = await this.Datasource.GetAllTherapists();
+        const getTherapistResult: Result<AdminGetAllTherapists200ResponseInner[], string> = await this.Datasource.GetAllTherapists();
 
         return getTherapistResult
             .map((dto: AdminGetAllTherapists200ResponseInner[]) => dto.map((item) => this.Mapper.ToDomain(item)))
@@ -41,7 +40,7 @@ export default class TherapistRepositoryImpl implements ITherapistRepository {
     public async CreateTherapist(therapist: CreateTherapistEntity): Promise<Result<string, TherapistsErrors>> {
         const dto = this.Mapper.ToCreateRequest(therapist);
 
-        const result: Result<CreateTherapistResponse, TherapistAPIErrors> = await this.Datasource.CreateTherapist(dto);
+        const result: Result<CreateTherapistResponse, string> = await this.Datasource.CreateTherapist(dto);
 
         return result
             .map((response) => response.id)
