@@ -1,0 +1,122 @@
+@use "../../../../../../../Assets/Styles/base/variables" as vars;
+@use "../../../../../../../Assets/Styles/base/fonts" as fonts;
+
+.therapy-showcase-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    background-color: vars.$color-surface;
+    border: 1px solid rgba(vars.$color-primary, 0.14);
+    border-radius: vars.$radius-lg;
+    box-shadow: vars.$shadow-md;
+    transition: transform vars.$transition-base, box-shadow vars.$transition-base, border-color vars.$transition-base;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: vars.$shadow-lg;
+        border-color: rgba(vars.$color-secondary-dark, 0.34);
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        gap: vars.$space-3;
+        margin-bottom: vars.$space-4;
+    }
+
+    &__icon {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        border-radius: vars.$radius-full;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(
+            135deg,
+            rgba(vars.$color-primary-light, 0.5),
+            rgba(vars.$color-secondary-light, 0.72)
+        );
+        color: vars.$color-primary-dark;
+        border: 1px solid rgba(vars.$color-primary, 0.16);
+    }
+
+    &__title {
+        font-family: fonts.$font-display;
+        font-size: clamp(1.4rem, 2.2vw, 1.7rem);
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-dark;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+
+    &__paragraph {
+        font-size: fonts.$font-size-sm;
+        line-height: 1.7;
+        color: vars.$color-dark-muted;
+        margin-bottom: vars.$space-3;
+    }
+
+    &__benefits {
+        margin-top: vars.$space-2;
+        padding-top: vars.$space-4;
+        border-top: 1px solid rgba(vars.$color-primary, 0.12);
+    }
+
+    &__benefits-label {
+        font-family: fonts.$font-primary;
+        font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-semibold;
+        letter-spacing: vars.$tracking-wider;
+        text-transform: uppercase;
+        color: vars.$color-secondary-dark;
+        margin-bottom: vars.$space-3;
+    }
+
+    &__benefits-list {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: vars.$space-2;
+    }
+
+    &__benefit-item {
+        display: flex;
+        align-items: flex-start;
+        gap: vars.$space-2;
+        font-size: fonts.$font-size-sm;
+        line-height: 1.5;
+        color: vars.$color-dark;
+
+        svg {
+            color: vars.$color-secondary-dark;
+            flex-shrink: 0;
+            margin-top: 0.18rem;
+        }
+    }
+
+    &__footer {
+        margin-top: vars.$space-5;
+        padding-top: vars.$space-4;
+        border-top: 1px solid rgba(vars.$color-secondary-dark, 0.18);
+        display: inline-flex;
+        align-items: center;
+        gap: vars.$space-2;
+        font-family: fonts.$font-primary;
+        font-size: fonts.$font-size-xs;
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-primary-dark;
+
+        svg {
+            color: vars.$color-primary;
+            flex-shrink: 0;
+        }
+    }
+}

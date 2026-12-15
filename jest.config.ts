@@ -5,6 +5,8 @@ const config: Config = {
     testEnvironment: 'jest-environment-jsdom',
     setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
     moduleNameMapper: {
+        '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+        '\\.(jpg|jpeg|png|gif|eot|otf|webp|svg|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga)$': '<rootDir>/tests/Mocks/fileMock.ts',
         '^@/(.*)$': '<rootDir>/src/$1',
         '^@core/(.*)$': '<rootDir>/src/Core/$1',
         '^@assets/(.*)$': '<rootDir>/src/Assets/$1',
@@ -22,8 +24,6 @@ const config: Config = {
         '^@activities/(.*)$': '<rootDir>/src/Modules/Features/Activities/$1',
         '^@subscriptionLanding/(.*)$': '<rootDir>/src/Modules/Features/SubscriptionLanding/$1',
         '^@subscriptionPlans/(.*)$': '<rootDir>/src/Modules/Features/SubscriptionPlans/$1',
-        '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
-        '\\.(jpg|jpeg|png|gif|eot|otf|webp|svg|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga)$': '<rootDir>/tests/Mocks/fileMock.ts',
     },
     transform: {
         '^.+\\.tsx?$': ['ts-jest', {

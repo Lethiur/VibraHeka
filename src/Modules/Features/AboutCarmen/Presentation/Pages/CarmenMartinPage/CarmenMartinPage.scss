@@ -1,0 +1,276 @@
+@use "../../../../../../Assets/Styles/base/variables" as vars;
+@use "../../../../../../Assets/Styles/base/fonts" as fonts;
+
+.carmen-page {
+    &__hero-role {
+        display: block;
+        font-family: fonts.$font-display;
+        font-size: var(--type-subtitle-size);
+        font-style: italic;
+        color: vars.$color-primary-dark;
+        margin-bottom: vars.$space-2;
+    }
+
+    &__hero-summary {
+        display: block;
+    }
+
+    &__hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: vars.$space-4;
+
+        .atom-button {
+            min-width: 15.5rem;
+        }
+    }
+
+    &__hero-anchor {
+        font-family: fonts.$font-primary;
+        font-size: fonts.$font-size-sm;
+        font-weight: fonts.$font-weight-semibold;
+        color: vars.$color-primary-dark;
+        text-decoration: none;
+        transition: color vars.$transition-fast;
+
+        &:hover {
+            color: vars.$color-primary;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+    }
+
+    // ── Story Section ─────────────────────────────────────────────
+    .carmen-story-section {
+        margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+
+        &__header {
+            margin-bottom: vars.$space-5;
+        }
+
+        &__copy {
+            p {
+                font-size: var(--type-body-size);
+                line-height: 1.78;
+                color: vars.$color-dark-muted;
+                margin-bottom: vars.$space-4;
+            }
+        }
+
+        &__quote {
+            position: relative;
+            margin: vars.$space-5 0 0;
+            padding: vars.$space-5 vars.$space-6;
+            border-radius: vars.$radius-xl;
+            background: linear-gradient(
+                125deg,
+                rgba(vars.$color-primary, 0.08),
+                rgba(vars.$color-surface, 0.96) 52%,
+                rgba(vars.$color-secondary-light, 0.45)
+            );
+            border: 1px solid rgba(vars.$color-primary, 0.16);
+            border-left: 4px solid vars.$color-primary;
+            box-shadow: vars.$shadow-sm;
+
+            p {
+                font-family: fonts.$font-display;
+                font-size: var(--type-subtitle-size);
+                font-style: italic;
+                line-height: 1.48;
+                color: vars.$color-dark;
+            }
+        }
+
+        &__quote-mark {
+            display: block;
+            font-family: fonts.$font-display;
+            font-size: 2rem;
+            line-height: 0.7;
+            color: vars.$color-primary;
+            margin-bottom: vars.$space-2;
+        }
+    }
+
+    // ── Video Section ─────────────────────────────────────────────
+    .carmen-video-section {
+        margin-bottom: clamp(2rem, 5vw, 3.5rem);
+
+        &__frame {
+            max-width: 56rem;
+            margin: 0 auto;
+            padding: vars.$space-3;
+            border-radius: vars.$radius-xl;
+            background: linear-gradient(
+                145deg,
+                rgba(vars.$color-primary-light, 0.25),
+                rgba(vars.$color-surface, 0.96) 50%,
+                rgba(vars.$color-secondary-light, 0.45)
+            );
+            border: 1px solid rgba(vars.$color-primary, 0.14);
+            box-shadow: vars.$shadow-lg;
+        }
+    }
+
+    // ── Therapies Section ─────────────────────────────────────────
+    .carmen-therapies-section {
+        scroll-margin-top: calc(vars.$navbar-height + vars.$space-6);
+        margin-bottom: clamp(3rem, 6vw, 5rem);
+
+        &__banner {
+            display: grid;
+            grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+            overflow: hidden;
+            margin-bottom: vars.$space-8;
+            border-radius: vars.$radius-xl;
+        }
+
+        &__banner-media {
+            min-height: 240px;
+            background-color: vars.$color-surface-tinted;
+        }
+
+        &__banner-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        &__banner-copy {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: clamp(1.5rem, 3.5vw, 2.5rem);
+
+            h3 {
+                font-family: fonts.$font-display;
+                font-size: clamp(1.5rem, 2.5vw, 2rem);
+                color: vars.$color-dark;
+                margin-bottom: vars.$space-3;
+            }
+
+            p {
+                font-size: var(--type-body-size);
+                line-height: 1.75;
+                color: vars.$color-dark-muted;
+                margin-bottom: 0;
+            }
+        }
+
+        &__banner-kicker {
+            display: inline-flex;
+            align-self: flex-start;
+            padding: 0.32rem 0.85rem;
+            border-radius: vars.$radius-full;
+            background-color: rgba(vars.$color-secondary-light, 0.78);
+            border: 1px solid rgba(vars.$color-secondary-dark, 0.24);
+            font-family: fonts.$font-primary;
+            font-size: fonts.$font-size-xs;
+            font-weight: fonts.$font-weight-semibold;
+            letter-spacing: vars.$tracking-wider;
+            text-transform: uppercase;
+            color: vars.$color-secondary-dark;
+            margin-bottom: vars.$space-3;
+        }
+    }
+
+    // ── CTA Band ──────────────────────────────────────────────────
+    .carmen-cta-band {
+        &__card {
+            padding: clamp(2.25rem, 5vw, 3.75rem) clamp(1.5rem, 4vw, 3rem);
+            border-radius: vars.$radius-xl;
+            background:
+                radial-gradient(circle at 18% 22%, rgba(vars.$color-primary, 0.28), transparent 55%),
+                radial-gradient(circle at 82% 78%, rgba(vars.$color-secondary, 0.18), transparent 55%),
+                vars.$color-dark;
+            color: vars.$color-on-primary;
+            box-shadow: vars.$shadow-xl;
+        }
+
+        &__eyebrow {
+            display: inline-block;
+            font-family: fonts.$font-primary;
+            font-size: fonts.$font-size-xs;
+            font-weight: fonts.$font-weight-semibold;
+            letter-spacing: vars.$tracking-widest;
+            text-transform: uppercase;
+            color: vars.$color-secondary-light;
+            margin-bottom: vars.$space-3;
+        }
+
+        &__title {
+            font-family: fonts.$font-display;
+            font-size: var(--type-title-size);
+            color: vars.$color-on-primary;
+            max-width: 24ch;
+            margin: 0 auto vars.$space-3;
+        }
+
+        &__subtitle {
+            max-width: 46ch;
+            font-size: var(--type-body-size);
+            line-height: 1.75;
+            color: rgba(vars.$color-on-primary, 0.86);
+            margin-bottom: vars.$space-6;
+        }
+
+        &__actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: vars.$space-4;
+
+            .atom-button {
+                min-width: min(100%, 21rem);
+            }
+        }
+
+        &__secondary-link {
+            font-family: fonts.$font-primary;
+            font-size: fonts.$font-size-sm;
+            font-weight: fonts.$font-weight-semibold;
+            color: vars.$color-secondary-light;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            transition: color vars.$transition-fast;
+
+            &:hover {
+                color: vars.$color-secondary;
+            }
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    .carmen-page {
+        .carmen-therapies-section {
+            scroll-margin-top: calc(vars.$navbar-height-mobile + vars.$space-4);
+
+            &__banner {
+                grid-template-columns: 1fr;
+            }
+
+            &__banner-media {
+                max-height: 240px;
+            }
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .carmen-page {
+        &__hero-actions {
+            width: 100%;
+
+            .atom-button {
+                width: 100%;
+                min-width: unset;
+            }
+        }
+
+        .carmen-cta-band__actions .atom-button {
+            width: 100%;
+        }
+    }
+}
