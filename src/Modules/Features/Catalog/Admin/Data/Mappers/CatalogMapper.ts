@@ -5,6 +5,7 @@ import { CreateSellableItemPriceEntity } from "@catalog/Domain/Entities/CreateSe
 import { SellableItemEntity } from "@catalog/Domain/Entities/SellableItemEntity";
 import { SellableItemPriceEntity } from "@catalog/Domain/Entities/SellableItemPriceEntity";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
+import { parseErrorCode } from "@core/Domain/Errors/ParseErrorCode";
 import { BundleComponentEntity, BundleComponentProductType } from "@catalog/Domain/Entities/BundleComponentEntity";
 import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
 import { CreateBundleEntity } from "@catalog/Domain/Entities/CreateBundleEntity";
@@ -29,16 +30,8 @@ import {
 } from "@/Generated/api/prices";
 
 export default class CatalogMapper {
-  private readonly errorMap: Record<string, CatalogErrors> = {
-    UNAUTHORIZED: CatalogErrors.UNAUTHORIZED,
-    "U-002": CatalogErrors.UNAUTHORIZED,
-    NETWORK_ERROR: CatalogErrors.NETWORK_ERROR,
-    NOT_FOUND: CatalogErrors.NOT_FOUND,
-    "CAT-018": CatalogErrors.NOT_FOUND,
-  };
-
   public ToError(code: string, fallback: CatalogErrors): CatalogErrors {
-    return this.errorMap[code] ?? fallback;
+    return parseErrorCode(CatalogErrors, code, fallback);
   }
   private mapProductType(type?: GetPriceDetailsResponseProductProductTypeEnum): SellableItemType {
     switch (type) {

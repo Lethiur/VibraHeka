@@ -16,14 +16,3 @@ export enum AuthErrorCodes {
     UNEXPECTED_SERVER_ERROR = 'E-999',
     UNKNOWN_ERROR = 'UNKNOWN_ERROR' // Fallback for frontend
 }
-
-export namespace AuthErrorCodes {
-    export function fromString(code: string): AuthErrorCodes {
-        // Obtenemos todos los valores del enum para verificar si el código existe
-        const values = Object.values(AuthErrorCodes) as string[];
-        if (values.includes(code)) {
-            return code as AuthErrorCodes;
-        }
-        return AuthErrorCodes.UNKNOWN_ERROR;
-    }
-}

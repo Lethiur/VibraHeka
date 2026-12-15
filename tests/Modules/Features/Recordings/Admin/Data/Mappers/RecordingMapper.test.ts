@@ -1,5 +1,4 @@
 import RecordingMapper from "@recordings/Admin/Data/Mappers/RecordingMapper";
-import { RecordingsApiErrors } from "@recordings/Data/Errors/RecordingsApiErrors";
 import { RecordingTier } from "@recordings/Domain/Enums/RecordingTier";
 import { RecordingType } from "@recordings/Domain/Enums/RecordingType";
 import { RecordingsErrors } from "@recordings/Domain/Errors/RecordingsErrors";
@@ -57,40 +56,31 @@ describe("RecordingMapper", () => {
 
     describe("ToError", () => {
         it("maps CAT-016 to RecordingsErrors.UPDATE_FAILED", () => {
-            expect(
-                mapper.ToError(
-                    RecordingsApiErrors.CATALOG_UPDATE_FAILED,
-                    RecordingsErrors.GENERAL_ERROR
-                )
-            ).toBe(RecordingsErrors.UPDATE_FAILED);
             expect(mapper.ToError("CAT-016", RecordingsErrors.GENERAL_ERROR)).toBe(
                 RecordingsErrors.UPDATE_FAILED
             );
         });
 
-        it("maps 404 without an error code, REC-001, and CAT-001 to NOT_FOUND", () => {
+        it("maps NOT_FOUND, REC-001, and CAT-001 to their specific domain errors", () => {
             expect(mapper.ToError("NOT_FOUND", RecordingsErrors.GENERAL_ERROR)).toBe(
                 RecordingsErrors.NOT_FOUND
             );
             expect(mapper.ToError("REC-001", RecordingsErrors.GENERAL_ERROR)).toBe(
-                RecordingsErrors.NOT_FOUND
+                RecordingsErrors.RECORDING_NOT_FOUND
             );
             expect(mapper.ToError("CAT-001", RecordingsErrors.GENERAL_ERROR)).toBe(
-                RecordingsErrors.NOT_FOUND
+                RecordingsErrors.CATALOG_NOT_FOUND
             );
         });
 
         it("maps REC-004 to RecordingsErrors.DELETE_FAILED", () => {
-            expect(
-                mapper.ToError(
-                    RecordingsApiErrors.RECORDING_DELETE_FAILED,
-                    RecordingsErrors.GENERAL_ERROR
-                )
-            ).toBe(RecordingsErrors.DELETE_FAILED);
+            expect(mapper.ToError("REC-004", RecordingsErrors.GENERAL_ERROR)).toBe(
+                RecordingsErrors.DELETE_FAILED
+            );
         });
 
         it.each([
-            ["REC-001", RecordingsErrors.NOT_FOUND],
+            ["REC-001", RecordingsErrors.RECORDING_NOT_FOUND],
             ["REC-002", RecordingsErrors.INVALID_RECORDING_ID],
             ["REC-003", RecordingsErrors.ONLY_FOR_SUBSCRIBERS],
             ["REC-004", RecordingsErrors.DELETE_FAILED],
@@ -102,6 +92,9 @@ describe("RecordingMapper", () => {
             ["REC-010", RecordingsErrors.INVALID_FILE],
             ["REC-011", RecordingsErrors.UPLOAD_FAILED],
             ["REC-012", RecordingsErrors.URL_GENERATION_FAILED],
+            ["CAT-001", RecordingsErrors.CATALOG_NOT_FOUND],
+            ["CAT-016", RecordingsErrors.UPDATE_FAILED],
+            ["US-013", RecordingsErrors.NOT_AUTHORIZED],
             ["E-999", RecordingsErrors.UNEXPECTED_SERVER_ERROR],
         ])("maps %s to its domain error", (code, expectedError) => {
             expect(mapper.ToError(code, RecordingsErrors.GENERAL_ERROR)).toBe(expectedError);

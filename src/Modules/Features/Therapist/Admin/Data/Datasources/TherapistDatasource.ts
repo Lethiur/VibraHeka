@@ -1,6 +1,5 @@
 import BackendDatasource from "@core/Data/Datasources/BackendDatasource";
 import { Result } from "neverthrow";
-import { TherapistAPIErrors } from "@therapist/Admin/Data/Errors/TherapistAPIErrors";
 import {
     AdminGetAllTherapists200ResponseInner,
     AdminUsersApi,
@@ -31,23 +30,21 @@ export default class TherapistDatasource extends BackendDatasource {
     /**
      * Fetches a list of all therapists from the server.
      *
-     * @return {Promise<Result<AdminGetAllTherapists200ResponseInner[], TherapistAPIErrors>>} A promise that resolves with a result containing either:
+     * @return {Promise<Result<AdminGetAllTherapists200ResponseInner[], string>>} A promise that resolves with a result containing either:
      * - An array of therapist DTO objects if the operation is successful.
-     * - A TherapistAPIErrors object if an error occurs during the operation.
+     * - An error code string if an error occurs during the operation.
      */
-    public async GetAllTherapists(): Promise<Result<AdminGetAllTherapists200ResponseInner[], TherapistAPIErrors>> {
-        const result = await this.PerformAndUnwrap(() => this.Api.adminGetAllTherapists());
-        return result.mapErr(e => e as TherapistAPIErrors);
+    public async GetAllTherapists(): Promise<Result<AdminGetAllTherapists200ResponseInner[], string>> {
+        return this.PerformAndUnwrap(() => this.Api.adminGetAllTherapists());
     }
 
     /**
      * Creates a new therapist using the provided data.
      *
      * @param {CreateTherapistRequest} data - The data required to create a therapist.
-     * @return {Promise<Result<CreateTherapistResponse, TherapistAPIErrors>>} A promise that resolves to a result containing either the created therapist response or an error of type TherapistAPIErrors.
+     * @return {Promise<Result<CreateTherapistResponse, string>>} A promise that resolves to a result containing either the created therapist response or an error code string.
      */
-    public async CreateTherapist(data: CreateTherapistRequest): Promise<Result<CreateTherapistResponse, TherapistAPIErrors>> {
-        const result = await this.PerformAndUnwrap(() => this.Api.adminCreateTherapist(data));
-        return result.mapErr(e => e as TherapistAPIErrors);
+    public async CreateTherapist(data: CreateTherapistRequest): Promise<Result<CreateTherapistResponse, string>> {
+        return this.PerformAndUnwrap(() => this.Api.adminCreateTherapist(data));
     }
 }

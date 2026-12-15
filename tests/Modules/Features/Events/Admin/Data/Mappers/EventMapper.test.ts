@@ -1,5 +1,4 @@
 import EventMapper from "@events/Admin/Data/Mappers/EventMapper";
-import { EventsApiErrors } from "@events/Admin/Data/Errors/EventsApiErrors";
 import { EventsErrors } from "@events/Domain/Errors/EventsErrors";
 import { es } from "@core/i18n/locales/es";
 
@@ -29,44 +28,43 @@ describe("EventMapper", () => {
 
     describe("ToError", () => {
         it("maps EV-005 to EventsErrors.ZOOM_UPDATE_FAILED", () => {
-            expect(
-                mapper.ToError(
-                    EventsApiErrors.FAILED_TO_UPDATE_EVENT_MEETING,
-                    EventsErrors.GENERAL_ERROR
-                )
-            ).toBe(EventsErrors.ZOOM_UPDATE_FAILED);
             expect(mapper.ToError("EV-005", EventsErrors.GENERAL_ERROR)).toBe(
                 EventsErrors.ZOOM_UPDATE_FAILED
             );
         });
 
-        it("maps CAT-016 to EventsErrors.UPDATE_FAILED", () => {
-            expect(
-                mapper.ToError(
-                    EventsApiErrors.CATALOG_UPDATE_FAILED,
-                    EventsErrors.GENERAL_ERROR
-                )
-            ).toBe(EventsErrors.UPDATE_FAILED);
+        it("maps CAT-016 to EventsErrors.CATALOG_UPDATE_FAILED", () => {
             expect(mapper.ToError("CAT-016", EventsErrors.GENERAL_ERROR)).toBe(
-                EventsErrors.UPDATE_FAILED
+                EventsErrors.CATALOG_UPDATE_FAILED
             );
         });
 
-        it("maps EV-001 and CAT-001 to EventsErrors.NOT_FOUND", () => {
+        it("maps EV-001 and CAT-001 to their specific not-found errors", () => {
             expect(mapper.ToError("EV-001", EventsErrors.GENERAL_ERROR)).toBe(
-                EventsErrors.NOT_FOUND
+                EventsErrors.EVENT_NOT_FOUND
             );
             expect(mapper.ToError("CAT-001", EventsErrors.GENERAL_ERROR)).toBe(
-                EventsErrors.NOT_FOUND
+                EventsErrors.CATALOG_NOT_FOUND
             );
         });
 
         it.each([
+            ["EV-001", EventsErrors.EVENT_NOT_FOUND],
+            ["EV-004", EventsErrors.INVALID_EVENT_ID],
+            ["EV-005", EventsErrors.ZOOM_UPDATE_FAILED],
             ["EV-006", EventsErrors.INVALID_NAME],
+            ["EV-007", EventsErrors.INVALID_DESCRIPTION],
+            ["EV-008", EventsErrors.INVALID_DURATION],
+            ["EV-009", EventsErrors.INVALID_TIMEZONE],
+            ["EV-010", EventsErrors.INVALID_DATE],
             ["EV-014", EventsErrors.PERSISTENCE_FAILED],
             ["EV-015", EventsErrors.LIST_FAILED],
             ["EV-016", EventsErrors.UPDATE_FAILED],
             ["EV-017", EventsErrors.DELETE_FAILED],
+            ["CAT-001", EventsErrors.CATALOG_NOT_FOUND],
+            ["CAT-016", EventsErrors.CATALOG_UPDATE_FAILED],
+            ["US-013", EventsErrors.NOT_AUTHORIZED],
+            ["E-999", EventsErrors.UNEXPECTED_SERVER_ERROR],
         ])("maps individual code %s and provides a Spanish message", (code, expectedError) => {
             expect(mapper.ToError(code, EventsErrors.GENERAL_ERROR)).toBe(expectedError);
             expect(es.translation.errors.events[expectedError]).toBeDefined();

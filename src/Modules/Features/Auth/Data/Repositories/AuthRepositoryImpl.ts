@@ -11,6 +11,7 @@ import { AuthenticateUserResponse, RegisterUserResponse } from "@/Generated/api/
 import AuthMapper from "@auth/Data/Mappers/AuthMapper.ts";
 import { RegistrationResult } from "@auth/Domain/ValueObjects/RegistrationResult.ts";
 import { AuthenticationResult } from "@auth/Domain/ValueObjects/AuthenticationResult.ts";
+import { parseErrorCode } from "@core/Domain/Errors/ParseErrorCode";
 
 export class AuthRepositoryImpl implements IAuthRepository {
 
@@ -18,6 +19,10 @@ export class AuthRepositoryImpl implements IAuthRepository {
         private readonly datasource: AuthDatasource,
         private readonly mapper: AuthMapper = new AuthMapper()
     ) {
+    }
+
+    private toAuthError(code: string): AuthErrorCodes {
+        return parseErrorCode(AuthErrorCodes, code, AuthErrorCodes.UNKNOWN_ERROR);
     }
 
     /**
@@ -31,7 +36,7 @@ export class AuthRepositoryImpl implements IAuthRepository {
         const result: Result<AuthenticateUserResponse, string> = await this.datasource.Login(command);
         return result
             .map<AuthenticationResult>((response) => this.mapper.ToLoginResult(response))
-            .mapErr(error => error as AuthErrorCodes);
+            .mapErr((error) => this.toAuthError(error));
     }
 
     /**
@@ -42,7 +47,7 @@ export class AuthRepositoryImpl implements IAuthRepository {
      */
     public async Verify(command: VerificationCommand): Promise<Result<void, AuthErrorCodes>> {
         const result: Result<void, string> = await this.datasource.Verify(command);
-        return result.mapErr(error => error as AuthErrorCodes);
+        return result.mapErr((error) => this.toAuthError(error));
     }
 
     /**
@@ -55,7 +60,7 @@ export class AuthRepositoryImpl implements IAuthRepository {
         const result: Result<RegisterUserResponse, string> = await this.datasource.register(command);
         return result
             .map((response) => this.mapper.ToRegistrationResult(response))
-            .mapErr((error) => error as AuthErrorCodes);
+            .mapErr((error) => this.toAuthError(error));
     }
 
     /**
@@ -66,7 +71,7 @@ export class AuthRepositoryImpl implements IAuthRepository {
      */
     public async ResendVerificationCode(email: string): Promise<Result<void, AuthErrorCodes>> {
         const result: Result<void, string> = await this.datasource.ResendVerificationCode(email);
-        return result.mapErr(error => error as AuthErrorCodes);
+        return result.mapErr((error) => this.toAuthError(error));
     }
 
     /**
@@ -77,7 +82,7 @@ export class AuthRepositoryImpl implements IAuthRepository {
      */
     public async ForgotPassword(command: ForgotPasswordCommand): Promise<Result<void, AuthErrorCodes>> {
         const result: Result<void, string> = await this.datasource.ForgotPassword(command.Email);
-        return result.mapErr(error => error as AuthErrorCodes);
+        return result.mapErr((error) => this.toAuthError(error));
     }
 
     /**
@@ -88,6 +93,6 @@ export class AuthRepositoryImpl implements IAuthRepository {
      */
     public async ResetPassword(command: ResetPasswordCommand): Promise<Result<void, AuthErrorCodes>> {
         const result: Result<void, string> = await this.datasource.ConfirmForgotPassword(command);
-        return result.mapErr(error => error as AuthErrorCodes);
+        return result.mapErr((error) => this.toAuthError(error));
     }
 }

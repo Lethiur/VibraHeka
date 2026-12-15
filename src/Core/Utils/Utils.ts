@@ -12,7 +12,32 @@ export function FormatDate(date: string): string {
         return "—";
     }
 
-    return new Date(date).toLocaleDateString();
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime()) || parsed.getUTCFullYear() < 1000) {
+        return "—";
+    }
+
+    return parsed.toLocaleDateString();
+}
+
+/**
+ * Formats an ISO date string for `<input type="datetime-local">`, returning `""`
+ * when the date is missing, invalid, or represents a sentinel minimum date (`year < 1000`).
+ * @param isoDate The ISO date string to format.
+ */
+export function ToDateTimeLocalValue(isoDate: string | null): string {
+    if (!isoDate) return "";
+    const parsed = new Date(isoDate);
+    if (
+        Number.isNaN(parsed.getTime()) ||
+        parsed.getUTCFullYear() < 1000 ||
+        parsed.getFullYear() < 1000
+    ) {
+        return "";
+    }
+
+    const pad = (value: number): string => String(value).padStart(2, "0");
+    return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}T${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
 }
 
 /**

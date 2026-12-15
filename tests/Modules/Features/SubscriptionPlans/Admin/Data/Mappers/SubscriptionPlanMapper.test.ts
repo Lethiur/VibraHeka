@@ -54,13 +54,35 @@ describe("SubscriptionPlanMapper", () => {
                 .toBe("No se pudo guardar el plan de suscripción.");
         });
 
-        it("maps CAT-007 and CAT-001 to SubscriptionPlansErrors.NOT_FOUND", () => {
+        it("maps CAT-007 and CAT-001 to their specific domain errors", () => {
             expect(
                 mapper.ToError("CAT-007", SubscriptionPlansErrors.GENERAL_ERROR)
-            ).toBe(SubscriptionPlansErrors.NOT_FOUND);
+            ).toBe(SubscriptionPlansErrors.PLAN_NOT_FOUND);
             expect(
                 mapper.ToError("CAT-001", SubscriptionPlansErrors.GENERAL_ERROR)
-            ).toBe(SubscriptionPlansErrors.NOT_FOUND);
+            ).toBe(SubscriptionPlansErrors.SELLABLE_ITEM_NOT_FOUND);
+        });
+
+        it.each([
+            ["CAT-001", SubscriptionPlansErrors.SELLABLE_ITEM_NOT_FOUND],
+            ["CAT-005", SubscriptionPlansErrors.CREATE_FAILED],
+            ["CAT-006", SubscriptionPlansErrors.INVALID_PRODUCT_TYPE],
+            ["CAT-007", SubscriptionPlansErrors.PLAN_NOT_FOUND],
+            ["CAT-008", SubscriptionPlansErrors.INVALID_PRODUCT_ID],
+            ["CAT-009", SubscriptionPlansErrors.INVALID_NAME],
+            ["CAT-010", SubscriptionPlansErrors.INVALID_DESCRIPTION],
+            ["CAT-011", SubscriptionPlansErrors.INVALID_PRICE],
+            ["CAT-012", SubscriptionPlansErrors.INVALID_BILLING_INTERVAL],
+            ["CAT-013", SubscriptionPlansErrors.INVALID_CURRENCY],
+            ["CAT-014", SubscriptionPlansErrors.LIST_FAILED],
+            ["CAT-015", SubscriptionPlansErrors.TOGGLE_STATUS_FAILED],
+            ["CAT-016", SubscriptionPlansErrors.UPDATE_FAILED],
+            ["CAT-017", SubscriptionPlansErrors.PERSISTENCE_FAILED],
+            ["US-013", SubscriptionPlansErrors.NOT_AUTHORIZED],
+            ["E-999", SubscriptionPlansErrors.UNEXPECTED_SERVER_ERROR],
+        ])("maps %s to %s and has Spanish translation", (code, expected) => {
+            expect(mapper.ToError(code, SubscriptionPlansErrors.GENERAL_ERROR)).toBe(expected);
+            expect(es.translation.errors.subscription_plans[expected]).toBeDefined();
         });
 
         it("returns fallback for unknown error codes", () => {

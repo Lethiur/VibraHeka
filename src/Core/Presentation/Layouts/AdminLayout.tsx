@@ -41,6 +41,7 @@ const adminNavGroups: AdminNavGroup[] = [
         emoji: "👥",
         items: [
             { labelKey: "pages.admin.nav.therapists", to: "/admin/therapists", end: true, emoji: "🧘" },
+            { labelKey: "pages.admin.nav.users", to: "/admin/users", end: true, emoji: "👤" },
         ],
     },
 ];

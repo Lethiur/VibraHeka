@@ -1,15 +1,10 @@
 import Therapist from "@therapist/Domain/Entities/Therapist";
 import { CreateTherapistEntity } from "@therapist/Domain/Entities/CreateTherapistEntity";
 import { TherapistsErrors } from "@therapist/Domain/Errors/TherapistsErrors";
-import { TherapistAPIErrors } from "@therapist/Admin/Data/Errors/TherapistAPIErrors";
+import { parseErrorCode } from "@core/Domain/Errors/ParseErrorCode";
 import { AdminGetAllTherapists200ResponseInner, CreateTherapistRequest } from "@/Generated/api/users";
 
 export default class TherapistMapper {
-    private readonly errorMap: Partial<Record<TherapistAPIErrors, TherapistsErrors>> = {
-        [TherapistAPIErrors.NOT_AUTHORIZED]: TherapistsErrors.NOT_AUTHORIZED,
-        [TherapistAPIErrors.EMAIL_TOO_LONG]: TherapistsErrors.EMAIL_TOO_LONG,
-    };
-
     public ToDomain(dto: AdminGetAllTherapists200ResponseInner): Therapist {
         return new Therapist({
             Id: dto.id,
@@ -34,7 +29,7 @@ export default class TherapistMapper {
         };
     }
 
-    public ToError(code: TherapistAPIErrors, fallback: TherapistsErrors = TherapistsErrors.GENERAL_ERROR): TherapistsErrors {
-        return this.errorMap[code] ?? fallback;
+    public ToError(code: string, fallback: TherapistsErrors = TherapistsErrors.GENERAL_ERROR): TherapistsErrors {
+        return parseErrorCode(TherapistsErrors, code, fallback);
     }
 }
