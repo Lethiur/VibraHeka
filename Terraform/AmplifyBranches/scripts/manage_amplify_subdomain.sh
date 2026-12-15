@@ -99,7 +99,7 @@ while (( attempt <= MAX_ATTEMPTS )); do
       ;;
   esac
 
-  current_settings="$(jq -c '[.domainAssociation.subDomains[]?.subDomainSetting | {prefix, branchName}]' <<<"$DOMAIN_JSON")"
+  current_settings="$(jq -c '[.domainAssociation.subDomains[]?.subDomainSetting | select((.branchName // "") != "") | {prefix: (.prefix // ""), branchName}]' <<<"$DOMAIN_JSON")"
 
   if [[ "$ACTION" == "upsert" ]]; then
     already_exists="$(jq -r \
