@@ -16,6 +16,7 @@ import { BundleApplicationErrors } from "@catalog/Admin/Application/Errors/Bundl
 import { TherapistsErrors } from "@therapist/Domain/Errors/TherapistsErrors";
 import { EmailTemplateErrors } from "@emails/Domain/Errors/EmailTemplateErrors";
 import { SubscriptionErrors } from "@users/Domain/Errors/SubscriptionErrors";
+import { AdminUpdateUserSubscriptionErrors } from "@users/Application/Errors/AdminUpdateUserSubscriptionErrors";
 
 export const es = {
     translation: {
@@ -77,6 +78,7 @@ export const es = {
                 [ProfileApplicationErrors.PASSWORD_CONFIRMATION_MISMATCH]: "Las contraseñas no coinciden."
             },
             recordings: {
+                [RecordingsErrors.NOT_AUTHORIZED]: "No tienes autorización para realizar esta acción.",
                 [RecordingsErrors.UNAUTHORIZED]: "No tienes permisos para subir grabaciones.",
                 [RecordingsErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
                 [RecordingsErrors.UPLOAD_FAILED]: "No se pudo subir la grabación.",
@@ -156,7 +158,32 @@ export const es = {
                 [EmailTemplateErrors.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente."
             },
             subscription: {
-                [SubscriptionErrors.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente."
+                [SubscriptionErrors.SUBSCRIPTION_NOT_FOUND]: "No se encontró ninguna suscripción para este usuario.",
+                [SubscriptionErrors.ERROR_WHILE_SUBSCRIBING]: "No se pudo iniciar el proceso de suscripción.",
+                [SubscriptionErrors.SUBSCRIPTION_IS_ACTIVE]: "La suscripción ya se encuentra activa.",
+                [SubscriptionErrors.SUBSCRIPTION_IS_CANCELLED]: "La suscripción ya se encuentra cancelada.",
+                [SubscriptionErrors.INVALID_ADMIN_SUBSCRIPTION_UPDATE]: "Los datos de actualización de la suscripción no son válidos.",
+                [SubscriptionErrors.NOT_AUTHORIZED]: "No tienes autorización para realizar esta acción.",
+                [SubscriptionErrors.UNAUTHORIZED]: "No tienes permisos para gestionar suscripciones.",
+                [SubscriptionErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
+                [SubscriptionErrors.RATE_LIMITED]: "Demasiadas peticiones. Inténtalo de nuevo en unos segundos.",
+                [SubscriptionErrors.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente.",
+                [SubscriptionErrors.UNKNOWN_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente.",
+            },
+            admin_subscription_update: {
+                [AdminUpdateUserSubscriptionErrors.USER_ID_REQUIRED]: "El identificador de usuario es obligatorio.",
+                [AdminUpdateUserSubscriptionErrors.UPDATE_FIELD_REQUIRED]: "Debes modificar al menos un campo para guardar.",
+                [AdminUpdateUserSubscriptionErrors.INVALID_END_DATE]: "La fecha de fin no es válida.",
+                [AdminUpdateUserSubscriptionErrors.NOT_FOUND]: "No se encontró la suscripción del usuario.",
+                [AdminUpdateUserSubscriptionErrors.NOT_AUTHORIZED]: "No tienes autorización para realizar esta acción.",
+                [AdminUpdateUserSubscriptionErrors.UNAUTHORIZED]: "No tienes permisos para actualizar suscripciones.",
+                [AdminUpdateUserSubscriptionErrors.INVALID_UPDATE]: "Los datos de actualización de la suscripción no son válidos.",
+                [AdminUpdateUserSubscriptionErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
+                [AdminUpdateUserSubscriptionErrors.BACKEND_ERROR]: "No se pudo actualizar la suscripción.",
+            },
+            admin_users: {
+                "US-019": "El límite de usuarios solicitado no es válido.",
+                "US-020": "La sesión de paginación expiró. Vuelve a la primera página para continuar.",
             },
             therapists: {
                 [TherapistsErrors.NOT_AUTHORIZED]: "No tienes autorización para realizar esta acción.",
@@ -166,6 +193,7 @@ export const es = {
                 [TherapistsErrors.UNEXPECTED_SERVER_ERROR]: "Ha ocurrido un error inesperado. Inténtalo nuevamente."
             },
             events: {
+                [EventsErrors.NOT_AUTHORIZED]: "No tienes autorización para realizar esta acción.",
                 [EventsErrors.UNAUTHORIZED]: "No tienes permisos para gestionar eventos.",
                 [EventsErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
                 [EventsErrors.CREATE_FAILED]: "No se pudo crear el evento.",
@@ -202,6 +230,7 @@ export const es = {
                 [EventsApplicationErrors.CURRENCY_REQUIRED]: "Selecciona una moneda válida.",
             },
             subscription_plans: {
+                [SubscriptionPlansErrors.NOT_AUTHORIZED]: "No tienes autorización para realizar esta acción.",
                 [SubscriptionPlansErrors.UNAUTHORIZED]: "No tienes permisos para gestionar planes de suscripción.",
                 [SubscriptionPlansErrors.NETWORK_ERROR]: "No se pudo conectar con el servidor.",
                 [SubscriptionPlansErrors.NOT_FOUND]: "No se ha encontrado el plan de suscripción.",
@@ -370,6 +399,7 @@ export const es = {
                 nav: {
                     dashboard: "Dashboard",
                     therapists: "Terapeutas",
+                    users: "Usuarios",
                     emails: "Emails transaccionales",
                     email_templates: "Plantillas de correo",
                     recordings: "Grabaciones",
@@ -797,6 +827,68 @@ export const es = {
                             manage_prices: "Gestionar precios",
                         }
                     }
+                },
+                users: {
+                    title: "Administrar usuarios",
+                    description: "Consulta los usuarios registrados y gestiona sus suscripciones.",
+                    list_title: "Listado de usuarios",
+                    list_description: "Revisa el estado de suscripción y pedidos de cada usuario.",
+                    loading: "Cargando usuarios...",
+                    loading_more: "Cargando...",
+                    empty: "No hay usuarios disponibles.",
+                    load_more: "Cargar más",
+                    no_subscription: "Sin suscripción",
+                    subscription_loading: "Cargando...",
+                    subscription_load_error: "Error al cargar suscripción: {{error}}",
+                    list_error: "No se pudo cargar la lista de usuarios: {{error}}",
+                    invalid_cursor: "La sesión de paginación expiró. Vuelve a la primera página para continuar.",
+                    restart_from_first_page: "Volver a la primera página",
+                    update_error: "No se pudo guardar la suscripción: {{error}}",
+                    edit_subscription: "Editar suscripción",
+                    messages: {
+                        success_title: "Éxito",
+                        success: "Suscripción actualizada correctamente.",
+                        error_title: "Error",
+                    },
+                    columns: {
+                        id: "ID",
+                        name: "Nombre",
+                        last_name: "Apellido",
+                        email: "Email",
+                        start_date: "Fecha de inicio",
+                        subscription_status: "Estado de suscripción",
+                        end_date: "Fecha de fin",
+                        order_status: "Estado del pedido",
+                        actions: "Acciones",
+                    },
+                    subscription_status: {
+                        created: "Creada",
+                        active: "Activa",
+                        toBeCancelled: "Pendiente de cancelación",
+                        cancelled: "Cancelada",
+                        inactive: "Inactiva",
+                        trailing: "En periodo de prueba",
+                    },
+                    order_status: {
+                        draft: "Borrador",
+                        pendingPayment: "Pago pendiente",
+                        Paid: "Pagado",
+                        PartiallyRefunded: "Reembolsado parcialmente",
+                        Refunded: "Reembolsado",
+                        Failed: "Fallido",
+                        Cancelled: "Cancelado",
+                    },
+                    edit_modal: {
+                        title: "Editar suscripción de {{name}}",
+                        end_date: "Fecha de fin",
+                        end_date_hint: "Déjala igual para conservarla; vacía no elimina la fecha actual.",
+                        subscription_status: "Estado de suscripción",
+                        order_status: "Estado del pedido",
+                        stripe_notice: "Los cambios se guardan en DynamoDB y no se sincronizan con Stripe. Los eventos de Stripe pueden sobrescribirlos.",
+                        cancel: "Cancelar",
+                        save: "Guardar cambios",
+                        saving: "Guardando...",
+                    },
                 },
                 therapists: {
                     title: "Administrar terapeutas",

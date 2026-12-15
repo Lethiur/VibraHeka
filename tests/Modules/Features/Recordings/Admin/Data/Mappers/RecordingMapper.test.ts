@@ -94,6 +94,7 @@ describe("RecordingMapper", () => {
             ["REC-012", RecordingsErrors.URL_GENERATION_FAILED],
             ["CAT-001", RecordingsErrors.CATALOG_NOT_FOUND],
             ["CAT-016", RecordingsErrors.UPDATE_FAILED],
+            ["US-013", RecordingsErrors.NOT_AUTHORIZED],
             ["E-999", RecordingsErrors.UNEXPECTED_SERVER_ERROR],
         ])("maps %s to its domain error", (code, expectedError) => {
             expect(mapper.ToError(code, RecordingsErrors.GENERAL_ERROR)).toBe(expectedError);

@@ -78,6 +78,7 @@ describe("SubscriptionPlanMapper", () => {
             ["CAT-015", SubscriptionPlansErrors.TOGGLE_STATUS_FAILED],
             ["CAT-016", SubscriptionPlansErrors.UPDATE_FAILED],
             ["CAT-017", SubscriptionPlansErrors.PERSISTENCE_FAILED],
+            ["US-013", SubscriptionPlansErrors.NOT_AUTHORIZED],
             ["E-999", SubscriptionPlansErrors.UNEXPECTED_SERVER_ERROR],
         ])("maps %s to %s and has Spanish translation", (code, expected) => {
             expect(mapper.ToError(code, SubscriptionPlansErrors.GENERAL_ERROR)).toBe(expected);

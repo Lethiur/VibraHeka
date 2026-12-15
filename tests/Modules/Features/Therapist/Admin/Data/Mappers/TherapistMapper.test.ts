@@ -11,7 +11,7 @@ describe("TherapistMapper", () => {
     });
 
     it.each([
-        ["NOT_AUTHORIZED", TherapistsErrors.NOT_AUTHORIZED],
+        ["US-013", TherapistsErrors.NOT_AUTHORIZED],
         ["UNAUTHORIZED", TherapistsErrors.UNAUTHORIZED],
         ["US-018", TherapistsErrors.EMAIL_TOO_LONG],
         ["E-999", TherapistsErrors.UNEXPECTED_SERVER_ERROR],

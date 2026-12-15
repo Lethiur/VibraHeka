@@ -63,6 +63,7 @@ describe("EventMapper", () => {
             ["EV-017", EventsErrors.DELETE_FAILED],
             ["CAT-001", EventsErrors.CATALOG_NOT_FOUND],
             ["CAT-016", EventsErrors.CATALOG_UPDATE_FAILED],
+            ["US-013", EventsErrors.NOT_AUTHORIZED],
             ["E-999", EventsErrors.UNEXPECTED_SERVER_ERROR],
         ])("maps individual code %s and provides a Spanish message", (code, expectedError) => {
             expect(mapper.ToError(code, EventsErrors.GENERAL_ERROR)).toBe(expectedError);

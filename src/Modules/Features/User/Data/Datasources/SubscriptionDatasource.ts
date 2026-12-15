@@ -1,6 +1,8 @@
 import BackendDatasource from "@core/Data/Datasources/BackendDatasource";
 import { Result} from "neverthrow";
 import {
+    AdminUpdateUserSubscriptionRequest,
+    AdminUserSubscriptionResponse,
     Configuration, SubscriptionDetailsResponse,
     SubscriptionPortalResponse, SubscriptionResponse,
     SubscriptionsApi
@@ -32,6 +34,12 @@ export default class SubscriptionDatasource extends BackendDatasource {
      */
     public async GetSubscriptionDetails(): Promise<Result<SubscriptionDetailsResponse, string>> {
         return this.PerformAndUnwrap(() => this.Api.getSubscriptionStatus());
+    }
+
+    public async GetAdminUserSubscription(
+        userId: string
+    ): Promise<Result<AdminUserSubscriptionResponse, string>> {
+        return this.PerformAndUnwrap(() => this.Api.adminGetUserSubscription(userId));
     }
 
     /**
@@ -68,6 +76,26 @@ export default class SubscriptionDatasource extends BackendDatasource {
      */
     public async ReactivateSubscription(): Promise<Result<void, string>> {
         return this.PerformAndUnwrap(() => this.Api.reactivateSubscription());
+    }
+
+    /**
+     * AdminUpdateUserSubscription
+     * @description Update the supplied fields on an existing user subscription.
+     */
+    public async AdminUpdateUserSubscription(
+        userId: string,
+        request: Omit<AdminUpdateUserSubscriptionRequest, "endDate" | "subscriptionStatus" | "orderStatus"> & {
+            endDate?: string | null;
+            subscriptionStatus?: AdminUpdateUserSubscriptionRequest["subscriptionStatus"] | null;
+            orderStatus?: AdminUpdateUserSubscriptionRequest["orderStatus"] | null;
+        }
+    ): Promise<Result<void, string>> {
+        return this.PerformAndUnwrap(() =>
+            this.Api.adminUpdateUserSubscription(
+                userId,
+                request as AdminUpdateUserSubscriptionRequest
+            )
+        );
     }
 
 }

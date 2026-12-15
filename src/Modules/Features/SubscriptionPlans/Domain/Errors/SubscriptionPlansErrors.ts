@@ -1,4 +1,5 @@
 export enum SubscriptionPlansErrors {
+    NOT_AUTHORIZED = "US-013",
     UNAUTHORIZED = "UNAUTHORIZED",
     NETWORK_ERROR = "NETWORK_ERROR",
     NOT_FOUND = "NOT_FOUND",

@@ -32,6 +32,7 @@ const ProductInfoPage = lazy(() => import('@catalog/Admin/Presentation/Pages/Pro
 const BundlesPage = lazy(() => import('@catalog/Admin/Presentation/Pages/BundlesPage'))
 const EventsPage = lazy(() => import('@events/Admin/Presentation/Pages/EventsPage'))
 const SubscriptionPlansPage = lazy(() => import('@subscriptionPlans/Admin/Presentation/Pages/SubscriptionPlansPage'))
+const AdminUsersPage = lazy(() => import('@users/Presentation/pages/AdminUsers/AdminUsersPage'))
 const Profile = lazy(() => import('@users/Presentation/pages/Profile/Profile'))
 // const TherapistPage = lazy(() => import('@therapist/User/Presentation/Pages/TherapistPage/TherapistPage'))
 const LandingPage = lazy(() => import('@landing/Presentation/Pages/Landing'))
@@ -124,6 +125,7 @@ function App() {
                                         <Route path="/admin/bundles" element={<BundlesPage />} />
                                         <Route path="/admin/events" element={<EventsPage />} />
                                         <Route path="/admin/subscription-plans" element={<SubscriptionPlansPage />} />
+                                        <Route path="/admin/users" element={<AdminUsersPage />} />
                                     </Route>
                                 </>
                             )
