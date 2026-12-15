@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Col, Container, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { parseErrorCode } from "@core/Domain/Errors/ParseErrorCode";
@@ -15,9 +15,30 @@ import AdminUsersTable from "@users/Presentation/Components/AdminUsersTable/Admi
 import AdminSubscriptionEditor from "@users/Presentation/Components/AdminSubscriptionEditor/AdminSubscriptionEditor";
 import "./AdminUsersPage.scss";
 
+const SEARCH_DEBOUNCE_MS = 300;
+
 export default function AdminUsersPage() {
     const { t } = useTranslation();
     const { ShowNotification } = UseToast();
+    const [searchInput, setSearchInput] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+
+    useEffect(() => {
+        const trimmedSearch = searchInput.trim();
+        if (trimmedSearch === "") {
+            setDebouncedSearch("");
+            return;
+        }
+
+        const timeoutId = window.setTimeout(() => {
+            setDebouncedSearch(trimmedSearch);
+        }, SEARCH_DEBOUNCE_MS);
+
+        return () => {
+            window.clearTimeout(timeoutId);
+        };
+    }, [searchInput]);
+
     const {
         users,
         loading,
@@ -27,7 +48,7 @@ export default function AdminUsersPage() {
         invalidCursor,
         loadMore,
         restartFromFirstPage,
-    } = UseGetAdminUsers();
+    } = UseGetAdminUsers(debouncedSearch);
     const updateSubscription = UseAdminUpdateUserSubscription();
     const [editingUser, setEditingUser] = useState<AdminUserRowViewModel | null>(null);
     const subscriptionQuery = UseGetAdminUserSubscription(editingUser?.id ?? null);
@@ -112,6 +133,13 @@ export default function AdminUsersPage() {
                             : null}
                         invalidCursor={invalidCursor}
                         hasMore={hasMore}
+                        searchValue={searchInput}
+                        hasActiveSearch={debouncedSearch.length > 0}
+                        onSearchChange={setSearchInput}
+                        onClearSearch={() => {
+                            setSearchInput("");
+                            setDebouncedSearch("");
+                        }}
                         onLoadMore={() => { void loadMore(); }}
                         onRestartFromFirstPage={() => { void restartFromFirstPage(); }}
                         onEditSubscription={(user) => {

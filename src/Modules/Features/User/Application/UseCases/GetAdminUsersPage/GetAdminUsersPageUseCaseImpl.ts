@@ -6,7 +6,11 @@ import IGetAdminUsersPageUseCase from "@users/Application/UseCases/GetAdminUsers
 export default class GetAdminUsersPageUseCaseImpl implements IGetAdminUsersPageUseCase {
     constructor(private readonly repository: IAdminUsersRepository) {}
 
-    public Execute(limit: number, continuationToken?: string): Promise<Result<AdminUsersPage, string>> {
-        return this.repository.GetUsersPage(limit, continuationToken);
+    public Execute(
+        limit: number,
+        continuationToken?: string,
+        search?: string,
+    ): Promise<Result<AdminUsersPage, string>> {
+        return this.repository.GetUsersPage(limit, continuationToken, search);
     }
 }

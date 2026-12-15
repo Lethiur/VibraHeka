@@ -123,13 +123,19 @@ describe("AdminUsersPage", () => {
         expect(await screen.findByText("pages.admin.users.edit_modal.summary_title")).toBeInTheDocument();
 
         await user.selectOptions(
+            screen.getByLabelText("pages.admin.users.edit_modal.subscription_status"),
+            "cancelled",
+        );
+        await user.selectOptions(
             screen.getByLabelText("pages.admin.users.edit_modal.order_status"),
             "Refunded",
         );
+        const listCallsBeforeSave = (listUseCase.Execute as jest.Mock).mock.calls.length;
         await user.click(screen.getByRole("button", { name: "pages.admin.users.edit_modal.save" }));
 
         await waitFor(() => expect(updateUseCase.Execute).toHaveBeenCalledWith({
             UserID: "u-1",
+            SubscriptionStatus: "cancelled",
             OrderStatus: "Refunded",
         }));
         await waitFor(() => expect(notify).toHaveBeenCalledWith(
@@ -138,6 +144,9 @@ describe("AdminUsersPage", () => {
             NotificationVariant.Success,
         ));
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(screen.getByText("pages.admin.users.subscription_status.cancelled")).toBeInTheDocument();
+        expect(listUseCase.Execute).toHaveBeenCalledTimes(listCallsBeforeSave);
+        expect(subscriptionUseCase.Execute).toHaveBeenCalledTimes(1);
     });
 
     it("renders subscription load error inside the modal when fetching details on demand fails", async () => {
@@ -295,4 +304,73 @@ describe("AdminUsersPage", () => {
             })).not.toBeInTheDocument();
         },
     );
+
+    it("debounces omnisearch queries, returns immediately to paginated list on clear, and shows empty search message", async () => {
+        const user = userEvent.setup();
+        const paginatedUser: AdminUser = {
+            Id: "u-1",
+            Email: "luis@example.com",
+            FirstName: "Luis",
+            LastName: "Pérez",
+            SubscriptionStatus: null,
+        };
+        const searchedUser: AdminUser = {
+            Id: "u-2",
+            Email: "ana.garcia@example.com",
+            FirstName: "Ana",
+            LastName: "García",
+            SubscriptionStatus: "active",
+        };
+        const listUseCase: IGetAdminUsersPageUseCase = {
+            Execute: jest.fn(async (_limit, _cursor, search) => {
+                if (search === "ana garcia") {
+                    return ok({ Items: [searchedUser], ContinuationToken: null });
+                }
+                if (search === "no-match") {
+                    return ok({ Items: [], ContinuationToken: null });
+                }
+                return ok({ Items: [paginatedUser], ContinuationToken: null });
+            }),
+        };
+        const subscriptionUseCase: IGetAdminUserSubscriptionUseCase = {
+            Execute: jest.fn().mockResolvedValue(ok(null)),
+        };
+        const updateUseCase: IAdminUpdateUserSubscriptionUseCase = {
+            Execute: jest.fn().mockResolvedValue(ok(undefined)),
+        };
+        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+        render(
+            <QueryClientProvider client={queryClient}>
+                <ToastContext.Provider value={{ ShowNotification: jest.fn() }}>
+                    <AdminUsersContext.Provider value={listUseCase}>
+                        <AdminUserSubscriptionContext.Provider value={subscriptionUseCase}>
+                            <AdminUpdateUserSubscriptionContext.Provider value={updateUseCase}>
+                                <MemoryRouter><AdminUsersPage /></MemoryRouter>
+                            </AdminUpdateUserSubscriptionContext.Provider>
+                        </AdminUserSubscriptionContext.Provider>
+                    </AdminUsersContext.Provider>
+                </ToastContext.Provider>
+            </QueryClientProvider>,
+        );
+
+        expect(await screen.findByText("luis@example.com")).toBeInTheDocument();
+        expect(listUseCase.Execute).toHaveBeenCalledWith(20, undefined);
+
+        const searchInput = screen.getByRole("searchbox", { name: "pages.admin.users.search_label" });
+        await user.type(searchInput, "ana garcia");
+
+        await waitFor(() => expect(listUseCase.Execute).toHaveBeenCalledWith(20, undefined, "ana garcia"));
+        expect(await screen.findByText("ana.garcia@example.com")).toBeInTheDocument();
+        expect(screen.queryByText("luis@example.com")).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "pages.admin.users.clear_search" }));
+        expect(searchInput).toHaveValue("");
+        expect(screen.getByText("luis@example.com")).toBeInTheDocument();
+        expect(screen.queryByText("ana.garcia@example.com")).not.toBeInTheDocument();
+
+        await user.type(searchInput, "no-match");
+        await waitFor(() => expect(listUseCase.Execute).toHaveBeenCalledWith(20, undefined, "no-match"));
+        expect(await screen.findByText("pages.admin.users.empty_search")).toBeInTheDocument();
+    });
 });

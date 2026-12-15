@@ -10,8 +10,12 @@ export default class AdminUsersRepositoryImpl implements IAdminUsersRepository {
         private readonly mapper: AdminUsersMapper = new AdminUsersMapper(),
     ) {}
 
-    public async GetUsersPage(limit: number, continuationToken?: string): Promise<Result<AdminUsersPage, string>> {
-        const result = await this.datasource.GetUsersPage(limit, continuationToken);
+    public async GetUsersPage(
+        limit: number,
+        continuationToken?: string,
+        search?: string,
+    ): Promise<Result<AdminUsersPage, string>> {
+        const result = await this.datasource.GetUsersPage(limit, continuationToken, search);
         return result.map((page) => this.mapper.ToDomain(page));
     }
 }

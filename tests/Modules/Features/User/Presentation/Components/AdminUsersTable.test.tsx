@@ -161,4 +161,52 @@ describe("AdminUsersTable", () => {
     expect(screen.getByText("pages.admin.users.subscription_status.toBeCancelled")).toHaveClass("status-badge--active");
     expect(screen.getByText("pages.admin.users.subscription_status.trailing")).toHaveClass("status-badge--active");
   });
+
+  it("renders search input, notifies changes, clears search, and displays empty_search state", async () => {
+    const user = userEvent.setup();
+    const onSearchChange = jest.fn();
+    const onClearSearch = jest.fn();
+
+    const { rerender } = renderTable({
+      searchValue: "",
+      onSearchChange,
+      onClearSearch,
+    });
+
+    const searchInput = screen.getByRole("searchbox", { name: "pages.admin.users.search_label" });
+    expect(searchInput).toHaveAttribute("placeholder", "pages.admin.users.search_placeholder");
+    expect(screen.queryByRole("button", { name: "pages.admin.users.clear_search" })).not.toBeInTheDocument();
+
+    await user.type(searchInput, "ana");
+    expect(onSearchChange).toHaveBeenCalledTimes(3);
+    expect(onSearchChange).toHaveBeenNthCalledWith(1, "a");
+    expect(onSearchChange).toHaveBeenNthCalledWith(2, "n");
+    expect(onSearchChange).toHaveBeenNthCalledWith(3, "a");
+
+    rerender(
+      <MemoryRouter>
+        <AdminUsersTable
+          users={[]}
+          loading={false}
+          loadingMore={false}
+          error={null}
+          invalidCursor={false}
+          hasMore={false}
+          searchValue="zzz"
+          hasActiveSearch={true}
+          onSearchChange={onSearchChange}
+          onClearSearch={onClearSearch}
+          onLoadMore={jest.fn()}
+          onRestartFromFirstPage={jest.fn()}
+          onEditSubscription={jest.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("pages.admin.users.empty_search")).toBeInTheDocument();
+    expect(screen.queryByText("pages.admin.users.empty")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "pages.admin.users.clear_search" }));
+    expect(onClearSearch).toHaveBeenCalledTimes(1);
+  });
 });

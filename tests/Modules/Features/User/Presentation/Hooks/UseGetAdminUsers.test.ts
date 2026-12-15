@@ -148,7 +148,7 @@ describe("UseGetAdminUsers", () => {
         await waitFor(() => expect(result.current.loading).toBe(false));
 
         const cachedQuery = queryClient.getQueryCache().find({
-            queryKey: [...ADMIN_USERS_QUERY_KEY, { limit: ADMIN_USERS_PAGE_SIZE }],
+            queryKey: [...ADMIN_USERS_QUERY_KEY, { limit: ADMIN_USERS_PAGE_SIZE, search: "" }],
         });
         expect(cachedQuery?.options).toMatchObject({
             staleTime: ADMIN_USERS_STALE_TIME_MS,
@@ -222,5 +222,57 @@ describe("UseGetAdminUsers", () => {
         await waitFor(() => expect(result.current.invalidCursor).toBe(false));
         expect(listUseCase.Execute).toHaveBeenNthCalledWith(3, 20, undefined);
         await waitFor(() => expect(result.current.users[0]?.email).toBe("restarted@example.com"));
+    });
+
+    it("omits search argument for empty/blank queries and passes trimmed search query when non-blank", async () => {
+        const queryClient = new QueryClient();
+        const listUseCase: IGetAdminUsersPageUseCase = {
+            Execute: jest
+                .fn()
+                .mockResolvedValueOnce(ok({
+                    Items: [
+                        {
+                            Id: "u-1",
+                            Email: "all@example.com",
+                            FirstName: "All",
+                            LastName: "Users",
+                            SubscriptionStatus: null,
+                        },
+                    ],
+                    ContinuationToken: null,
+                }))
+                .mockResolvedValueOnce(ok({
+                    Items: [
+                        {
+                            Id: "u-2",
+                            Email: "ana@example.com",
+                            FirstName: "Ana",
+                            LastName: "García",
+                            SubscriptionStatus: "active",
+                        },
+                    ],
+                    ContinuationToken: null,
+                })),
+        };
+        const subscriptionUseCase: IGetAdminUserSubscriptionUseCase = {
+            Execute: jest.fn(),
+        };
+
+        const { result, rerender } = renderHook(
+            ({ search }: { search?: string }) => UseGetAdminUsers(search),
+            {
+                initialProps: { search: "   " },
+                wrapper: createWrapper(queryClient, listUseCase, subscriptionUseCase),
+            },
+        );
+
+        await waitFor(() => expect(result.current.loading).toBe(false));
+        expect(listUseCase.Execute).toHaveBeenNthCalledWith(1, 20, undefined);
+        expect(result.current.users[0]?.email).toBe("all@example.com");
+
+        rerender({ search: "  ana  " });
+
+        await waitFor(() => expect(result.current.users[0]?.email).toBe("ana@example.com"));
+        expect(listUseCase.Execute).toHaveBeenNthCalledWith(2, 20, undefined, "ana");
     });
 });

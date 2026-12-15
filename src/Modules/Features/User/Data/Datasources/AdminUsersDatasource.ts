@@ -18,7 +18,9 @@ export default class AdminUsersDatasource extends BackendDatasource {
     public async GetUsersPage(
         limit: number,
         continuationToken?: string,
+        search?: string,
     ): Promise<Result<AdminUserPageResponse, string>> {
-        return this.PerformAndUnwrap(() => this.Api.adminGetAllUsers(limit, continuationToken));
+        const normalizedSearch = search?.trim() || undefined;
+        return this.PerformAndUnwrap(() => this.Api.adminGetAllUsers(limit, continuationToken, normalizedSearch));
     }
 }

@@ -1,5 +1,6 @@
 import { Table } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
+import { Search, X } from "lucide-react";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
 import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
@@ -15,6 +16,10 @@ export interface AdminUsersTableProps {
   error: string | null;
   invalidCursor: boolean;
   hasMore: boolean;
+  searchValue?: string;
+  hasActiveSearch?: boolean;
+  onSearchChange?: (value: string) => void;
+  onClearSearch?: () => void;
   onLoadMore: () => void;
   onRestartFromFirstPage: () => void;
   onEditSubscription: (user: AdminUserRowViewModel) => void;
@@ -27,16 +32,54 @@ export default function AdminUsersTable({
   error,
   invalidCursor,
   hasMore,
+  searchValue = "",
+  hasActiveSearch,
+  onSearchChange,
+  onClearSearch,
   onLoadMore,
   onRestartFromFirstPage,
   onEditSubscription,
 }: AdminUsersTableProps) {
   const { t } = useTranslation();
+  const isSearchActive = hasActiveSearch ?? Boolean(searchValue.trim());
+
+  const handleClearSearch = () => {
+    if (onClearSearch) {
+      onClearSearch();
+      return;
+    }
+    onSearchChange?.("");
+  };
 
   return (
     <section className="vh-surface-card admin-users-table">
-      <h2 className="h4">{t("pages.admin.users.list_title")}</h2>
-      <p className="admin-users-table__panel-copy">{t("pages.admin.users.list_description")}</p>
+      <div className="admin-users-table__header">
+        <div className="admin-users-table__heading">
+          <h2 className="h4">{t("pages.admin.users.list_title")}</h2>
+          <p className="admin-users-table__panel-copy">{t("pages.admin.users.list_description")}</p>
+        </div>
+        <div className="admin-users-table__search">
+          <Search size={16} className="admin-users-table__search-icon" aria-hidden="true" />
+          <input
+            type="search"
+            className="admin-users-table__search-input"
+            value={searchValue}
+            onChange={(event) => onSearchChange?.(event.target.value)}
+            placeholder={t("pages.admin.users.search_placeholder")}
+            aria-label={t("pages.admin.users.search_label")}
+          />
+          {searchValue.length > 0 && (
+            <button
+              type="button"
+              className="admin-users-table__search-clear"
+              onClick={handleClearSearch}
+              aria-label={t("pages.admin.users.clear_search")}
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
 
       {error && (
         <>
@@ -71,7 +114,11 @@ export default function AdminUsersTable({
             <tbody>
               {users.length === 0 && !error ? (
                 <tr>
-                  <td colSpan={6}>{t("pages.admin.users.empty")}</td>
+                  <td colSpan={6}>
+                    {isSearchActive
+                      ? t("pages.admin.users.empty_search")
+                      : t("pages.admin.users.empty")}
+                  </td>
                 </tr>
               ) : users.length > 0 ? (
                 users.map((user) => {

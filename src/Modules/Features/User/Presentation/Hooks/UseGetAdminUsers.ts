@@ -16,15 +16,22 @@ export function getNextAdminUsersCursor(
     return page.ContinuationToken ?? undefined;
 }
 
-export default function UseGetAdminUsers() {
+export default function UseGetAdminUsers(search?: string) {
     const getUsersPage = useContext(AdminUsersContext);
     const queryClient = useQueryClient();
+    const normalizedSearch = search?.trim() || undefined;
+    const queryKey = [
+        ...ADMIN_USERS_QUERY_KEY,
+        { limit: ADMIN_USERS_PAGE_SIZE, search: normalizedSearch ?? "" },
+    ] as const;
 
     const usersQuery = useInfiniteQuery({
-        queryKey: [...ADMIN_USERS_QUERY_KEY, { limit: ADMIN_USERS_PAGE_SIZE }],
+        queryKey,
         initialPageParam: undefined as string | undefined,
         queryFn: async ({ pageParam }) => {
-            const result = await getUsersPage.Execute(ADMIN_USERS_PAGE_SIZE, pageParam);
+            const result = normalizedSearch
+                ? await getUsersPage.Execute(ADMIN_USERS_PAGE_SIZE, pageParam, normalizedSearch)
+                : await getUsersPage.Execute(ADMIN_USERS_PAGE_SIZE, pageParam);
             return result.match(
                 (page) => page,
                 (error) => { throw error; },
@@ -48,7 +55,7 @@ export default function UseGetAdminUsers() {
 
     const restartFromFirstPage = async (): Promise<void> => {
         await queryClient.resetQueries({
-            queryKey: [...ADMIN_USERS_QUERY_KEY, { limit: ADMIN_USERS_PAGE_SIZE }],
+            queryKey,
             exact: true,
         });
     };
