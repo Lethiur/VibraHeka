@@ -7,6 +7,8 @@ provider "aws" {
 }
 
 terraform {
+  required_version = ">= 1.4.0"
+
   backend "s3" {
     bucket  = "vibraheka-tf"
     key     = "amplify-app-branches"
@@ -14,6 +16,8 @@ terraform {
     encrypt = true
   }
 }
+
+data "aws_region" "current" {}
 
 data "terraform_remote_state" "amplify_app_state" {
   backend   = "s3"

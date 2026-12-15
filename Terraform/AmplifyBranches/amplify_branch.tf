@@ -1,7 +1,8 @@
 locals {
-  is_production  = terraform.workspace == "main"
-  workspace_slug = trim(replace(lower(terraform.workspace), "_", "-"), "-")
-  backend_domain = "${local.workspace_slug}-backend.${var.base_domain}"
+  is_production   = terraform.workspace == "main"
+  workspace_slug  = trim(replace(lower(terraform.workspace), "_", "-"), "-")
+  frontend_domain = local.is_production ? var.base_domain : "${local.workspace_slug}.${var.base_domain}"
+  backend_domain  = "${local.workspace_slug}-backend.${var.base_domain}"
 
   common_tags = {
     Project         = var.project_name
@@ -34,5 +35,52 @@ resource "aws_amplify_branch" "this" {
   }
 
   tags = merge(local.module_tags, var.tags)
+}
+
+resource "terraform_data" "workspace_subdomain" {
+  count = var.manage_custom_subdomain && !local.is_production ? 1 : 0
+
+  input = {
+    app_id      = aws_amplify_branch.this.app_id
+    branch_name = aws_amplify_branch.this.branch_name
+    domain_name = var.base_domain
+    prefix      = local.workspace_slug
+    region      = data.aws_region.current.region
+  }
+
+  triggers_replace = [
+    aws_amplify_branch.this.app_id,
+    aws_amplify_branch.this.branch_name,
+    var.base_domain,
+    local.workspace_slug,
+    data.aws_region.current.region,
+  ]
+
+  provisioner "local-exec" {
+    interpreter = ["bash", "-c"]
+    command     = "bash \"${path.module}/scripts/manage_amplify_subdomain.sh\" upsert"
+
+    environment = {
+      AWS_REGION          = self.input.region
+      AMPLIFY_APP_ID      = self.input.app_id
+      AMPLIFY_DOMAIN_NAME = self.input.domain_name
+      AMPLIFY_BRANCH_NAME = self.input.branch_name
+      SUBDOMAIN_PREFIX    = self.input.prefix
+    }
+  }
+
+  provisioner "local-exec" {
+    when        = destroy
+    interpreter = ["bash", "-c"]
+    command     = "bash \"${path.module}/scripts/manage_amplify_subdomain.sh\" delete"
+
+    environment = {
+      AWS_REGION          = self.input.region
+      AMPLIFY_APP_ID      = self.input.app_id
+      AMPLIFY_DOMAIN_NAME = self.input.domain_name
+      AMPLIFY_BRANCH_NAME = self.input.branch_name
+      SUBDOMAIN_PREFIX    = self.input.prefix
+    }
+  }
 }
 
