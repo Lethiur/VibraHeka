@@ -8,14 +8,17 @@ import FaqSection from "@core/Presentation/Components/organisms/FaqSection/FaqSe
 import { Col, Container, Row } from "react-bootstrap";
 import { CheckCircle2, Compass, Feather, HeartHandshake, ShieldCheck, Sparkles, Waves, Wind } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import "./Landing.scss";
 
 import fotoPag1 from "../../../../../Assets/Images/foto pag 1.jpg";
 import mindBodyHarmony from "../../../../../Assets/Images/mind-body-harmony.jpg";
 import communityCircle from "../../../../../Assets/Images/community-circle.jpg";
 import fotoPag7 from "../../../../../Assets/Images/foto pag 7.jpg";
+import carmenHeroSanctuary from "@/Assets/Images/carmen-hero-sanctuary.jpg";
 
 export default function LandingPage() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const offerTarget = "/subscripcion/como-funciona";
 
@@ -261,6 +264,36 @@ export default function LandingPage() {
                                         trackId="landing-empezar-hoy"
                                         variant="secondary"
                                         onClick={() => navigate(offerTarget)}
+                                    />
+                                </div>
+                            </div>
+                        </SideImageBlock>
+                    </Reveal>
+
+                    <BotanicalDivider />
+
+                    <Reveal>
+                        <SideImageBlock
+                            image={carmenHeroSanctuary}
+                            imageAlt={t("pages.landing.carmen_section.image_alt")}
+                            imageLeft={true}
+                            contentVerticalAlign="center"
+                        >
+                            <div className="landing-copy">
+                                <span className="landing-kicker">{t("pages.landing.carmen_section.kicker")}</span>
+                                <h2>{t("pages.landing.carmen_section.title")}</h2>
+                                <p className="section-subtitle">
+                                    {t("pages.landing.carmen_section.subtitle")}
+                                </p>
+                                <p>
+                                    {t("pages.landing.carmen_section.description")}
+                                </p>
+                                <div className="landing-copy__cta">
+                                    <PrimaryButton
+                                        label={t("pages.landing.carmen_section.cta")}
+                                        trackId="landing-carmen-martin"
+                                        variant="secondary"
+                                        onClick={() => navigate("/carmen-martin")}
                                     />
                                 </div>
                             </div>

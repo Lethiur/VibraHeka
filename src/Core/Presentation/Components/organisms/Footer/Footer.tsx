@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { Col, Container, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
 import Logo from "@core/Presentation/Components/atoms/Logo/Logo";
 import "./Footer.scss";
 
 export default function Footer() {
+    const { t } = useTranslation();
     const year = new Date().getFullYear();
 
     return (
@@ -26,6 +28,7 @@ export default function Footer() {
                         <h6 className="vh-footer__heading">Plataforma</h6>
                         <ul className="vh-footer__links">
                             <li><Link to="/">Inicio</Link></li>
+                            <li><Link to="/carmen-martin">{t("components.footer.carmen_martin")}</Link></li>
                             <li><Link to="/subscripcion/como-funciona">Membresía (14 días gratis)</Link></li>
                             <li><Link to="/actividades">Actividades</Link></li>
                             <li><Link to="/grabaciones">Grabaciones</Link></li>

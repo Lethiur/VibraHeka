@@ -296,6 +296,12 @@ export const es = {
                     cta_whats_included: "Ver qué incluye",
                     footer_note: "Además, como miembro tendrás acceso a todas las grabaciones bajo demanda desde tu área personal."
                 }
+            },
+            navbar: {
+                carmen_martin: "Carmen Martín"
+            },
+            footer: {
+                carmen_martin: "Carmen Martín"
             }
         },
 
@@ -1010,6 +1016,113 @@ export const es = {
                     submitting_button: "Guardando...",
                     success_message: "Tu contraseña ha sido actualizada. Ya puedes iniciar sesión.",
                     back_to_login: "Ir a iniciar sesión"
+                }
+            },
+            landing: {
+                carmen_section: {
+                    image_alt: "Carmen Martín, fundadora e impulsora de VibraHeka",
+                    kicker: "Fundadora e impulsora de VibraHeka",
+                    title: "Carmen Martín, el alma detrás de VibraHeka",
+                    subtitle: "Creadora de VibraHeka y de la Fisioterapia Energética",
+                    description: "VibraHeka nace de mi propia experiencia y de más de 7 años acompañando a cientos de personas. Todo lo que vives en la plataforma se sostiene en mis métodos y terapias corporales y energéticas para ayudarte a soltar tensiones, calmar la mente y recuperar tu equilibrio natural.",
+                    cta: "Conoce a Carmen Martín"
+                }
+            },
+            about_carmen: {
+                hero: {
+                    eyebrow: "Fundadora e impulsora de VibraHeka",
+                    name: "Carmen Martín",
+                    role: "Fundadora de VibraHeka · Terapeuta corporal y energética",
+                    summary: "Creé VibraHeka para acercarte un camino real de calma, enfoque y bienestar a través de mis métodos y terapias corporales y energéticas: liberar bloqueos, aliviar el dolor físico y ayudarte a recuperar tu vitalidad desde la escucha profunda del cuerpo.",
+                    image_alt: "Carmen Martín en el santuario luminoso de VibraHeka",
+                    image_badge: "Fundadora de VibraHeka",
+                    primary_cta: "Empezar 14 días gratis",
+                    secondary_cta: "Explorar sus terapias ↓"
+                },
+                highlights: {
+                    founder: "Fundadora e impulsora de VibraHeka",
+                    creator: "Creadora de la Fisioterapia Energética",
+                    experience: "Más de 7 años de experiencia"
+                },
+                story: {
+                    eyebrow: "La historia detrás de VibraHeka",
+                    title: "Escuchar el cuerpo para volver a fluir",
+                    subtitle: "De un giro vital de 180 grados a crear la Fisioterapia Energética y dar vida a VibraHeka",
+                    image_alt: "Retrato editorial de Carmen Martín, terapeuta corporal y energética",
+                    paragraphs: {
+                        p1: "Hace unos años tuve un cambio en mi vida de 180 grados. Me sentía frustrada, incomprendida, perdida y bloqueada, pero algo dentro de mí sabía que tenía que encontrarme a mí misma.",
+                        p2: "Durante ese camino de transformación me formé en Nutrición, Reiki, Sanación Energética y Biodinámica, y creé una terapia única que une lo físico y lo energético: la Fisioterapia Energética.",
+                        p3: "Con más de 7 años de experiencia acompañando a cientos de personas, impulsé VibraHeka como el refugio donde aplico mis métodos y terapias para que puedas soltar tensión, escuchar lo que tu cuerpo comunica y recuperar tu equilibrio natural en el día a día."
+                    },
+                    approach: {
+                        p1: "Acompaño a las personas a liberar bloqueos energéticos, aliviar el dolor físico y recuperar su vitalidad desde una mirada corporal y energética.",
+                        p2: "Mi trabajo parte de una escucha profunda del cuerpo, los fluidos y la energía que los habita, permitiendo que las emociones encuentren espacio para transformarse.",
+                        p3: "En cada sesión te acompaño desde la presencia para que lo estancado vuelva a fluir y puedas sentirte más ligera, más conectada y más tú."
+                    },
+                    quote: "Cuando la energía fluye, el cuerpo recuerda su propio equilibrio."
+                },
+                video: {
+                    aria_label: "Presentación en vídeo de Carmen Martín",
+                    eyebrow: "En primera persona",
+                    title: "Conoce su voz y su mirada",
+                    subtitle: "Así es como Carmen impulsa cada proceso en VibraHeka a través de su método"
+                },
+                therapies: {
+                    eyebrow: "El método que da vida a VibraHeka",
+                    title: "Mis métodos y terapias",
+                    subtitle: "La base sobre la que construyo cada sesión, directo y programa de acompañamiento en VibraHeka:",
+                    banner_kicker: "El método de Carmen",
+                    banner_title: "Así logramos los objetivos de bienestar de VibraHeka",
+                    banner_text: "Cada propuesta dentro de VibraHeka nace de mis propias terapias: presencia terapéutica, trabajo corporal consciente y armonización energética para liberar tensiones acumuladas y sostener tu equilibrio en el día a día.",
+                    banner_image_alt: "Sesión terapéutica corporal y energética guiada por Carmen Martín",
+                    benefits_label: "Beneficios principales",
+                    duration_label: "Duración aproximada: {{duration}}",
+                    fisioterapia_energetica: {
+                        title: "Fisioterapia Energética",
+                        paragraphs: {
+                            p1: "Terapia que combina sanación energética y biodinámica para trabajar con los ritmos y la energía natural del cuerpo, liberando bloqueos y tensiones.",
+                            p2: "Se enfoca en relajar tensiones físicas como espalda, cervicales, piernas, hombros, manos o brazos, y en restablecer la armonía entre cuerpo y mente."
+                        },
+                        benefits: {
+                            b1: "Liberación de tensiones físicas y musculares.",
+                            b2: "Recuperación del flujo energético y mayor vitalidad.",
+                            b3: "Armonía física, emocional y espiritual de forma progresiva."
+                        },
+                        duration: "60 minutos"
+                    },
+                    pendulo_hebreo: {
+                        title: "Péndulo Hebreo",
+                        paragraphs: {
+                            p1: "Técnica que utiliza un péndulo y un idioma sagrado de símbolos para armonizar la energía del cuerpo y de los chakras.",
+                            p2: "Ayuda a desbloquear información energética antes de que se manifieste como enfermedad y está especialmente indicada en momentos de cansancio, estrés, insomnio, ansiedad o desequilibrio energético."
+                        },
+                        benefits: {
+                            b1: "Limpieza profunda del aura y equilibrio de chakras.",
+                            b2: "Alivio del agotamiento físico y mental.",
+                            b3: "Mayor bienestar, armonía emocional y conexión con tu esencia."
+                        },
+                        duration: "60 minutos"
+                    },
+                    reiki_qi_gong: {
+                        title: "Reiki Qi Gong",
+                        paragraphs: {
+                            p1: "Terapia que combina Reiki Usui con meridianos y puntos de acupuntura para desbloquear la energía del cuerpo y equilibrar los chakras.",
+                            p2: "Está dirigida a quienes buscan relajación, equilibrio emocional, energía renovada y bienestar integral, especialmente en momentos de estrés, cansancio o desarmonía."
+                        },
+                        benefits: {
+                            b1: "Reducción del estrés y sensación profunda de paz.",
+                            b2: "Mayor vitalidad, claridad mental y energía renovada.",
+                            b3: "Armonización de emociones, chakras y órganos."
+                        },
+                        duration: "60 minutos"
+                    }
+                },
+                cta: {
+                    eyebrow: "Empieza tu proceso con Carmen",
+                    title: "Vive el método de Carmen dentro de VibraHeka",
+                    subtitle: "Accede a mis sesiones en directo, grabaciones y acompañamiento en VibraHeka con 14 días gratuitos.",
+                    primary_cta: "Empezar 14 días gratis",
+                    secondary_cta: "Ver agenda de actividades en directo"
                 }
             }
         }

@@ -45,6 +45,7 @@ const ActivitiesPage = lazy(() => import('@/Modules/Features/Activities/Presenta
 const SubscriptionLanding = lazy(() => import('@/Modules/Features/SubscriptionLanding/Presentation/Pages/SubscriptionLanding'))
 const SubscriptionLandingHowItWorks = lazy(() => import('@/Modules/Features/SubscriptionLanding/Presentation/Pages/SubscriptionLandingHowItWorks'))
 const UserRecordingsPage = lazy(() => import('@recordings/User/Presentation/Pages/RecordingsPage'))
+const CarmenMartinPage = lazy(() => import('@/Modules/Features/AboutCarmen/Presentation/Pages/CarmenMartinPage/CarmenMartinPage'))
 
 function App() {
 
@@ -133,6 +134,7 @@ function App() {
                         {/*<Route path="/terapeutas" element={<TerapeutasHome />} />*/}
                         {/*<Route path="/terapeutas/:id" element={<TherapistPage />} />*/}
                         <Route path="/clases-gratuitas" element={<FreeClassesPage />} />
+                        <Route path="/carmen-martin" element={<CarmenMartinPage />} />
                         <Route path="/politica-de-privacidad" element={<PrivacyPolicy />} />
                         <Route path="/aviso-legal" element={<LegalNotice />} />
                         <Route path="/terminos-y-condiciones" element={<TermsOfService />} />
