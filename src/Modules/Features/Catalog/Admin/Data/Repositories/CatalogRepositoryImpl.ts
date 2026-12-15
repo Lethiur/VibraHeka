@@ -39,7 +39,7 @@ export default class CatalogRepositoryImpl implements ICatalogRepository {
   public async GetBundles(): Promise<Result<BundleEntity[], CatalogErrors>> {
     const result = await this.Datasource.GetBundles();
     return result
-      .map((bundles) => bundles.map((bundle) => this.Mapper.ToBundleDomain(bundle)))
+      .map((response) => response.bundles.map((bundle) => this.Mapper.ToBundleDomain(bundle)))
       .mapErr((code) => this.Mapper.ToError(code, CatalogErrors.FETCH_BUNDLES_FAILED));
   }
 
@@ -58,5 +58,10 @@ export default class CatalogRepositoryImpl implements ICatalogRepository {
     const request = this.Mapper.ToUpdateBundleRequest(data);
     const result = await this.Datasource.UpdateBundle(data.BundleID, request);
     return result.mapErr((code) => this.Mapper.ToError(code, CatalogErrors.UPDATE_BUNDLE_FAILED));
+  }
+
+  public async DeleteBundle(bundleId: string): Promise<Result<void, CatalogErrors>> {
+    const result = await this.Datasource.DeleteBundle(bundleId);
+    return result.mapErr((code) => this.Mapper.ToError(code, CatalogErrors.DELETE_BUNDLE_FAILED));
   }
 }

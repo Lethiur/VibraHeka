@@ -3,5 +3,6 @@ import { BundleComponentEntity } from "@catalog/Domain/Entities/BundleComponentE
 export interface UpdateBundleEntity {
   BundleID: string;
   Name: string;
+  Description: string;
   Components: BundleComponentEntity[];
 }

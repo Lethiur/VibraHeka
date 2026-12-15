@@ -42,10 +42,8 @@ describe("EditBundleForm", () => {
   const bundle: BundleEntity = {
     BundleID: "bundle-123",
     Name: "Pack Original",
+    Description: "Descripcion original",
     IsActive: true,
-    Type: "bundle",
-    SellableItemID: "sellable-1",
-    Prices: [{ PriceID: "price-1", Amount: 30, Currency: "EUR" }],
     Components: [
       { ReferenceID: "rec-1", ProductType: "digitalRecording", Quantity: 2 },
     ],
@@ -73,12 +71,15 @@ describe("EditBundleForm", () => {
     return { ...utils, onSubmit, onCancel };
   };
 
-  it("preloads bundle name and components and submits updated UpdateBundleEntity", async () => {
+  it("preloads bundle name, description, and components and submits updated UpdateBundleEntity", async () => {
     const user = userEvent.setup();
     const { onSubmit } = renderForm();
 
     const nameInput = screen.getByLabelText(/pages\.admin\.bundles\.form\.name/);
     expect(nameInput).toHaveValue("Pack Original");
+
+    const descriptionInput = screen.getByLabelText(/pages\.admin\.bundles\.form\.description/);
+    expect(descriptionInput).toHaveValue("Descripcion original");
 
     const quantityInput = screen.getByRole("spinbutton", {
       name: "pages.admin.bundles.form.quantity · Meditacion Lunar",
@@ -87,6 +88,8 @@ describe("EditBundleForm", () => {
 
     await user.clear(nameInput);
     await user.type(nameInput, "  Pack Renovado  ");
+    await user.clear(descriptionInput);
+    await user.type(descriptionInput, "  Descripcion renovada  ");
 
     const catalogRegion = screen.getByRole("region", {
       name: "pages.admin.bundles.form.search_placeholder",
@@ -110,6 +113,7 @@ describe("EditBundleForm", () => {
     expect(onSubmit).toHaveBeenCalledWith({
       BundleID: "bundle-123",
       Name: "Pack Renovado",
+      Description: "Descripcion renovada",
       Components: [
         { ReferenceID: "rec-1", ProductType: "digitalRecording", Quantity: 3 },
         { ReferenceID: "evt-1", ProductType: "event", Quantity: 1 },
@@ -123,6 +127,7 @@ describe("EditBundleForm", () => {
       error: CatalogErrors.UPDATE_BUNDLE_FAILED,
       validationErrors: {
         Name: BundleApplicationErrors.NAME_REQUIRED,
+        Description: BundleApplicationErrors.DESCRIPTION_REQUIRED,
         Components: BundleApplicationErrors.COMPONENTS_REQUIRED,
       },
     });
@@ -131,6 +136,9 @@ describe("EditBundleForm", () => {
     expect(alerts[0]).toHaveTextContent(`errors.catalog.${CatalogErrors.UPDATE_BUNDLE_FAILED}`);
     expect(
       screen.getByText(`errors.catalog.bundle_validation.${BundleApplicationErrors.NAME_REQUIRED}`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`errors.catalog.bundle_validation.${BundleApplicationErrors.DESCRIPTION_REQUIRED}`),
     ).toBeInTheDocument();
     expect(
       screen.getByText(`errors.catalog.bundle_validation.${BundleApplicationErrors.COMPONENTS_REQUIRED}`),
@@ -156,6 +164,7 @@ describe("EditBundleForm", () => {
     );
 
     expect(screen.getByLabelText(/pages\.admin\.bundles\.form\.name/)).toBeDisabled();
+    expect(screen.getByLabelText(/pages\.admin\.bundles\.form\.description/)).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "pages.admin.bundles.edit_modal.submitting_button" }),
     ).toBeDisabled();

@@ -17,7 +17,13 @@ variable "project_name" {
 }
 
 variable "base_domain" {
-  description = "Root Route53 domain used for backend API subdomains"
+  description = "Root Route53 domain used for frontend and backend API subdomains"
   type        = string
   default     = "vibraheka.com"
+}
+
+variable "manage_custom_subdomain" {
+  description = "Whether non-production workspaces register <workspace>.<base_domain> on the Amplify custom domain association"
+  type        = bool
+  default     = true
 }

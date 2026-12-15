@@ -3,4 +3,5 @@ export enum SellableItemType {
   Event = 1,
   SubscriptionPlan = 2,
   Therapy = 3,
+  Bundle = 4,
 }

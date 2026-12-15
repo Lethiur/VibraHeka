@@ -10,9 +10,9 @@ import {
 } from "@/Generated/api/prices";
 import { BASE_PATH } from "@/Generated/api/prices/base.ts";
 import {
+  AdminGetBundlesResponse,
   BundleApi,
   BundleCreateRequest,
-  BundleGet200ResponseInner,
   Configuration as BundlesConfiguration,
   UpdateBundleRequest,
 } from "@/Generated/api/bundles";
@@ -48,7 +48,7 @@ export default class CatalogDatasource extends BackendDatasource {
     return this.PerformAndUnwrap(() => this.Api.activatePrice(data));
   }
 
-  public async GetBundles(): Promise<Result<BundleGet200ResponseInner[], string>> {
+  public async GetBundles(): Promise<Result<AdminGetBundlesResponse, string>> {
     return this.PerformAndUnwrap(() => this.BundleApiClient.bundleAdminGetAll());
   }
 
@@ -66,6 +66,12 @@ export default class CatalogDatasource extends BackendDatasource {
   public async UpdateBundle(bundleId: string, data: UpdateBundleRequest): Promise<Result<void, string>> {
     return this.PerformAndUnwrap(() =>
       this.BundleApiClient.bundleUpdate(bundleId, data),
+    );
+  }
+
+  public async DeleteBundle(bundleId: string): Promise<Result<void, string>> {
+    return this.PerformAndUnwrap(() =>
+      this.BundleApiClient.bundleDelete(bundleId),
     );
   }
 }

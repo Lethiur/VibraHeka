@@ -11,10 +11,12 @@ import GetBundlesUseCaseImpl from "@catalog/Admin/Application/UseCases/GetBundle
 import CreateBundleUseCaseImpl from "@catalog/Admin/Application/UseCases/CreateBundle/CreateBundleUseCaseImpl";
 import UpdateBundleUseCaseImpl from "@catalog/Admin/Application/UseCases/UpdateBundle/UpdateBundleUseCaseImpl";
 import ToggleBundleVisibilityUseCaseImpl from "@catalog/Admin/Application/UseCases/ToggleBundleVisibility/ToggleBundleVisibilityUseCaseImpl";
+import DeleteBundleUseCaseImpl from "@catalog/Admin/Application/UseCases/DeleteBundle/DeleteBundleUseCaseImpl";
 import { IGetBundlesUseCase } from "@catalog/Admin/Application/UseCases/GetBundles/IGetBundlesUseCase";
 import { ICreateBundleUseCase } from "@catalog/Admin/Application/UseCases/CreateBundle/ICreateBundleUseCase";
 import { IUpdateBundleUseCase } from "@catalog/Admin/Application/UseCases/UpdateBundle/IUpdateBundleUseCase";
 import { IToggleBundleVisibilityUseCase } from "@catalog/Admin/Application/UseCases/ToggleBundleVisibility/IToggleBundleVisibilityUseCase";
+import { IDeleteBundleUseCase } from "@catalog/Admin/Application/UseCases/DeleteBundle/IDeleteBundleUseCase";
 import CreateBundleValidator from "@catalog/Admin/Application/Validators/CreateBundleValidator";
 import UpdateBundleValidator from "@catalog/Admin/Application/Validators/UpdateBundleValidator";
 
@@ -28,3 +30,4 @@ export const getBundlesUseCase: IGetBundlesUseCase = new GetBundlesUseCaseImpl(r
 export const createBundleUseCase: ICreateBundleUseCase = new CreateBundleUseCaseImpl(repository, new CreateBundleValidator());
 export const updateBundleUseCase: IUpdateBundleUseCase = new UpdateBundleUseCaseImpl(repository, new UpdateBundleValidator());
 export const toggleBundleVisibilityUseCase: IToggleBundleVisibilityUseCase = new ToggleBundleVisibilityUseCaseImpl(repository);
+export const deleteBundleUseCase: IDeleteBundleUseCase = new DeleteBundleUseCaseImpl(repository);

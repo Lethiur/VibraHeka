@@ -53,6 +53,7 @@ export default function CreateBundleForm({
     const formData = new FormData(event.currentTarget);
     await onSubmit({
       Name: ((formData.get("name") as string) ?? "").trim(),
+      Description: ((formData.get("description") as string) ?? "").trim(),
       Price: Number(formData.get("price")),
       Currency: (formData.get("currency") as string) || "EUR",
       Components: components,
@@ -103,6 +104,17 @@ export default function CreateBundleForm({
               />
             </div>
           </div>
+
+          <PrimaryTextInput
+            name="description"
+            as="textarea"
+            rows={3}
+            label={t("pages.admin.bundles.form.description")}
+            placeholder={t("pages.admin.bundles.form.description_placeholder")}
+            error={getFieldError(validationErrors.Description)}
+            disabled={loading}
+            required
+          />
         </AdminResourceForm.Section>
 
         <AdminResourceForm.Section title={t("pages.admin.bundles.form.components")}>

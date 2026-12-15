@@ -5,7 +5,6 @@ import ErrorBox from "@core/Presentation/Components/atoms/ErrorBox/ErrorBox";
 import PrimaryButton from "@core/Presentation/Components/atoms/PrimaryButton/PrimaryButton";
 import StatusBadge from "@core/Presentation/Components/atoms/StatusBadge/StatusBadge";
 import AppLoader from "@core/Presentation/Components/molecules/AppLoader/AppLoader";
-import { FormatPrice } from "@core/Utils/Utils";
 import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
 import { CatalogErrors } from "@catalog/Domain/Errors/CatalogErrors";
 import { buildBundleComponentKey } from "@catalog/Admin/Presentation/Components/BundleComponentsPicker/BundleComponentsPicker";
@@ -18,8 +17,10 @@ export interface BundleListProps {
   error: CatalogErrors | null;
   sourcesLoading: boolean;
   toggleLoading: boolean;
+  deleteLoading: boolean;
   onEdit: (bundle: BundleEntity) => void;
   onRequestToggle: (bundle: BundleEntity, activate: boolean) => void;
+  onRequestDelete: (bundle: BundleEntity) => void;
 }
 
 export default function BundleList({
@@ -29,8 +30,10 @@ export default function BundleList({
   error,
   sourcesLoading,
   toggleLoading,
+  deleteLoading,
   onEdit,
   onRequestToggle,
+  onRequestDelete,
 }: BundleListProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -53,7 +56,7 @@ export default function BundleList({
           <thead>
             <tr>
               <th>{t("pages.admin.bundles.columns.name")}</th>
-              <th>{t("pages.admin.bundles.columns.price")}</th>
+              <th>{t("pages.admin.bundles.columns.description")}</th>
               <th>{t("pages.admin.bundles.columns.components")}</th>
               <th>{t("pages.admin.bundles.columns.status")}</th>
               <th>{t("pages.admin.bundles.columns.actions")}</th>
@@ -63,19 +66,7 @@ export default function BundleList({
             {bundles.map((bundle) => (
               <tr key={bundle.BundleID}>
                 <td>{bundle.Name}</td>
-                <td>
-                  {bundle.Prices.length ? (
-                    <div className="bundle-list__prices">
-                      {bundle.Prices.map((price) => (
-                        <span key={price.PriceID} className="bundle-list__price-badge">
-                          {FormatPrice(price.Amount, price.Currency)}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    "—"
-                  )}
-                </td>
+                <td>{bundle.Description || "—"}</td>
                 <td>
                   <div className="bundle-list__components">
                     {bundle.Components.map((component, index) => (
@@ -119,6 +110,16 @@ export default function BundleList({
                       variant="primary-outline"
                       label={t("pages.admin.bundles.actions.manage_prices")}
                       onClick={() => navigate(`/admin/catalog/${bundle.BundleID}`)}
+                    />
+                    <PrimaryButton
+                      variant="dark-outline"
+                      disabled={deleteLoading}
+                      label={
+                        deleteLoading
+                          ? t("pages.admin.bundles.actions.deleting")
+                          : t("pages.admin.bundles.actions.delete")
+                      }
+                      onClick={() => onRequestDelete(bundle)}
                     />
                   </div>
                 </td>

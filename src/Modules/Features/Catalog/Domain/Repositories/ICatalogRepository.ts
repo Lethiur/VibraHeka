@@ -15,4 +15,5 @@ export interface ICatalogRepository {
   CreateBundle(data: CreateBundleEntity): Promise<Result<void, CatalogErrors>>;
   ToggleBundleVisibility(bundleId: string, visible: boolean): Promise<Result<void, CatalogErrors>>;
   UpdateBundle(data: UpdateBundleEntity): Promise<Result<void, CatalogErrors>>;
+  DeleteBundle(bundleId: string): Promise<Result<void, CatalogErrors>>;
 }

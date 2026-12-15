@@ -14,6 +14,7 @@ import UseGetBundles from "@catalog/Admin/Presentation/Hooks/UseGetBundles";
 import UseCreateBundle from "@catalog/Admin/Presentation/Hooks/UseCreateBundle";
 import UseUpdateBundle from "@catalog/Admin/Presentation/Hooks/UseUpdateBundle";
 import UseToggleBundleVisibility from "@catalog/Admin/Presentation/Hooks/UseToggleBundleVisibility";
+import UseDeleteBundle from "@catalog/Admin/Presentation/Hooks/UseDeleteBundle";
 import UseBundleCatalogOptions from "@catalog/Admin/Presentation/Hooks/UseBundleCatalogOptions";
 import CreateBundleForm from "@catalog/Admin/Presentation/Components/CreateBundleForm/CreateBundleForm";
 import EditBundleForm from "@catalog/Admin/Presentation/Components/EditBundleForm/EditBundleForm";
@@ -26,6 +27,7 @@ export default function BundlesPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingBundle, setEditingBundle] = useState<BundleEntity | null>(null);
   const [toggleConfirmation, setToggleConfirmation] = useState<{ bundle: BundleEntity; activate: boolean } | null>(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState<BundleEntity | null>(null);
 
   const { bundles, loading, error: listError } = UseGetBundles();
   const {
@@ -46,6 +48,10 @@ export default function BundlesPage() {
     ToggleBundleVisibility,
     loading: toggleLoading,
   } = UseToggleBundleVisibility();
+  const {
+    DeleteBundle,
+    loading: deleteLoading,
+  } = UseDeleteBundle();
   const {
     options,
     componentNames,
@@ -79,8 +85,8 @@ export default function BundlesPage() {
   };
 
   const handleCreate = async (data: Parameters<typeof CreateBundle>[0]): Promise<void> => {
-    const success = await CreateBundle(data);
-    if (!success) return;
+    const result = await CreateBundle(data);
+    if (!result.ok) return;
     reset();
     setShowCreateModal(false);
     ShowNotification(
@@ -91,8 +97,8 @@ export default function BundlesPage() {
   };
 
   const handleUpdate = async (data: UpdateBundleEntity): Promise<void> => {
-    const success = await UpdateBundle(data);
-    if (!success) return;
+    const result = await UpdateBundle(data);
+    if (!result.ok) return;
     resetUpdate();
     setEditingBundle(null);
     ShowNotification(
@@ -113,7 +119,7 @@ export default function BundlesPage() {
     const { bundle, activate } = toggleConfirmation;
     setToggleConfirmation(null);
 
-    const result = await ToggleBundleVisibility(bundle.BundleID, activate);
+    const result = await ToggleBundleVisibility({ bundleId: bundle.BundleID, visible: activate });
     if (result.ok) {
       ShowNotification(
         t("pages.admin.bundles.messages.visibility_updated"),
@@ -129,8 +135,46 @@ export default function BundlesPage() {
     }
   };
 
+  const handleCloseDeleteConfirmation = () => {
+    if (!deleteLoading) {
+      setDeleteConfirmation(null);
+    }
+  };
+
+  const handleConfirmDelete = async (): Promise<void> => {
+    if (!deleteConfirmation) return;
+    const bundle = deleteConfirmation;
+    setDeleteConfirmation(null);
+
+    const result = await DeleteBundle(bundle.BundleID);
+    if (result.ok) {
+      ShowNotification(
+        t("pages.admin.bundles.messages.deleted"),
+        t("pages.admin.bundles.messages.deleted"),
+        NotificationVariant.Success,
+      );
+    } else {
+      ShowNotification(
+        t("pages.admin.bundles.messages.error_title"),
+        getBundleError(result.error ?? CatalogErrors.DELETE_BUNDLE_FAILED),
+        NotificationVariant.Error,
+      );
+    }
+  };
+
   return (
     <>
+      <ConfirmationModal
+        show={deleteConfirmation !== null}
+        title={t("pages.admin.bundles.delete_modal.title")}
+        description={t("pages.admin.bundles.delete_modal.confirm")}
+        confirmLabel={t("pages.admin.bundles.delete_modal.confirm_button")}
+        cancelLabel={t("pages.admin.bundles.delete_modal.cancel_button")}
+        loading={deleteLoading}
+        onCancel={handleCloseDeleteConfirmation}
+        onConfirm={handleConfirmDelete}
+      />
+
       <ConfirmationModal
         show={toggleConfirmation !== null}
         title={toggleConfirmation?.activate
@@ -226,10 +270,12 @@ export default function BundlesPage() {
               error={listError}
               sourcesLoading={sourcesLoading}
               toggleLoading={toggleLoading}
+              deleteLoading={deleteLoading}
               onEdit={handleOpenEdit}
               onRequestToggle={(bundle, activate) =>
                 setToggleConfirmation({ bundle, activate })
               }
+              onRequestDelete={setDeleteConfirmation}
             />
           </Col>
         </Row>

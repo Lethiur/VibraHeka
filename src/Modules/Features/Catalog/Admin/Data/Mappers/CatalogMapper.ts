@@ -10,10 +10,10 @@ import { BundleEntity } from "@catalog/Domain/Entities/BundleEntity";
 import { CreateBundleEntity } from "@catalog/Domain/Entities/CreateBundleEntity";
 import { UpdateBundleEntity } from "@catalog/Domain/Entities/UpdateBundleEntity";
 import {
+  AdminGetBundlesResponseBundlesInner,
   BundleCreateRequest,
   BundleCreateRequestComponentsInner,
   BundleCreateRequestComponentsInnerProductTypeEnum,
-  BundleGet200ResponseInner,
   BundleGet200ResponseInnerComponentsInnerProductTypeEnum,
   UpdateBundleRequest,
 } from "@/Generated/api/bundles";
@@ -45,7 +45,7 @@ export default class CatalogMapper {
       case GetPriceDetailsResponseProductProductTypeEnum.SubscriptionPlan:
         return SellableItemType.SubscriptionPlan;
       case GetPriceDetailsResponseProductProductTypeEnum.Bundle:
-        return SellableItemType.Event;
+        return SellableItemType.Bundle;
       case GetPriceDetailsResponseProductProductTypeEnum.Product:
       default:
         return SellableItemType.Recording;
@@ -179,29 +179,26 @@ export default class CatalogMapper {
     }));
   }
 
-  public ToBundleDomain(dto: BundleGet200ResponseInner): BundleEntity {
+  public ToBundleDomain(dto: AdminGetBundlesResponseBundlesInner): BundleEntity {
     return {
       BundleID: dto.id,
       Name: dto.name,
+      Description: dto.description ?? "",
       IsActive: dto.isActive ?? false,
-      Type: dto.type,
-      SellableItemID: dto.sellableItemId,
-      Prices: dto.prices.map((price) => ({
-        PriceID: price.id,
-        Amount: price.amount,
-        Currency: price.currency,
-      })),
       Components: dto.components.map((component) => ({
         ReferenceID: component.referenceId,
         ProductType: this.mapBundleComponentProductType(component.productType),
         Quantity: component.quantity,
       })),
+      CreatedAt: dto.createdAt,
+      LastUpdatedAt: dto.lastUpdatedAt,
     };
   }
 
   public ToCreateBundleRequest(entity: CreateBundleEntity): BundleCreateRequest {
     return {
       name: entity.Name,
+      description: entity.Description,
       price: entity.Price,
       currency: entity.Currency,
       components: this.mapBundleComponentsToApi(entity.Components),
@@ -211,6 +208,7 @@ export default class CatalogMapper {
   public ToUpdateBundleRequest(entity: UpdateBundleEntity): UpdateBundleRequest {
     return {
       name: entity.Name,
+      description: entity.Description,
       components: this.mapBundleComponentsToApi(entity.Components),
     };
   }

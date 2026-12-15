@@ -16,13 +16,8 @@ export default function UseCreateBundle() {
     },
   );
 
-  const CreateBundle = async (data: CreateBundleEntity): Promise<boolean> => {
-    const result = await mutation.executeResult(data);
-    return result.ok;
-  };
-
   return {
-    CreateBundle,
+    CreateBundle: mutation.executeResult,
     loading: mutation.loading,
     error: mutation.error,
     validationErrors: mutation.validationErrors ?? {},
