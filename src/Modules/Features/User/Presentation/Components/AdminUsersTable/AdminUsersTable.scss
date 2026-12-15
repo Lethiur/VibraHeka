@@ -28,52 +28,8 @@
         white-space: nowrap;
     }
 
-    &__sub-loading {
-        color: vars.$color-dark-muted;
-        font-size: fonts.$font-size-xs;
-    }
-
-    &__sub-error {
-        color: vars.$color-error;
-        font-size: fonts.$font-size-xs;
-        font-weight: fonts.$font-weight-medium;
-    }
-
     &__empty-cell {
         color: vars.$color-dark-muted;
-    }
-
-    &__order-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.2rem 0.6rem;
-        border-radius: vars.$radius-full;
-        border: 1px solid vars.$color-gray-200;
-        background: vars.$color-surface-tinted;
-        color: vars.$color-dark;
-        font-size: fonts.$font-size-xs;
-        font-weight: fonts.$font-weight-semibold;
-        letter-spacing: 0.02em;
-        white-space: nowrap;
-
-        &--paid {
-            background: vars.$color-success-surface;
-            color: vars.$color-success;
-            border-color: rgba(vars.$color-success, 0.28);
-        }
-
-        &--pending {
-            background: rgba(vars.$color-warning, 0.16);
-            color: vars.$color-dark;
-            border-color: rgba(vars.$color-warning, 0.35);
-        }
-
-        &--danger {
-            background: vars.$color-error-surface;
-            color: vars.$color-error;
-            border-color: rgba(vars.$color-error, 0.28);
-        }
     }
 
     &__actions {

@@ -2,10 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import AdminUsersTable from "@users/Presentation/Components/AdminUsersTable/AdminUsersTable";
-import {
-  ADMIN_ORDER_STATUSES,
-  ADMIN_SUBSCRIPTION_STATUSES,
-} from "@users/Domain/Entities/AdminUserSubscription";
+import { ADMIN_SUBSCRIPTION_STATUSES } from "@users/Domain/Entities/AdminUserSubscription";
 import { AdminUserRowViewModel } from "@users/Presentation/ViewModels/AdminUserRowViewModel";
 
 jest.mock("react-i18next", () => ({
@@ -24,23 +21,14 @@ describe("AdminUsersTable", () => {
     name: "Ana",
     lastName: "Pérez",
     email: "ana@example.com",
-    subscription: {
-      startDate: "2026-01-01T00:00:00.000Z",
-      endDate: "2026-12-31T00:00:00.000Z",
-      subscriptionStatus: ADMIN_SUBSCRIPTION_STATUSES.Active,
-      orderStatus: ADMIN_ORDER_STATUSES.Paid,
-    },
-    subscriptionLoading: false,
-    subscriptionError: null,
+    subscriptionStatus: ADMIN_SUBSCRIPTION_STATUSES.Active,
   };
   const unsubscribedUser: AdminUserRowViewModel = {
     id: "user-2",
     name: "Luis",
     lastName: "García",
     email: "luis@example.com",
-    subscription: null,
-    subscriptionLoading: false,
-    subscriptionError: null,
+    subscriptionStatus: null,
   };
 
   const renderTable = (props: Partial<React.ComponentProps<typeof AdminUsersTable>> = {}) =>
@@ -61,18 +49,28 @@ describe("AdminUsersTable", () => {
       </MemoryRouter>,
     );
 
-  it("shows all users, subscription details when present, and no subscription otherwise", () => {
+  it("renders the 6 columns, subscription status badge or no subscription, and action button only for subscribed users", () => {
     renderTable();
+
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers).toHaveLength(6);
+    expect(headers.map((header) => header.textContent)).toEqual([
+      "pages.admin.users.columns.id",
+      "pages.admin.users.columns.name",
+      "pages.admin.users.columns.last_name",
+      "pages.admin.users.columns.email",
+      "pages.admin.users.columns.subscription_status",
+      "pages.admin.users.columns.actions",
+    ]);
 
     expect(screen.getByText("ana@example.com")).toBeInTheDocument();
     expect(screen.getByText("luis@example.com")).toBeInTheDocument();
     expect(screen.getByText("pages.admin.users.no_subscription")).toBeInTheDocument();
     expect(screen.getByText("pages.admin.users.subscription_status.active")).toBeInTheDocument();
-    expect(screen.getByText("pages.admin.users.order_status.Paid")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "pages.admin.users.edit_subscription" })).toHaveLength(1);
   });
 
-  it("renders loading, error, and empty states", () => {
+  it("renders loading, error, and empty states with colSpan 6", () => {
     const { rerender } = renderTable({ loading: true });
     expect(screen.getByText("pages.admin.users.loading")).toBeInTheDocument();
 
@@ -108,7 +106,8 @@ describe("AdminUsersTable", () => {
         />
       </MemoryRouter>,
     );
-    expect(screen.getByText("pages.admin.users.empty")).toBeInTheDocument();
+    const emptyCell = screen.getByText("pages.admin.users.empty").closest("td");
+    expect(emptyCell).toHaveAttribute("colspan", "6");
   });
 
   it("allows loading the next page even when the current page is empty", async () => {
@@ -141,30 +140,25 @@ describe("AdminUsersTable", () => {
     expect(onEditSubscription).toHaveBeenCalledTimes(1);
   });
 
-  it("treats toBeCancelled subscriptions as active and translates subscription errors", () => {
+  it("treats toBeCancelled and trailing subscriptions as active badges", () => {
     const toBeCancelledUser: AdminUserRowViewModel = {
       ...subscribedUser,
       id: "user-3",
       name: "Marta",
       email: "marta@example.com",
-      subscription: {
-        ...subscribedUser.subscription!,
-        subscriptionStatus: ADMIN_SUBSCRIPTION_STATUSES.ToBeCancelled,
-      },
+      subscriptionStatus: ADMIN_SUBSCRIPTION_STATUSES.ToBeCancelled,
     };
-    const errorUser: AdminUserRowViewModel = {
-      ...unsubscribedUser,
+    const trailingUser: AdminUserRowViewModel = {
+      ...subscribedUser,
       id: "user-4",
-      email: "err@example.com",
-      subscriptionError: "US-013",
+      name: "Leo",
+      email: "leo@example.com",
+      subscriptionStatus: ADMIN_SUBSCRIPTION_STATUSES.Trailing,
     };
 
-    renderTable({ users: [toBeCancelledUser, errorUser] });
+    renderTable({ users: [toBeCancelledUser, trailingUser] });
 
-    const badge = screen.getByText("pages.admin.users.subscription_status.toBeCancelled");
-    expect(badge).toHaveClass("status-badge--active");
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "pages.admin.users.subscription_load_error: errors.subscription.US-013",
-    );
+    expect(screen.getByText("pages.admin.users.subscription_status.toBeCancelled")).toHaveClass("status-badge--active");
+    expect(screen.getByText("pages.admin.users.subscription_status.trailing")).toHaveClass("status-badge--active");
   });
 });

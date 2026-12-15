@@ -5,8 +5,10 @@ import AdminSubscriptionEditor from "@users/Presentation/Components/AdminSubscri
 import {
   ADMIN_ORDER_STATUSES as OrderStatus,
   ADMIN_SUBSCRIPTION_STATUSES as SubscriptionStatus,
+  AdminUserSubscription,
 } from "@users/Domain/Entities/AdminUserSubscription";
 import { AdminUserRowViewModel } from "@users/Presentation/ViewModels/AdminUserRowViewModel";
+import { FormatDate } from "@core/Utils/Utils";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -21,14 +23,14 @@ describe("AdminSubscriptionEditor", () => {
     name: "Ana",
     lastName: "Pérez",
     email: "ana@example.com",
-    subscription: {
-      startDate: "2026-01-01T00:00:00.000Z",
-      endDate: "2026-12-31T12:30:00.000Z",
-      subscriptionStatus: SubscriptionStatus.Active,
-      orderStatus: OrderStatus.Paid,
-    },
-    subscriptionLoading: false,
-    subscriptionError: null,
+    subscriptionStatus: SubscriptionStatus.Active,
+  };
+
+  const subscription: AdminUserSubscription = {
+    StartDate: "2026-01-01T00:00:00.000Z",
+    EndDate: "2026-12-31T12:30:00.000Z",
+    SubscriptionStatus: SubscriptionStatus.Active,
+    OrderStatus: OrderStatus.Paid,
   };
 
   const renderEditor = (overrides: Partial<React.ComponentProps<typeof AdminSubscriptionEditor>> = {}) =>
@@ -36,6 +38,9 @@ describe("AdminSubscriptionEditor", () => {
       <MemoryRouter>
         <AdminSubscriptionEditor
           user={user}
+          subscription={subscription}
+          loadingSubscription={false}
+          loadError={null}
           loading={false}
           onSubmit={jest.fn().mockResolvedValue(undefined)}
           onCancel={jest.fn()}
@@ -44,10 +49,33 @@ describe("AdminSubscriptionEditor", () => {
       </MemoryRouter>,
     );
 
-  it("submits only changed status fields", async () => {
+  it("renders loading state while subscription details are loading", () => {
+    renderEditor({ subscription: null, loadingSubscription: true });
+
+    expect(screen.getByText("pages.admin.users.edit_modal.loading_details")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "pages.admin.users.edit_modal.save" })).not.toBeInTheDocument();
+  });
+
+  it("renders load error state when loading subscription details fails", () => {
+    renderEditor({
+      subscription: null,
+      loadingSubscription: false,
+      loadError: "Error de carga",
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Error de carga");
+    expect(screen.queryByRole("button", { name: "pages.admin.users.edit_modal.save" })).not.toBeInTheDocument();
+  });
+
+  it("renders read-only summary details and submits only changed status fields", async () => {
     const userEventApi = userEvent.setup();
     const onSubmit = jest.fn().mockResolvedValue(undefined);
     renderEditor({ onSubmit });
+
+    expect(screen.getByText("pages.admin.users.edit_modal.summary_title")).toBeInTheDocument();
+    expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(screen.getByText(FormatDate(subscription.StartDate))).toBeInTheDocument();
+    expect(screen.getByText(FormatDate(subscription.EndDate))).toBeInTheDocument();
 
     await userEventApi.selectOptions(
       screen.getByLabelText("pages.admin.users.edit_modal.order_status"),
@@ -89,6 +117,9 @@ describe("AdminSubscriptionEditor", () => {
       <MemoryRouter>
         <AdminSubscriptionEditor
           user={user}
+          subscription={subscription}
+          loadingSubscription={false}
+          loadError={null}
           loading
           onSubmit={jest.fn()}
           onCancel={jest.fn()}
@@ -103,12 +134,9 @@ describe("AdminSubscriptionEditor", () => {
 
   it("treats sentinel 0001-01-01 dates as empty in datetime-local input", () => {
     renderEditor({
-      user: {
-        ...user,
-        subscription: {
-          ...user.subscription!,
-          endDate: "0001-01-01T00:00:00+00:00",
-        },
+      subscription: {
+        ...subscription,
+        EndDate: "0001-01-01T00:00:00+00:00",
       },
     });
 

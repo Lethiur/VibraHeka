@@ -10,12 +10,11 @@ import AdminUserSubscriptionContext from "@users/Presentation/Context/AdminUserS
 import AdminUpdateUserSubscriptionContext from "@users/Presentation/Context/AdminUpdateUserSubscriptionContext";
 import ToastContext from "@core/Presentation/Context/ToastContext";
 import { NotificationVariant } from "@core/Domain/Notifications/INotificationProvider";
-import { AdminUsersPage as AdminUsersPageModel } from "@users/Domain/Entities/AdminUser";
+import { AdminUser, AdminUsersPage as AdminUsersPageModel } from "@users/Domain/Entities/AdminUser";
 import { AdminUserSubscription } from "@users/Domain/Entities/AdminUserSubscription";
 import IGetAdminUsersPageUseCase from "@users/Application/UseCases/GetAdminUsersPage/IGetAdminUsersPageUseCase";
 import IGetAdminUserSubscriptionUseCase from "@users/Application/UseCases/GetAdminUserSubscription/IGetAdminUserSubscriptionUseCase";
 import IAdminUpdateUserSubscriptionUseCase from "@users/Application/UseCases/AdminUpdateUserSubscription/IAdminUpdateUserSubscriptionUseCase";
-import { AdminUpdateUserSubscriptionErrors } from "@users/Application/Errors/AdminUpdateUserSubscriptionErrors";
 
 jest.mock("@users/Domain/Composition/AdminUsersComposition", () => ({
     getAdminUsersPageUseCase: {},
@@ -35,11 +34,29 @@ jest.mock("react-i18next", () => ({
 }));
 
 describe("AdminUsersPage", () => {
-    it("loads every page including after an empty page with cursor, distinguishes 404, and saves changed fields", async () => {
+    it("lists users without fetching subscriptions, loads subscription on demand for selected user, and saves changes", async () => {
         const user = userEvent.setup();
-        const firstUser = { Id: "u-1", Email: "ana@example.com", FirstName: "Ana", LastName: "Pérez" };
-        const noSubscriptionUser = { Id: "u-2", Email: "luis@example.com", FirstName: "Luis", LastName: "García" };
-        const nextUser = { Id: "u-3", Email: "eva@example.com", FirstName: "Eva", LastName: "Soto" };
+        const firstUser: AdminUser = {
+            Id: "u-1",
+            Email: "ana@example.com",
+            FirstName: "Ana",
+            LastName: "Pérez",
+            SubscriptionStatus: "active",
+        };
+        const noSubscriptionUser: AdminUser = {
+            Id: "u-2",
+            Email: "luis@example.com",
+            FirstName: "Luis",
+            LastName: "García",
+            SubscriptionStatus: null,
+        };
+        const nextUser: AdminUser = {
+            Id: "u-3",
+            Email: "eva@example.com",
+            FirstName: "Eva",
+            LastName: "Soto",
+            SubscriptionStatus: "trailing",
+        };
         const pages: AdminUsersPageModel[] = [
             { Items: [firstUser, noSubscriptionUser], ContinuationToken: "cursor-one" },
             { Items: [], ContinuationToken: "cursor-two" },
@@ -56,7 +73,7 @@ describe("AdminUsersPage", () => {
             OrderStatus: "Paid",
         };
         const subscriptionUseCase: IGetAdminUserSubscriptionUseCase = {
-            Execute: jest.fn(async (id) => id === "u-2" ? ok(null) : ok(subscription)),
+            Execute: jest.fn(async () => ok(subscription)),
         };
         const updateUseCase: IAdminUpdateUserSubscriptionUseCase = {
             Execute: jest.fn(async () => ok(undefined)),
@@ -85,16 +102,26 @@ describe("AdminUsersPage", () => {
         render(<AdminUsersPage />, { wrapper: Wrapper });
         expect(await screen.findByText("ana@example.com")).toBeInTheDocument();
         expect(screen.getByText("luis@example.com")).toBeInTheDocument();
-        expect(await screen.findByText("pages.admin.users.no_subscription")).toBeInTheDocument();
+        expect(screen.getByText("pages.admin.users.no_subscription")).toBeInTheDocument();
         expect(screen.getByText("pages.admin.users.subscription_status.active")).toBeInTheDocument();
 
+        // No N+1 subscription requests when listing users
+        expect(subscriptionUseCase.Execute).toHaveBeenCalledTimes(0);
+
         await user.click(screen.getByRole("button", { name: "pages.admin.users.load_more" }));
-        await waitFor(() => expect(listUseCase.Execute).toHaveBeenCalledWith(50, "cursor-one"));
+        await waitFor(() => expect(listUseCase.Execute).toHaveBeenCalledWith(20, "cursor-one"));
         expect(screen.getByRole("button", { name: "pages.admin.users.load_more" })).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "pages.admin.users.load_more" }));
         expect(await screen.findByText("eva@example.com")).toBeInTheDocument();
+        expect(subscriptionUseCase.Execute).toHaveBeenCalledTimes(0);
 
+        // Clicking "Gestionar suscripción" loads details on demand once for u-1
         await user.click(screen.getAllByRole("button", { name: "pages.admin.users.edit_subscription" })[0]);
+        await waitFor(() => expect(subscriptionUseCase.Execute).toHaveBeenCalledTimes(1));
+        expect(subscriptionUseCase.Execute).toHaveBeenCalledWith("u-1");
+
+        expect(await screen.findByText("pages.admin.users.edit_modal.summary_title")).toBeInTheDocument();
+
         await user.selectOptions(
             screen.getByLabelText("pages.admin.users.edit_modal.order_status"),
             "Refunded",
@@ -113,22 +140,26 @@ describe("AdminUsersPage", () => {
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    it("renders subscription read errors instead of treating them as absence", async () => {
+    it("renders subscription load error inside the modal when fetching details on demand fails", async () => {
+        const user = userEvent.setup();
         const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
         const listUseCase: IGetAdminUsersPageUseCase = {
             Execute: jest.fn().mockResolvedValue(ok({
-                Items: [{ Id: "u-err", Email: "error@example.com", FirstName: "Error", LastName: "User" }],
+                Items: [{
+                    Id: "u-err",
+                    Email: "error@example.com",
+                    FirstName: "Error",
+                    LastName: "User",
+                    SubscriptionStatus: "active",
+                }],
                 ContinuationToken: null,
             })),
         };
         const subscriptionUseCase: IGetAdminUserSubscriptionUseCase = {
-            Execute: jest.fn().mockResolvedValue(err("NETWORK_ERROR")),
+            Execute: jest.fn().mockResolvedValue(err("US-013")),
         };
         const updateUseCase: IAdminUpdateUserSubscriptionUseCase = {
-            Execute: jest.fn().mockResolvedValue(err({
-                type: AdminUpdateUserSubscriptionErrors.BACKEND_ERROR,
-                code: "ERROR",
-            })),
+            Execute: jest.fn().mockResolvedValue(ok(undefined)),
         };
 
         render(
@@ -145,8 +176,16 @@ describe("AdminUsersPage", () => {
             </QueryClientProvider>,
         );
 
-        expect(await screen.findByText("pages.admin.users.subscription_load_error: NETWORK_ERROR")).toBeInTheDocument();
-        expect(screen.queryByText("pages.admin.users.no_subscription")).not.toBeInTheDocument();
+        expect(await screen.findByText("error@example.com")).toBeInTheDocument();
+        expect(subscriptionUseCase.Execute).toHaveBeenCalledTimes(0);
+
+        await user.click(screen.getByRole("button", { name: "pages.admin.users.edit_subscription" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "pages.admin.users.edit_modal.load_error: US-013",
+        );
+        expect(subscriptionUseCase.Execute).toHaveBeenCalledTimes(1);
+        expect(subscriptionUseCase.Execute).toHaveBeenCalledWith("u-err");
     });
 
     it("restarts from the first page when the backend rejects an expired cursor", async () => {
@@ -154,12 +193,24 @@ describe("AdminUsersPage", () => {
         const listUseCase: IGetAdminUsersPageUseCase = {
             Execute: jest.fn()
                 .mockResolvedValueOnce(ok({
-                    Items: [{ Id: "u-first", Email: "first@example.com", FirstName: "First", LastName: "User" }],
+                    Items: [{
+                        Id: "u-first",
+                        Email: "first@example.com",
+                        FirstName: "First",
+                        LastName: "User",
+                        SubscriptionStatus: null,
+                    }],
                     ContinuationToken: "expired-cursor",
                 }))
                 .mockResolvedValueOnce(err("US-020"))
                 .mockResolvedValueOnce(ok({
-                    Items: [{ Id: "u-restarted", Email: "restarted@example.com", FirstName: "Restarted", LastName: "User" }],
+                    Items: [{
+                        Id: "u-restarted",
+                        Email: "restarted@example.com",
+                        FirstName: "Restarted",
+                        LastName: "User",
+                        SubscriptionStatus: null,
+                    }],
                     ContinuationToken: null,
                 })),
         };
@@ -192,7 +243,7 @@ describe("AdminUsersPage", () => {
 
         await user.click(screen.getByRole("button", { name: "pages.admin.users.restart_from_first_page" }));
         expect(await screen.findByText("restarted@example.com")).toBeInTheDocument();
-        expect(listUseCase.Execute).toHaveBeenNthCalledWith(3, 50, undefined);
+        expect(listUseCase.Execute).toHaveBeenNthCalledWith(3, 20, undefined);
         expect(screen.queryByText("pages.admin.users.invalid_cursor")).not.toBeInTheDocument();
     });
 
@@ -203,7 +254,13 @@ describe("AdminUsersPage", () => {
             const listUseCase: IGetAdminUsersPageUseCase = {
                 Execute: jest.fn()
                     .mockResolvedValueOnce(ok({
-                        Items: [{ Id: "u-first", Email: "first@example.com", FirstName: "First", LastName: "User" }],
+                        Items: [{
+                            Id: "u-first",
+                            Email: "first@example.com",
+                            FirstName: "First",
+                            LastName: "User",
+                            SubscriptionStatus: null,
+                        }],
                         ContinuationToken: "cursor",
                     }))
                     .mockResolvedValueOnce(err(errorCode)),

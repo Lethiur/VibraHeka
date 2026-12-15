@@ -8,6 +8,7 @@ import { AdminUpdateUserSubscriptionErrors } from "@users/Application/Errors/Adm
 import { AdminUpdateUserSubscriptionEntity } from "@users/Application/Entities/AdminUpdateUserSubscriptionEntity";
 import { SubscriptionErrors } from "@users/Domain/Errors/SubscriptionErrors";
 import UseGetAdminUsers from "@users/Presentation/Hooks/UseGetAdminUsers";
+import UseGetAdminUserSubscription from "@users/Presentation/Hooks/UseGetAdminUserSubscription";
 import UseAdminUpdateUserSubscription from "@users/Presentation/Hooks/UseAdminUpdateUserSubscription";
 import { AdminUserRowViewModel } from "@users/Presentation/ViewModels/AdminUserRowViewModel";
 import AdminUsersTable from "@users/Presentation/Components/AdminUsersTable/AdminUsersTable";
@@ -29,6 +30,7 @@ export default function AdminUsersPage() {
     } = UseGetAdminUsers();
     const updateSubscription = UseAdminUpdateUserSubscription();
     const [editingUser, setEditingUser] = useState<AdminUserRowViewModel | null>(null);
+    const subscriptionQuery = UseGetAdminUserSubscription(editingUser?.id ?? null);
 
     const translateListError = (errorCode: string): string => {
         if (errorCode === "US-019") {
@@ -36,6 +38,13 @@ export default function AdminUsersPage() {
                 defaultValue: t(`errors.subscription.${SubscriptionErrors.UNKNOWN_ERROR}`),
             });
         }
+        const mapped = parseErrorCode(SubscriptionErrors, errorCode, SubscriptionErrors.UNKNOWN_ERROR);
+        return t(`errors.subscription.${mapped}`, {
+            defaultValue: t(`errors.subscription.${SubscriptionErrors.UNKNOWN_ERROR}`),
+        });
+    };
+
+    const translateSubscriptionLoadError = (errorCode: string): string => {
         const mapped = parseErrorCode(SubscriptionErrors, errorCode, SubscriptionErrors.UNKNOWN_ERROR);
         return t(`errors.subscription.${mapped}`, {
             defaultValue: t(`errors.subscription.${SubscriptionErrors.UNKNOWN_ERROR}`),
@@ -114,6 +123,13 @@ export default function AdminUsersPage() {
             </Row>
             <AdminSubscriptionEditor
                 user={editingUser}
+                subscription={subscriptionQuery.subscription}
+                loadingSubscription={subscriptionQuery.loading}
+                loadError={subscriptionQuery.error
+                    ? t("pages.admin.users.edit_modal.load_error", {
+                        error: translateSubscriptionLoadError(subscriptionQuery.error),
+                    })
+                    : null}
                 loading={updateSubscription.loading}
                 error={updateSubscription.error
                     ? t("pages.admin.users.update_error", {

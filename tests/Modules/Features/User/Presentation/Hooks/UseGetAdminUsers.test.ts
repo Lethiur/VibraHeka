@@ -1,88 +1,226 @@
+import React from "react";
+import { err, ok } from "neverthrow";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
+
 jest.mock("@users/Domain/Composition/AdminUsersComposition", () => ({
     getAdminUsersPageUseCase: {},
     getAdminUserSubscriptionUseCase: {},
     adminUpdateUserSubscriptionUseCase: {},
 }));
 
-import {
-    createRateLimitedQueue,
-    executeWithRateLimitRetry,
-    RATE_LIMIT_ERROR_CODE,
+import AdminUsersContext from "@users/Presentation/Context/AdminUsersContext";
+import AdminUserSubscriptionContext from "@users/Presentation/Context/AdminUserSubscriptionContext";
+import IGetAdminUsersPageUseCase from "@users/Application/UseCases/GetAdminUsersPage/IGetAdminUsersPageUseCase";
+import IGetAdminUserSubscriptionUseCase from "@users/Application/UseCases/GetAdminUserSubscription/IGetAdminUserSubscriptionUseCase";
+import UseGetAdminUsers, {
+    ADMIN_USERS_PAGE_SIZE,
+    ADMIN_USERS_QUERY_KEY,
+    ADMIN_USERS_STALE_TIME_MS,
+    INVALID_ADMIN_USERS_CURSOR_ERROR,
 } from "@users/Presentation/Hooks/UseGetAdminUsers";
 
-describe("UseGetAdminUsers rate limiting", () => {
-    it("caps concurrent requests and disposes cleanly", async () => {
-        const queue = createRateLimitedQueue({ maxConcurrent: 4, minIntervalMs: 5 });
-        let active = 0;
-        let maxObservedActive = 0;
+describe("UseGetAdminUsers", () => {
+    const createWrapper = (
+        queryClient: QueryClient,
+        listUseCase: IGetAdminUsersPageUseCase,
+        subscriptionUseCase: IGetAdminUserSubscriptionUseCase,
+    ) =>
+        function Wrapper({ children }: { children: React.ReactNode }) {
+            return React.createElement(
+                QueryClientProvider,
+                { client: queryClient },
+                React.createElement(
+                    AdminUsersContext.Provider,
+                    { value: listUseCase },
+                    React.createElement(
+                        AdminUserSubscriptionContext.Provider,
+                        { value: subscriptionUseCase },
+                        children,
+                    ),
+                ),
+            );
+        };
 
-        const tasks = Array.from({ length: 10 }, (_, index) =>
-            queue.enqueue(async () => {
-                active += 1;
-                maxObservedActive = Math.max(maxObservedActive, active);
-                await new Promise((resolve) => setTimeout(resolve, 15));
-                active -= 1;
-                return index;
-            }),
-        );
+    it("loads users with page size 20 without per-user subscription requests and supports pagination", async () => {
+        const queryClient = new QueryClient();
+        const listUseCase: IGetAdminUsersPageUseCase = {
+            Execute: jest
+                .fn()
+                .mockResolvedValueOnce(ok({
+                    Items: [
+                        {
+                            Id: "u-1",
+                            Email: "ana@example.com",
+                            FirstName: "Ana",
+                            LastName: "Pérez",
+                            SubscriptionStatus: "active",
+                        },
+                        {
+                            Id: "u-2",
+                            Email: "luis@example.com",
+                            FirstName: "Luis",
+                            LastName: "García",
+                            SubscriptionStatus: null,
+                        },
+                    ],
+                    ContinuationToken: "cursor-1",
+                }))
+                .mockResolvedValueOnce(ok({
+                    Items: [
+                        {
+                            Id: "u-3",
+                            Email: "eva@example.com",
+                            FirstName: "Eva",
+                            LastName: "Soto",
+                            SubscriptionStatus: "trailing",
+                        },
+                    ],
+                    ContinuationToken: null,
+                })),
+        };
+        const subscriptionUseCase: IGetAdminUserSubscriptionUseCase = {
+            Execute: jest.fn(),
+        };
 
-        const results = await Promise.all(tasks);
-        queue.dispose();
+        expect(ADMIN_USERS_PAGE_SIZE).toBe(20);
 
-        expect(results).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        expect(maxObservedActive).toBeLessThanOrEqual(4);
-    });
+        const { result } = renderHook(() => UseGetAdminUsers(), {
+            wrapper: createWrapper(queryClient, listUseCase, subscriptionUseCase),
+        });
 
-    it("retries E-997 up to bounded limit and succeeds when a retry passes", async () => {
-        const queue = createRateLimitedQueue({ maxConcurrent: 4, minIntervalMs: 0 });
-        let attempts = 0;
+        await waitFor(() => expect(result.current.loading).toBe(false));
 
-        const result = await executeWithRateLimitRetry(
-            async () => {
-                attempts += 1;
-                if (attempts < 3) {
-                    throw RATE_LIMIT_ERROR_CODE;
-                }
-                return "ok";
+        expect(listUseCase.Execute).toHaveBeenCalledTimes(1);
+        expect(listUseCase.Execute).toHaveBeenCalledWith(20, undefined);
+        expect(subscriptionUseCase.Execute).not.toHaveBeenCalled();
+        expect(result.current.users).toEqual([
+            {
+                id: "u-1",
+                name: "Ana",
+                lastName: "Pérez",
+                email: "ana@example.com",
+                subscriptionStatus: "active",
             },
-            queue.enqueue,
-            { maxRetries: 2, baseDelayMs: 1 },
-        );
+            {
+                id: "u-2",
+                name: "Luis",
+                lastName: "García",
+                email: "luis@example.com",
+                subscriptionStatus: null,
+            },
+        ]);
+        expect(result.current.hasMore).toBe(true);
 
-        queue.dispose();
-        expect(result).toBe("ok");
-        expect(attempts).toBe(3);
+        await act(async () => {
+            await result.current.loadMore();
+        });
+
+        await waitFor(() => expect(result.current.users).toHaveLength(3));
+        expect(listUseCase.Execute).toHaveBeenNthCalledWith(2, 20, "cursor-1");
+        expect(subscriptionUseCase.Execute).not.toHaveBeenCalled();
+        expect(result.current.hasMore).toBe(false);
     });
 
-    it("does not retry non-rate-limit errors and stops after maxRetries on persistent E-997", async () => {
-        const queue = createRateLimitedQueue({ maxConcurrent: 4, minIntervalMs: 0 });
-        let networkAttempts = 0;
-        let rateLimitAttempts = 0;
+    it("configures staleTime and disables refetchOnWindowFocus, refetchOnReconnect, and retry", async () => {
+        const queryClient = new QueryClient();
+        const listUseCase: IGetAdminUsersPageUseCase = {
+            Execute: jest.fn().mockResolvedValue(ok({
+                Items: [
+                    {
+                        Id: "u-1",
+                        Email: "ana@example.com",
+                        FirstName: "Ana",
+                        LastName: "Pérez",
+                        SubscriptionStatus: "active",
+                    },
+                ],
+                ContinuationToken: null,
+            })),
+        };
+        const subscriptionUseCase: IGetAdminUserSubscriptionUseCase = {
+            Execute: jest.fn(),
+        };
 
-        await expect(
-            executeWithRateLimitRetry(
-                async () => {
-                    networkAttempts += 1;
-                    throw "NETWORK_ERROR";
-                },
-                queue.enqueue,
-                { maxRetries: 2, baseDelayMs: 1 },
-            ),
-        ).rejects.toBe("NETWORK_ERROR");
+        const wrapper = createWrapper(queryClient, listUseCase, subscriptionUseCase);
+        const { result, unmount } = renderHook(() => UseGetAdminUsers(), { wrapper });
 
-        await expect(
-            executeWithRateLimitRetry(
-                async () => {
-                    rateLimitAttempts += 1;
-                    throw RATE_LIMIT_ERROR_CODE;
-                },
-                queue.enqueue,
-                { maxRetries: 2, baseDelayMs: 1 },
-            ),
-        ).rejects.toBe(RATE_LIMIT_ERROR_CODE);
+        await waitFor(() => expect(result.current.loading).toBe(false));
 
-        queue.dispose();
-        expect(networkAttempts).toBe(1);
-        expect(rateLimitAttempts).toBe(3);
+        const cachedQuery = queryClient.getQueryCache().find({
+            queryKey: [...ADMIN_USERS_QUERY_KEY, { limit: ADMIN_USERS_PAGE_SIZE }],
+        });
+        expect(cachedQuery?.options).toMatchObject({
+            staleTime: ADMIN_USERS_STALE_TIME_MS,
+            refetchOnWindowFocus: false,
+            refetchOnReconnect: false,
+            retry: false,
+        });
+
+        act(() => {
+            window.dispatchEvent(new Event("focus"));
+        });
+        unmount();
+
+        const { result: remounted } = renderHook(() => UseGetAdminUsers(), { wrapper });
+        expect(remounted.current.users).toHaveLength(1);
+        expect(listUseCase.Execute).toHaveBeenCalledTimes(1);
+    });
+
+    it("flags invalid cursor errors and restarts from the first page", async () => {
+        const queryClient = new QueryClient();
+        const listUseCase: IGetAdminUsersPageUseCase = {
+            Execute: jest
+                .fn()
+                .mockResolvedValueOnce(ok({
+                    Items: [
+                        {
+                            Id: "u-1",
+                            Email: "first@example.com",
+                            FirstName: "First",
+                            LastName: "User",
+                            SubscriptionStatus: null,
+                        },
+                    ],
+                    ContinuationToken: "expired-cursor",
+                }))
+                .mockResolvedValueOnce(err(INVALID_ADMIN_USERS_CURSOR_ERROR))
+                .mockResolvedValueOnce(ok({
+                    Items: [
+                        {
+                            Id: "u-2",
+                            Email: "restarted@example.com",
+                            FirstName: "Restarted",
+                            LastName: "User",
+                            SubscriptionStatus: "active",
+                        },
+                    ],
+                    ContinuationToken: null,
+                })),
+        };
+        const subscriptionUseCase: IGetAdminUserSubscriptionUseCase = {
+            Execute: jest.fn(),
+        };
+
+        const { result } = renderHook(() => UseGetAdminUsers(), {
+            wrapper: createWrapper(queryClient, listUseCase, subscriptionUseCase),
+        });
+
+        await waitFor(() => expect(result.current.loading).toBe(false));
+
+        await act(async () => {
+            await result.current.loadMore();
+        });
+
+        await waitFor(() => expect(result.current.invalidCursor).toBe(true));
+        expect(result.current.error).toBe(INVALID_ADMIN_USERS_CURSOR_ERROR);
+
+        await act(async () => {
+            await result.current.restartFromFirstPage();
+        });
+
+        await waitFor(() => expect(result.current.invalidCursor).toBe(false));
+        expect(listUseCase.Execute).toHaveBeenNthCalledWith(3, 20, undefined);
+        await waitFor(() => expect(result.current.users[0]?.email).toBe("restarted@example.com"));
     });
 });
